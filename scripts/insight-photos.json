@@ -1,0 +1,23 @@
+{
+  "_about": "Photo behind each Insight thumbnail, keyed by post slug. All are free stock photos from Pexels (Pexels License: free for commercial use, no attribution required). `id` is the Pexels photo id; `page` is where the photographer's credit lives. `position` is optional: the sharp crop focus when cutting the photo to 16:9 (default \"attention\"). Run `npm run thumbs:insights` after changing a row.",
+  "photos": {
+    "wordpress-vs-laravel": { "id": 34803985, "page": "https://www.pexels.com/photo/34803985/" },
+    "weekly-ecommerce-reports": { "id": 34069, "page": "https://www.pexels.com/photo/34069/", "position": "north" },
+    "website-maintenance-guide": { "id": 7988747, "page": "https://www.pexels.com/photo/7988747/" },
+    "payment-gateway-options-sri-lanka": { "id": 29205862, "page": "https://www.pexels.com/photo/29205862/" },
+    "online-member-registration-payment-workflow": { "id": 7821577, "page": "https://www.pexels.com/photo/7821577/" },
+    "lead-management-sales-process": { "id": 7710074, "page": "https://www.pexels.com/photo/7710074/" },
+    "how-long-does-it-take-to-build-a-website-in-sri-lanka": { "id": 7213548, "page": "https://www.pexels.com/photo/7213548/" },
+    "data-privacy-governance-associations": { "id": 4973899, "page": "https://www.pexels.com/photo/4973899/" },
+    "courier-integration-ecommerce-sri-lanka": { "id": 6667680, "page": "https://www.pexels.com/photo/6667680/" },
+    "how-to-choose-hr-payroll-software-sri-lanka": { "id": 5273559, "page": "https://www.pexels.com/photo/5273559/" },
+    "how-to-choose-a-pos-system-sri-lanka": { "id": 12935045, "page": "https://www.pexels.com/photo/12935045/" },
+    "how-to-choose-a-web-design-company-in-sri-lanka": { "id": 6322375, "page": "https://www.pexels.com/photo/6322375/" },
+    "company-website-cost-in-sri-lanka-2026": { "id": 35184836, "page": "https://www.pexels.com/photo/35184836/" },
+    "ecommerce-website-cost-in-sri-lanka-2026-nawora-answer-hub": { "id": 7857528, "page": "https://www.pexels.com/photo/7857528/" },
+    "what-is-a-crm-for-sri-lankan-businesses": { "id": 7651924, "page": "https://www.pexels.com/photo/7651924/" },
+    "what-is-an-erp-system": { "id": 4483942, "page": "https://www.pexels.com/photo/4483942/" },
+    "what-is-a-membership-management-system": { "id": 7648041, "page": "https://www.pexels.com/photo/7648041/" },
+    "whatsapp-crm-in-sri-lanka": { "id": 9898392, "page": "https://www.pexels.com/photo/9898392/" }
+  }
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Puts the Insight thumbnails (public/images/insights/, made by
- * scripts/make-insight-thumbs.mjs) into the content:
+ * Puts the Insight thumbnails (public/images/insights/, photos fetched by
+ * scripts/fetch-insight-photos.mjs) into the content:
  *
  *   1. every card on the Insights lists (/blog/, /blog/page/2/, the category pages)
  *   2. the header picture of each post that already has one
@@ -26,24 +26,24 @@ const DIR = '/images/insights';
 
 /** What each picture shows, for screen readers and image search. */
 const ALT = {
-  'wordpress-vs-laravel': 'A WordPress-style page-builder website beside a Laravel code editor showing routes, controller and model',
-  'weekly-ecommerce-reports': 'E-commerce dashboard with weekly orders, conversion, returns and stock figures above a sales bar chart',
-  'website-maintenance-guide': 'A business website with a maintenance checklist covering updates, backups, security, speed and content',
-  'payment-gateway-options-sri-lanka': 'Online checkout page with card, wallet, bank transfer and cash on delivery payment options',
-  'online-member-registration-payment-workflow': 'Four-step member registration flow: application form, payment, approval and a member card',
-  'lead-management-sales-process': 'Sales funnel taking enquiries from the website, WhatsApp, calls and email through to won customers',
-  'how-long-does-it-take-to-build-a-website-in-sri-lanka': 'Website project timeline with plan, design, build, content, test and launch phases',
-  'data-privacy-governance-associations': 'A shield and lock protecting member records, with role-based access settings for staff',
-  'courier-integration-ecommerce-sri-lanka': 'An online order connected by API to a courier, with a delivery route map and tracking steps',
-  'how-to-choose-hr-payroll-software-sri-lanka': 'Payslip, attendance calendar, fingerprint clock-in device and leave approval in HR and payroll software',
-  'how-to-choose-a-pos-system-sri-lanka': 'Point of sale screen with product tiles and a bill, next to a printed receipt with a barcode',
-  'how-to-choose-a-web-design-company-in-sri-lanka': 'Three website designs compared side by side with star ratings, one of them shortlisted',
-  'company-website-cost-in-sri-lanka-2026': 'A company website design beside an itemised quotation and a price tag in rupees',
-  'ecommerce-website-cost-in-sri-lanka-2026-nawora-answer-hub': 'An online store with a shopping cart beside a chart of where an e-commerce website budget goes',
-  'what-is-a-crm-for-sri-lankan-businesses': "CRM screen showing a customer's activity timeline, tags and a sales pipeline",
-  'what-is-an-erp-system': 'ERP system hub connecting inventory, finance, sales, production, HR and purchasing modules',
-  'what-is-a-membership-management-system': 'A member ID card, a registration list with renewal status and an event ticket',
-  'whatsapp-crm-in-sri-lanka': 'A WhatsApp-style chat on a phone feeding a lead record with a follow-up reminder in a CRM',
+  'wordpress-vs-laravel': 'Laptop screen showing source code in a code editor',
+  'weekly-ecommerce-reports': 'Laptop on a desk showing a line chart and a pie chart of business figures',
+  'website-maintenance-guide': 'Two colleagues looking at website code on a large screen',
+  'payment-gateway-options-sri-lanka': 'A hand holding a bank card above a laptop keyboard to pay online',
+  'online-member-registration-payment-workflow': 'Hands on a laptop keyboard while filling in an online registration form',
+  'lead-management-sales-process': 'Colleagues planning at a whiteboard covered in sticky notes in a bright office',
+  'how-long-does-it-take-to-build-a-website-in-sri-lanka': 'Overhead view of a team sketching a website wireframe in a notebook beside a laptop',
+  'data-privacy-governance-associations': 'A laptop on a small table showing a padlock and a "Secured" message on its screen',
+  'courier-integration-ecommerce-sri-lanka': 'A courier in a red cap handing a parcel to a customer at the door',
+  'how-to-choose-hr-payroll-software-sri-lanka': 'A person signing a paper form next to an open laptop',
+  'how-to-choose-a-pos-system-sri-lanka': 'A smiling cashier using a touchscreen point-of-sale terminal at the counter',
+  'how-to-choose-a-web-design-company-in-sri-lanka': 'Two designers looking at a tablet and colour samples while planning a design project',
+  'company-website-cost-in-sri-lanka-2026': 'A web developer working on a laptop at a desk in an office',
+  'ecommerce-website-cost-in-sri-lanka-2026-nawora-answer-hub': 'Two women at a table with a laptop and cardboard boxes, packing orders for an online store',
+  'what-is-a-crm-for-sri-lankan-businesses': 'Two business people shaking hands across a meeting table',
+  'what-is-an-erp-system': 'A warehouse worker scanning stock on a shelf with a handheld scanner and a tablet',
+  'what-is-a-membership-management-system': 'A woman organising papers at a registration desk',
+  'whatsapp-crm-in-sri-lanka': 'Hands holding a smartphone with a text conversation open',
 };
 
 const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
