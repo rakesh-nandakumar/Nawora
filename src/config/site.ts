@@ -134,7 +134,7 @@ export const SITE = {
     logoSchema: '/brand/nawora-logo.png',
     symbol: '/brand/nawora-symbol-on-dark.svg',
     ogDefault: '/brand/og-default.png',
-    themeColor: '#0b1431',
+    themeColor: '#0B0B0B',
   },
 } as const;
 

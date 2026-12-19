@@ -82,9 +82,9 @@ function card(title: string, pagePath: string): VNode {
       flexDirection: 'column',
       justifyContent: 'space-between',
       padding: '64px 72px',
-      backgroundColor: '#0b1431',
-      backgroundImage: 'linear-gradient(120deg, #0b1431 55%, #3a1517 100%)',
-      color: '#FAF8F5',
+      backgroundColor: '#0B0B0B',
+      backgroundImage: 'linear-gradient(120deg, #0B0B0B 0%, #171515 55%, #4A0710 100%)',
+      color: '#F5F2ED',
     },
     [
       el('div', { display: 'flex', alignItems: 'center', gap: '18px' }, [
@@ -92,7 +92,7 @@ function card(title: string, pagePath: string): VNode {
           width: '16px',
           height: '16px',
           borderRadius: '999px',
-          backgroundColor: '#E1251B',
+          backgroundColor: '#B3121F',
           display: 'flex',
         }),
         el('div', { display: 'flex', alignItems: 'baseline', gap: '14px' }, [
@@ -114,14 +114,14 @@ function card(title: string, pagePath: string): VNode {
               fontSize: '13px',
               fontWeight: 500,
               letterSpacing: '0.22em',
-              color: 'rgba(250,248,245,0.74)',
+              color: 'rgba(245,242,237,0.74)',
             },
             'INNOVATIONS'
           ),
         ]),
       ]),
       el('div', { display: 'flex', flexDirection: 'column', gap: '26px' }, [
-        el('div', { width: '96px', height: '5px', backgroundColor: '#E1251B', display: 'flex' }),
+        el('div', { width: '96px', height: '5px', backgroundColor: '#B3121F', display: 'flex' }),
         el(
           'div',
           { display: 'flex', flexDirection: 'column', gap: '6px', width: '100%' },
@@ -149,7 +149,7 @@ function card(title: string, pagePath: string): VNode {
             fontSize: '14px',
             fontWeight: 500,
             letterSpacing: '0.22em',
-            color: 'rgba(250,248,245,0.7)',
+            color: 'rgba(245,242,237,0.7)',
             display: 'flex',
           },
           'IMAGINATION ENGINEERED.'
@@ -160,7 +160,7 @@ function card(title: string, pagePath: string): VNode {
             fontFamily: 'IBM Plex Mono',
             fontSize: '14px',
             fontWeight: 500,
-            color: 'rgba(250,248,245,0.5)',
+            color: 'rgba(245,242,237,0.5)',
             display: 'flex',
             maxWidth: '58%',
             textAlign: 'right',

@@ -91,8 +91,8 @@ footer{padding:28px 0 48px;color:var(--soft);font-size:13px;border-top:1px solid
 </head>
 <body>
 <header class="top wrap">
-  <h1>Pick a contrasting colour pair for Nawora</h1>
-  <p>Every screenshot is the real site from the dev server. Only the colours change: layout, type, spacing and content are exactly as they are now. Each theme keeps the idea of today’s navy and red: a dark base and an accent from the opposite side of the colour wheel. Choose one below, switch pages with the tabs, and tick “Side by side” to compare it with the current red.</p>
+  <h1>Nawora’s new palette: black, crimson and off-white</h1>
+  <p>Your black, crimson and off-white palette (#0B0B0B, #8B0D1A, #F5F2ED) is now applied to the site. It opens side by side with the original navy and red, scrolling together. Every screenshot is the real site; only the colours differ. The navy and peach palette and the six contrasting pairs are still below for reference.</p>
 </header>
 
 <div class="wrap"><div class="picker" id="picker" role="group" aria-label="Themes"></div></div>
@@ -100,7 +100,7 @@ footer{padding:28px 0 48px;color:var(--soft);font-size:13px;border-top:1px solid
 <div class="bar">
   <div class="wrap">
     <div class="tabs" id="tabs" role="group" aria-label="Page"></div>
-    <label class="cmp"><input type="checkbox" id="cmp"> Side by side with current</label>
+    <label class="cmp"><input type="checkbox" id="cmp"> Side by side with before</label>
     <div class="nav"><button id="prev" aria-label="Previous theme">←</button><button id="next" aria-label="Next theme">→</button></div>
   </div>
 </div>
@@ -164,7 +164,7 @@ const ratio = (a,b) => { const x=lum(a), y=lum(b); return (Math.max(x,y)+.05)/(M
 const score = (label, r) => `<span>${label} <b>${r.toFixed(1)}:1</b> ${r>=4.5?'✓':r>=3?'large text only':'✗'}</span>`;
 const cur = THEMES[0];
 const state = { t: THEMES[1].id, v: "home", cmp: true };
-try { Object.assign(state, JSON.parse(localStorage.getItem("nw-theme-preview-2") || "{}")); } catch (e) {}
+try { Object.assign(state, JSON.parse(localStorage.getItem("nw-theme-preview-4") || "{}")); } catch (e) {}
 const fromHash = location.hash.slice(1);
 if (THEMES.some(t => t.id === fromHash)) state.t = fromHash;
 if (!THEMES.some(t => t.id === state.t)) state.t = THEMES[1].id;
@@ -176,7 +176,7 @@ $("picker").innerHTML = THEMES.map(t => `
       <div class="lt" style="background:${t.paper}"><u style="background:${t.deep};width:40%"></u><u style="background:${t.ink};opacity:.85"></u><u style="background:${t.ink};opacity:.25;width:80%"></u><u style="background:${t.tint};width:55%;height:14px"></u></div>
     </div>
     <div class="meta">
-      <div class="nm">${t.name}${t.id==="current"?"<em>Baseline</em>":""}</div>
+      <div class="nm">${t.name}${t.id==="before"?"<em>Baseline</em>":t.id==="current"?"<em>Applied</em>":""}</div>
       <div class="strip">${["ink","accent","deep","glow","tint","paper","gold"].map(k=>`<s style="background:${t[k]}"></s>`).join("")}</div>
     </div>
   </button>`).join("");
@@ -205,7 +205,7 @@ function render() {
       </div>
     </div>
     <div class="sw">${ROLES.map(([k,label]) => `<div><i style="background:${t[k]}"></i><p><b>${k==="gold"?label+": "+second:label}</b><code>${t[k]}</code></p></div>`).join("")}</div>`;
-  const two = state.cmp && t.id !== "current";
+  const two = state.cmp && t.id !== cur.id;
   const el = $("shots");
   el.className = "shots " + (two ? "two" : "one") + (state.v === "mobile" ? " mob" : "");
   el.innerHTML = two ? shot(cur, state.v) + shot(t, state.v) : shot(t, state.v);
@@ -213,7 +213,7 @@ function render() {
     <tr><td>${name}</td><td>${where}</td><td>${role}</td>
     <td><div class="pair">${keys.map(k=>`<s style="background:${cur[k]}"></s>`).join("")}<span>→</span>${keys.map(k=>`<s style="background:${t[k]}"></s>`).join("")}</div></td></tr>`).join("");
   if (location.hash.slice(1) !== t.id) history.replaceState(null, "", "#" + t.id);
-  try { localStorage.setItem("nw-theme-preview-2", JSON.stringify(state)); } catch (e) {}
+  try { localStorage.setItem("nw-theme-preview-3", JSON.stringify(state)); } catch (e) {}
 }
 
 const step = (d) => { const i = THEMES.findIndex(x => x.id === state.t); state.t = THEMES[(i + d + THEMES.length) % THEMES.length].id; render(); };

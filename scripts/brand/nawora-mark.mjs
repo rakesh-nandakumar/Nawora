@@ -11,7 +11,7 @@ const r = (n) => Math.round(n * 100) / 100;
 
 /* ---------- palette (from the site's CSS tokens) ---------- */
 export const COLORS = {
-  ink: '#081120', ink2: '#0A1424', navy: '#0B1431', paper: '#FAF8F5', red: '#E1251B', redDeep: '#C42116', white: '#FFFFFF',
+  ink: '#0B0B0B', ink2: '#0B0B0B', navy: '#171515', paper: '#F5F2ED', red: '#8B0D1A', redDeep: '#6E0A15', white: '#FFFFFF',
 };
 /** A theme: each colour is [hex, opacity]. ghost = null drops the faint empty-screen dots (one-colour use). */
 export const THEMES = {

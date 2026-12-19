@@ -97,7 +97,7 @@ function recolor(text, t) {
 
 // ---------- capture ----------
 const browser = await chromium.launch();
-for (const t of THEMES) {
+for (const t of THEMES.filter((x) => !x.frozen)) {
 	for (const v of VIEWS) {
 		const ctx = await browser.newContext({ viewport: { width: v.width, height: v.height }, deviceScaleFactor: v.scale });
 		await ctx.addCookies([{ name: 'nw_consent', value: 'denied', url: ORIGIN }]);
