@@ -7,6 +7,7 @@ import { getCollection } from 'astro:content';
 import { SITE } from '../../config/site';
 import { brand } from '../../lib/brand';
 import { ogSlug } from '../../lib/urls';
+import { CAREERS_PATH, VACANCIES_PATH, openVacancies, vacancyPath } from '../../lib/careers';
 
 export async function getStaticPaths() {
   const [pages, posts, solutions] = await Promise.all([
@@ -14,10 +15,22 @@ export async function getStaticPaths() {
     getCollection('posts'),
     getCollection('solutions'),
   ]);
-  return [...pages, ...posts, ...solutions].map((entry) => ({
-    params: { slug: ogSlug(entry.data.path) },
-    props: { title: brand(entry.data.title), pagePath: entry.data.path },
-  }));
+  const roles = await openVacancies();
+  const careers = [
+    { path: CAREERS_PATH, title: `Careers at ${SITE.name}` },
+    { path: VACANCIES_PATH, title: `Open vacancies at ${SITE.name}` },
+    ...roles.map((v) => ({ path: vacancyPath(v), title: `We're hiring: ${v.data.title}` })),
+  ];
+  return [
+    ...[...pages, ...posts, ...solutions].map((entry) => ({
+      params: { slug: ogSlug(entry.data.path) },
+      props: { title: brand(entry.data.title), pagePath: entry.data.path },
+    })),
+    ...careers.map((c) => ({
+      params: { slug: ogSlug(c.path) },
+      props: { title: c.title, pagePath: c.path },
+    })),
+  ];
 }
 
 const FONT_DIR = path.resolve('scripts/brand/fonts');

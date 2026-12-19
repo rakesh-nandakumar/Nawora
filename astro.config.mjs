@@ -24,6 +24,21 @@ function lastmods() {
       if (data.path && date) map.set(data.path, date);
     }
   }
+  // Vacancies: the file name is the slug; the newest posting dates the lists.
+  const jobs = 'src/content/vacancies';
+  if (fs.existsSync(jobs)) {
+    let newest = '';
+    for (const file of fs.readdirSync(jobs).filter((f) => f.endsWith('.json'))) {
+      const data = JSON.parse(fs.readFileSync(path.join(jobs, file), 'utf8'));
+      if (!data.posted) continue;
+      map.set(`/careers/vacancies/${file.replace(/\.json$/, '')}/`, data.posted);
+      if (data.posted > newest) newest = data.posted;
+    }
+    if (newest) {
+      map.set('/careers/', newest);
+      map.set('/careers/vacancies/', newest);
+    }
+  }
   return map;
 }
 

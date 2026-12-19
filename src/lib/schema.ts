@@ -40,11 +40,6 @@ function organization() {
     legalName: SITE.legalName,
     alternateName: SITE.name,
     url: `${SITE.url}/`,
-    identifier: {
-      '@type': 'PropertyValue',
-      propertyID: 'Sri Lanka Company Registration',
-      value: SITE.regNo,
-    },
     slogan: SITE.slogan,
     description: `${SITE.legalName} is a Sri Lankan business-transformation company, founded in ${SITE.foundingDate}, providing websites and custom software, the ${SITE.productName} business platforms, digital marketing, branding, AI and data, cybersecurity, managed IT, consultancy and commercial printing.`,
     foundingDate: SITE.foundingDate,

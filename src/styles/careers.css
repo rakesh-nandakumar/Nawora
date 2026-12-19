@@ -126,8 +126,3 @@
 .nw-jobcard .nw-btn + .nw-btn { margin-top: 10px; }
 .nw-jobcard__note { margin: 16px 0 0; font-size: 0.844rem; line-height: 1.55; color: var(--nw-text-mute); }
 .nw-jobcard__note a { color: var(--nw-red-deep); }
-.nw-jobcard .nw-btn--outline { color: var(--nw-text); }
-
-/* Shorter steps on the careers page sit four or five across. */
-.nw-hiring { counter-reset: nw-hire; }
-.nw-hiring > li { counter-increment: nw-hire; list-style: none; }

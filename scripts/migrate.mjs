@@ -35,7 +35,7 @@ const TOKENS = [
   [/https?:\/\/(?:www\.)?ants\.lk/g, '{{SITE_URL}}'],
   [/ants\.lk/g, '{{DOMAIN}}'],
   [/ants-answer-hub/g, 'nawora-answer-hub'],
-  [/PV131969/g, '{{REG_NO}}'],
+  [/Reg\. No\. PV131969/g, ''],
   [/ants-/g, 'nw-'],
   [/ants_/g, 'nw_'],
   [/antsLightbox/g, 'nwLightbox'],

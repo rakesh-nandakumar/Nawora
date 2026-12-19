@@ -87,10 +87,10 @@ const GLOBAL_REPLACEMENTS = [
   // The shared stat bar.
   [
     /<strong data-count="">2011<\/strong>\s*<span>In business since<\/span>/g,
-    '<strong>Very high</strong><span>Customer satisfaction</span>',
+    '<strong data-count="">90%+</strong><span>Recurring loyal customers</span><span>Very high customer satisfaction</span>',
   ],
   // Dates.
-  [/Since 2011 · Reg\. No\./g, 'Reg. No.'],
+  [/Since 2011 · Reg\. No\./g, ''],
   [/Since 2011 · /g, ''],
   [/Since 2011, /g, ''],
   [/Founded in 2011, /g, ''],
@@ -534,7 +534,7 @@ const PAGE_RULES = {
       '{{SITE_NAME}} has a groundbreaking presence in the Sri Lankan market for ERP and POS systems, including high-traffic environments such as supermarkets, hotels and leading restaurants, among many other businesses.'
     );
     $('.nw-hp-intro__note').html(
-      'Our own team designs, builds and supports enterprise software, web platforms, digital marketing and printing for organisations in Sri Lanka and abroad. Our clients’ satisfaction is very high, and their good word of mouth is our best introduction.'
+      'Our own team designs, builds and supports enterprise software, web platforms, digital marketing and printing for organisations in Sri Lanka and abroad. More than 90% of our customers keep coming back, satisfaction is very high, and their good word of mouth is our best introduction.'
     );
 
     // Bento: Printing & Design becomes a plain icon tile; Digital Marketing

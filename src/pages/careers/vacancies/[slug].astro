@@ -30,6 +30,13 @@ const path = vacancyPath(vacancy);
 const posted = longDate(d.posted);
 const closes = longDate(d.closes);
 
+// ~160 characters for search results, cut at a word boundary.
+const metaDescription = (() => {
+	const full = `${d.type}, ${d.workplace.toLowerCase()} role at ${SITE.name}, ${d.location}. ${d.summary}`;
+	if (full.length <= 160) return full;
+	return `${full.slice(0, 157).replace(/[\s,;:.]+\S*$/, '')}…`;
+})();
+
 // Same team first, then the newest of the rest.
 const related = [
 	...others.filter((r) => r.data.department === d.department),
@@ -66,8 +73,8 @@ const waIcon =
 ---
 
 <BaseLayout
-	title={`${d.title} – Careers at ${SITE.name}`}
-	description={`${d.type} ${d.title} role (${d.workplace}, ${d.location}) at ${SITE.name}. ${d.summary}`.slice(0, 300)}
+	title={`${d.title} – Careers at ${SITE.shortName}`}
+	description={metaDescription}
 	path={path}
 	breadcrumbs={breadcrumbs}
 	published={`${d.posted}T09:00:00+05:30`}

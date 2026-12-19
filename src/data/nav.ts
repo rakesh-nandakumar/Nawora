@@ -17,6 +17,8 @@ export const primaryNav: Array<NavGroup | NavLink> = [
       { label: 'Quality', href: '/quality-policy/' },
       { label: 'Company profile', href: '/company-profile/' },
       { label: 'Industries we serve', href: '/industries/' },
+      { label: 'Careers', href: '/careers/' },
+      { label: 'Open vacancies', href: '/careers/vacancies/' },
     ],
   },
   {
@@ -58,6 +60,7 @@ export const primaryNav: Array<NavGroup | NavLink> = [
     ],
   },
   { label: 'Insights', href: '/blog/' },
+  { label: 'Careers', href: '/careers/' },
 ];
 
 /** Footer link columns. */
@@ -71,6 +74,8 @@ export const footerNav: Array<{ title: string; links: NavLink[] }> = [
       { label: 'Company profile', href: '/company-profile/' },
       { label: 'Industries we serve', href: '/industries/' },
       { label: 'Insights', href: '/blog/' },
+      { label: 'Careers', href: '/careers/' },
+      { label: 'Open vacancies', href: '/careers/vacancies/' },
       { label: 'Contact', href: '/contacts/' },
     ],
   },

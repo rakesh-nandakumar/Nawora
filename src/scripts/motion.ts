@@ -80,7 +80,7 @@
 	/* Count-up, for figures that start below the fold. */
 	var counters = [];
 	document.querySelectorAll( '[data-count]' ).forEach( function ( el ) {
-		var m = el.textContent.trim().match( /^(\d{1,4})(\+|%)$/ );
+		var m = el.textContent.trim().match( /^(\d{1,4})(%\+|\+|%)$/ );
 		if ( ! m ) {
 			return;
 		}
