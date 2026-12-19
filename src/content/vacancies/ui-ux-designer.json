@@ -1,0 +1,31 @@
+{
+  "title": "UI/UX Designer",
+  "ref": "NW-DES-01",
+  "department": "Product & design",
+  "type": "Full-time",
+  "workplace": "Hybrid",
+  "location": "Sri Lanka",
+  "experience": "2+ years",
+  "posted": "2026-12-12",
+  "closes": "2027-01-31",
+  "open": true,
+  "summary": "Design screens that busy people can use without thinking, across our business platforms, client websites and mobile apps, and keep the Nawora design system coherent as it grows.",
+  "responsibilities": [
+    "Research how clients and their staff actually work, and turn findings into flows and wireframes.",
+    "Design high-fidelity interfaces for web, tablet and Android, including POS screens used at speed.",
+    "Build and maintain components in the Nawora design system.",
+    "Prototype and test ideas with real users before they are built.",
+    "Work closely with developers through build and review, down to spacing and states."
+  ],
+  "requirements": [
+    "Two or more years designing digital products, with a portfolio that shows your process.",
+    "Strong skills in Figma, including components, variables and auto layout.",
+    "A good grasp of typography, layout, accessibility and responsive design.",
+    "Able to explain design decisions to clients and engineers."
+  ],
+  "niceToHave": [
+    "Experience designing data-heavy dashboards or enterprise software.",
+    "Basic HTML and CSS.",
+    "Motion or illustration skills."
+  ]
+}

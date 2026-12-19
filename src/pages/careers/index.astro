@@ -1,0 +1,282 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import JobCard from '../../components/careers/JobCard.astro';
+import CareersCta from '../../components/careers/CareersCta.astro';
+import { SITE } from '../../config/site';
+import {
+	CAREERS_PATH,
+	DEPARTMENTS,
+	VACANCIES_PATH,
+	applyMailto,
+	openVacancies,
+	slugify,
+} from '../../lib/careers';
+import '../../styles/careers.css';
+
+const roles = await openVacancies();
+const preview = roles.slice(0, 4);
+const count = roles.length;
+const rolesLabel = `${count} open role${count === 1 ? '' : 's'}`;
+
+const reasons = [
+	{
+		title: 'Work that runs real businesses',
+		body: 'Your code and designs run supermarkets, restaurants and hotels every day. You see the result at the till and in the back office, not only in a demo.',
+	},
+	{
+		title: 'Learn across the whole stack',
+		body: 'ERP, POS, web, mobile, AI, security, branding and print design sit under one roof, so you can learn far beyond your job title.',
+	},
+	{
+		title: 'Senior people review your work',
+		body: 'Every new joiner has a mentor, and every change is reviewed. You get honest, useful feedback early and often.',
+	},
+	{
+		title: 'Ownership from the first month',
+		body: 'Small teams mean you own features from start to finish, speak to the clients who use them and see your decisions through.',
+	},
+	{
+		title: 'A clear path to grow',
+		body: 'Regular one-to-ones and reviews, a skills path for each role, and interns who go on to become full-time engineers.',
+	},
+	{
+		title: 'Fair and steady',
+		body: 'Salaries paid on time, EPF and ETF, paid leave, and a team that respects your time outside work.',
+	},
+];
+
+const teams: Record<(typeof DEPARTMENTS)[number], string> = {
+	Engineering: 'Full stack, mobile and QA engineers building the Nawora platforms and client systems.',
+	'Product & design': 'UI/UX designers and product people who decide what we build and how it feels.',
+	'Implementation & support': 'Consultants who take clients live on Nawora ERP and POS and keep them running.',
+	'Printing & design': 'Graphic designers behind business documents, signage, packaging and wedding cards.',
+	Marketing: 'SEO, social media and content specialists working for Nawora and its clients.',
+	Sales: 'Account managers who understand a business before they recommend a system.',
+};
+
+const steps = [
+	{ title: 'Apply', body: 'Email your CV with the role reference in the subject line. A portfolio, GitHub or LinkedIn link helps.' },
+	{ title: 'Introductory call', body: 'A short call with the hiring lead about your experience, the role and what you want to do next.' },
+	{ title: 'Skills conversation', body: 'A practical task or technical interview based on real work we do. No trick questions.' },
+	{ title: 'Meet the team, then an offer', body: 'Meet the people you would work with. If it is a match on both sides, you receive a written offer.' },
+];
+
+const faqs = [
+	{
+		q: 'Do you hire fresh graduates and interns?',
+		a: 'Yes. We take software engineering interns and junior designers, pair each of them with a mentor, and many go on to full-time roles. Look for roles marked Internship, or send a general application.',
+	},
+	{
+		q: 'Can I apply if none of the vacancies fit?',
+		a: `Yes. Email your CV to ${SITE.email} with “General application” in the subject and tell us the kind of work you want. We keep strong profiles on file and contact you when a suitable role opens.`,
+	},
+	{
+		q: 'Do you offer hybrid or remote work?',
+		a: 'Some roles are hybrid; each vacancy states whether it is on-site, hybrid or remote. Client-facing roles such as implementation and support need time at client sites.',
+	},
+	{
+		q: 'What should I send with my application?',
+		a: 'Your CV as a PDF and a few lines on why the role interests you. Designers should include a portfolio, and engineers a GitHub profile or examples of work, if they can share them.',
+	},
+	{
+		q: 'How long does the process take?',
+		a: 'It depends on the role, but we aim to keep it short: usually two or three conversations in total. We let every shortlisted applicant know the outcome either way.',
+	},
+	{
+		q: 'How do you handle my personal data?',
+		a: 'We use the details you send only to assess your application, keep them only as long as recruitment needs them, and delete them on request. Our privacy policy explains your rights.',
+	},
+];
+const half = Math.ceil(faqs.length / 2);
+const faqCols = [faqs.slice(0, half), faqs.slice(half)];
+
+const breadcrumbs = [
+	{ name: 'Home', path: '/' },
+	{ name: 'Careers', path: CAREERS_PATH },
+];
+---
+
+<BaseLayout
+	title={`Careers at ${SITE.name}: Jobs in Sri Lanka`}
+	description={`Join ${SITE.name} in Sri Lanka. Work on ERP, POS, web, design and printing projects for real businesses. ${rolesLabel} now, plus general applications.`}
+	path={CAREERS_PATH}
+	breadcrumbs={breadcrumbs}
+	bodyClass="page page-careers"
+>
+	<div class="wp-block-group alignfull nw-dark nw-pagehead has-media">
+		<div class="nw-container nw-pagehead__grid">
+			<div class="nw-pagehead__copy">
+				<nav class="nw-breadcrumbs" aria-label="Breadcrumb">
+					<ol><li><a href="/">Home</a></li><li><span aria-current="page">Careers</span></li></ol>
+				</nav>
+				<h1 class="nw-pagehead__title">Careers at {SITE.name}</h1>
+				<p class="nw-lead nw-pagehead__lead">
+					Build the software, systems and designs that keep Sri Lankan businesses running, from supermarket tills to
+					hotel back offices. We are a growing team of engineers, designers and consultants, and we are hiring.
+				</p>
+				<div class="nw-btns nw-pagehead__actions">
+					<a class="nw-btn nw-btn--primary" href={VACANCIES_PATH}>
+						{count > 0 ? `View ${rolesLabel}` : 'View vacancies'}
+					</a>
+					<a class="nw-btn nw-btn--ghost" href={applyMailto()}>Send your CV</a>
+				</div>
+			</div>
+			<div class="nw-pagehead__media">
+				<span class="nw-corner" aria-hidden="true"></span>
+				<img
+					width="768"
+					height="1024"
+					src="/images/uploads/2026/10/software-development-team-768x1024.webp"
+					srcset="/images/uploads/2026/10/software-development-team-400x533.webp 400w, /images/uploads/2026/10/software-development-team-768x1024.webp 768w, /images/uploads/2026/10/software-development-team-800x1067.webp 800w"
+					sizes="(min-width: 980px) 460px, 92vw"
+					alt="Software developers working together at their desks"
+					loading="eager"
+					fetchpriority="high"
+					decoding="async"
+				/>
+			</div>
+		</div>
+	</div>
+
+	<div class="entry-content wp-block-post-content is-layout-flow wp-block-post-content-is-layout-flow">
+		<div class="wp-block-group alignfull nw-band-sm nw-statband is-layout-flow wp-block-group-is-layout-flow">
+			<div class="nw-container">
+				<ul class="nw-statbar">
+					<li><strong>{count}</strong><span>Open roles</span></li>
+					<li><strong>30+</strong><span>Team members</span></li>
+					<li><strong>200+</strong><span>Completed projects</span></li>
+					<li><strong>100+</strong><span>Client base</span></li>
+					<li><strong>20+</strong><span>Industries served</span></li>
+				</ul>
+			</div>
+		</div>
+
+		<div class="wp-block-group alignfull nw-band is-layout-flow wp-block-group-is-layout-flow">
+			<div class="nw-container">
+				<div class="nw-sechead">
+					<div class="nw-sechead__main">
+						<span class="nw-eyebrow">01 — Why {SITE.shortName}</span>
+						<h2>Why build your career at {SITE.name}?</h2>
+					</div>
+					<p class="nw-sechead__aside">
+						We are behind the systems that busy businesses depend on, so the work matters and the learning is fast.
+					</p>
+				</div>
+				<div class="nw-hairgrid nw-hairgrid--3">
+					{reasons.map((r, i) => (
+						<div class="nw-card">
+							<span class="nw-label">{String(i + 1).padStart(2, '0')}</span>
+							<h3>{r.title}</h3>
+							<p class="nw-card__body">{r.body}</p>
+						</div>
+					))}
+				</div>
+			</div>
+		</div>
+
+		<div class="wp-block-group alignfull nw-tinted nw-band is-layout-flow wp-block-group-is-layout-flow">
+			<div class="nw-container">
+				<div class="nw-sechead">
+					<div class="nw-sechead__main">
+						<span class="nw-eyebrow">02 — Teams</span>
+						<h2>Which teams can you join?</h2>
+					</div>
+				</div>
+				<div class="nw-hairgrid nw-hairgrid--3">
+					{DEPARTMENTS.map((team) => {
+						const n = roles.filter((r) => r.data.department === team).length;
+						return (
+							<a class="nw-card nw-card--link" href={n ? `${VACANCIES_PATH}#${slugify(team)}` : applyMailto()}>
+								<span class="nw-label">{n ? `${n} open role${n === 1 ? '' : 's'}` : 'No openings right now'}</span>
+								<h3 class="nw-row__title">{team}</h3>
+								<p class="nw-card__body">{teams[team]}</p>
+								<span class="nw-card__cta">{n ? 'See roles →' : 'Send your CV →'}</span>
+							</a>
+						);
+					})}
+				</div>
+			</div>
+		</div>
+
+		<div class="wp-block-group alignfull nw-band is-layout-flow wp-block-group-is-layout-flow" id="open-roles">
+			<div class="nw-container">
+				<div class="nw-sechead">
+					<div class="nw-sechead__main">
+						<span class="nw-eyebrow">03 — Open roles</span>
+						<h2>Which vacancies are open now?</h2>
+					</div>
+					{count > 0 && (
+						<a class="nw-btn nw-btn--ink" href={VACANCIES_PATH}>All {rolesLabel}</a>
+					)}
+				</div>
+				{count > 0 ? (
+					<ul class="nw-jobs">
+						{preview.map((v) => <JobCard vacancy={v} />)}
+					</ul>
+				) : (
+					<div class="nw-jobs__empty">
+						<h3>No open vacancies right now</h3>
+						<p>We still want to hear from talented people. Send your CV and we will contact you when a role that fits opens.</p>
+						<a class="nw-btn nw-btn--primary" href={applyMailto()}>Send your CV</a>
+					</div>
+				)}
+			</div>
+		</div>
+
+		<div class="wp-block-group alignfull nw-tinted nw-band is-layout-flow wp-block-group-is-layout-flow">
+			<div class="nw-container">
+				<div class="nw-sechead">
+					<div class="nw-sechead__main">
+						<span class="nw-eyebrow">04 — How we hire</span>
+						<h2>What happens after you apply?</h2>
+					</div>
+					<p class="nw-sechead__aside">Four simple steps, with a person, not a portal, at every one.</p>
+				</div>
+				<ol class="nw-hairgrid nw-hairgrid--4" style="padding:0;margin:0;list-style:none">
+					{steps.map((s, i) => (
+						<li class="nw-card">
+							<span class="nw-label">Step {String(i + 1).padStart(2, '0')}</span>
+							<h3>{s.title}</h3>
+							<p class="nw-card__body">{s.body}</p>
+						</li>
+					))}
+				</ol>
+			</div>
+		</div>
+
+		<div class="wp-block-group alignfull nw-band is-layout-flow wp-block-group-is-layout-flow">
+			<div class="nw-container">
+				<div class="nw-sechead">
+					<div class="nw-sechead__main">
+						<span class="nw-eyebrow">05 — Questions</span>
+						<h2>Careers at {SITE.shortName}: frequently asked questions</h2>
+					</div>
+				</div>
+				<div class="nw-faqlist">
+					{faqCols.map((col, c) => (
+						<div class="nw-faqlist__col">
+							{col.map((f, i) => (
+								<details class="nw-faq" open={c === 0 && i === 0}>
+									<summary>
+										<h3 class="nw-faq__q">{f.q}</h3>
+										<span class="nw-faq__sign" aria-hidden="true"></span>
+									</summary>
+									<div class="nw-faq__a">
+										<p>
+											{f.a}
+											{f.q.startsWith('How do you handle') && (
+												<> <a href="/privacy-policy/">Read the privacy policy</a>.</>
+											)}
+										</p>
+									</div>
+								</details>
+							))}
+						</div>
+					))}
+				</div>
+			</div>
+		</div>
+
+		<CareersCta />
+	</div>
+</BaseLayout>

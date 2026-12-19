@@ -1,0 +1,176 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import JobCard from '../../../components/careers/JobCard.astro';
+import CareersCta from '../../../components/careers/CareersCta.astro';
+import { SITE } from '../../../config/site';
+import { absolute } from '../../../lib/urls';
+import {
+	CAREERS_PATH,
+	VACANCIES_PATH,
+	applyMailto,
+	departmentsOf,
+	openVacancies,
+	slugify,
+	vacancyPath,
+} from '../../../lib/careers';
+import '../../../styles/careers.css';
+
+const roles = await openVacancies();
+const count = roles.length;
+const teams = departmentsOf(roles);
+const rolesLabel = `${count} open role${count === 1 ? '' : 's'}`;
+
+const breadcrumbs = [
+	{ name: 'Home', path: '/' },
+	{ name: 'Careers', path: CAREERS_PATH },
+	{ name: 'Open vacancies', path: VACANCIES_PATH },
+];
+
+const itemList = {
+	'@type': 'ItemList',
+	'@id': `${absolute(VACANCIES_PATH)}#vacancies`,
+	name: `Open vacancies at ${SITE.name}`,
+	numberOfItems: count,
+	itemListElement: roles.map((v, i) => ({
+		'@type': 'ListItem',
+		position: i + 1,
+		name: v.data.title,
+		url: absolute(vacancyPath(v)),
+	})),
+};
+---
+
+<BaseLayout
+	title={`Open Vacancies: Jobs at ${SITE.name}, Sri Lanka`}
+	description={count > 0
+		? `${rolesLabel} at ${SITE.name}: ${roles.slice(0, 3).map((r) => r.data.title).join(', ')}${count > 3 ? ' and more' : ''}. See each role and apply by email.`
+		: `Current job vacancies at ${SITE.name} in Sri Lanka. No roles are open right now, but you can send a general application.`}
+	path={VACANCIES_PATH}
+	breadcrumbs={breadcrumbs}
+	extraLd={[itemList]}
+	bodyClass="page page-vacancies"
+>
+	<div class="wp-block-group alignfull nw-dark nw-pagehead">
+		<div class="nw-container nw-pagehead__grid">
+			<div class="nw-pagehead__copy">
+				<nav class="nw-breadcrumbs" aria-label="Breadcrumb">
+					<ol>
+						<li><a href="/">Home</a></li>
+						<li><a href={CAREERS_PATH}>Careers</a></li>
+						<li><span aria-current="page">Open vacancies</span></li>
+					</ol>
+				</nav>
+				<h1 class="nw-pagehead__title">Open vacancies</h1>
+				<p class="nw-lead nw-pagehead__lead">
+					{count > 0
+						? `${rolesLabel} at ${SITE.name} in Sri Lanka. Choose a role to see what the work involves, who we are looking for and how to apply.`
+						: `There are no open roles at ${SITE.name} right now, but we are always glad to hear from talented people.`}
+				</p>
+				<div class="nw-btns nw-pagehead__actions">
+					<a class="nw-btn nw-btn--ghost" href={CAREERS_PATH}>Why work at {SITE.shortName}</a>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="entry-content wp-block-post-content is-layout-flow wp-block-post-content-is-layout-flow">
+		<div class="wp-block-group alignfull nw-band is-layout-flow wp-block-group-is-layout-flow">
+			<div class="nw-container">
+				{count > 0 ? (
+					<>
+						{teams.length > 1 && (
+							<ul class="nw-jobfilter" aria-label="Filter roles by team" hidden data-jobfilter>
+								<li>
+									<button type="button" data-team="all" aria-pressed="true">
+										All teams <span class="nw-jobfilter__n">{count}</span>
+									</button>
+								</li>
+								{teams.map((team) => (
+									<li>
+										<button type="button" data-team={slugify(team)} aria-pressed="false">
+											{team}{' '}
+											<span class="nw-jobfilter__n">{roles.filter((r) => r.data.department === team).length}</span>
+										</button>
+									</li>
+								))}
+							</ul>
+						)}
+						<p class="screen-reader-text" aria-live="polite" data-jobfilter-status></p>
+						<ul class="nw-jobs" data-jobs>
+							{roles.map((v) => <JobCard vacancy={v} level="h2" />)}
+						</ul>
+					</>
+				) : (
+					<div class="nw-jobs__empty">
+						<h2>No open vacancies right now</h2>
+						<p>Send your CV and tell us the kind of work you want. We will contact you when a role that fits opens.</p>
+						<a class="nw-btn nw-btn--primary" href={applyMailto()}>Send your CV</a>
+					</div>
+				)}
+			</div>
+		</div>
+
+		<div class="wp-block-group alignfull nw-tinted nw-band is-layout-flow wp-block-group-is-layout-flow">
+			<div class="nw-container nw-split">
+				<div>
+					<span class="nw-eyebrow">How to apply</span>
+					<h2>How do I apply for a role at {SITE.shortName}?</h2>
+					<p style="color:var(--nw-text-body)">
+						Every role page has an Apply button that opens an email with the subject already filled in. Prefer to
+						write it yourself? Send your CV to <a href={`mailto:${SITE.email}`}>{SITE.email}</a> and quote the role
+						reference.
+					</p>
+				</div>
+				<div class="nw-nextsteps">
+					<span class="nw-eyebrow">Three steps</span>
+					<h3 class="nw-nextsteps__title">From application to first conversation</h3>
+					<ol class="nw-nextsteps__list">
+						<li><strong>Pick a role</strong><span>Read what the work involves and check you meet most of the requirements.</span></li>
+						<li><strong>Send your CV</strong><span>A PDF CV, a few lines on why the role interests you, and a portfolio or GitHub link if you have one.</span></li>
+						<li><strong>Hear from us</strong><span>If your profile fits, the hiring lead calls you to arrange a first conversation.</span></li>
+					</ol>
+				</div>
+			</div>
+		</div>
+
+		<CareersCta />
+	</div>
+</BaseLayout>
+
+<script>
+	// Team filter. Without JS every role stays visible and the buttons stay hidden.
+	const filter = document.querySelector<HTMLElement>('[data-jobfilter]');
+	const list = document.querySelector<HTMLElement>('[data-jobs]');
+	const status = document.querySelector<HTMLElement>('[data-jobfilter-status]');
+
+	if (filter && list) {
+		const buttons = [...filter.querySelectorAll<HTMLButtonElement>('button[data-team]')];
+		const items = [...list.querySelectorAll<HTMLElement>(':scope > li[data-team]')];
+		const teams = new Set(buttons.map((b) => b.dataset.team));
+
+		const apply = (team: string, updateHash: boolean) => {
+			const key = teams.has(team) ? team : 'all';
+			let shown = 0;
+			for (const item of items) {
+				const match = key === 'all' || item.dataset.team === key;
+				item.hidden = !match;
+				if (match) shown++;
+			}
+			for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.team === key));
+			if (status) status.textContent = `${shown} role${shown === 1 ? '' : 's'} shown`;
+			if (updateHash) {
+				history.replaceState(null, '', key === 'all' ? location.pathname : `#${key}`);
+			}
+		};
+
+		filter.hidden = false;
+		filter.addEventListener('click', (e) => {
+			const button = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-team]');
+			if (button) apply(button.dataset.team ?? 'all', true);
+		});
+
+		const fromHash = () => apply(decodeURIComponent(location.hash.slice(1)) || 'all', false);
+		window.addEventListener('hashchange', fromHash);
+		fromHash();
+	}
+</script>

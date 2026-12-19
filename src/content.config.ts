@@ -42,4 +42,38 @@ const solutions = defineCollection({
   schema: pageSchema,
 });
 
-export const collections = { pages, posts, solutions };
+/**
+ * Open roles on /careers/vacancies/. One JSON file per role; the file name is
+ * the URL slug. Set "open": false (or let "closes" pass) to take a role down:
+ * it disappears from every list, page, sitemap and feed at the next build.
+ */
+const vacancies = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './src/content/vacancies' }),
+  schema: z.object({
+    title: z.string(),
+    /** Short reference applicants quote in the email subject, e.g. NW-ENG-01. */
+    ref: z.string(),
+    department: z.enum([
+      'Engineering',
+      'Product & design',
+      'Implementation & support',
+      'Printing & design',
+      'Marketing',
+      'Sales',
+    ]),
+    type: z.enum(['Full-time', 'Part-time', 'Contract', 'Internship']),
+    workplace: z.enum(['On-site', 'Hybrid', 'Remote']),
+    location: z.string().default('Sri Lanka'),
+    experience: z.string(),
+    /** ISO dates (YYYY-MM-DD). */
+    posted: z.string(),
+    closes: z.string().optional(),
+    open: z.boolean().default(true),
+    summary: z.string(),
+    responsibilities: z.array(z.string()).min(1),
+    requirements: z.array(z.string()).min(1),
+    niceToHave: z.array(z.string()).default([]),
+  }),
+});
+
+export const collections = { pages, posts, solutions, vacancies };

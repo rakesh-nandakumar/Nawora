@@ -1,0 +1,29 @@
+{
+  "title": "Software Engineering Intern",
+  "ref": "NW-INT-01",
+  "department": "Engineering",
+  "type": "Internship",
+  "workplace": "On-site",
+  "location": "Sri Lanka",
+  "experience": "Undergraduate or recent graduate",
+  "posted": "2026-12-08",
+  "closes": "2027-02-15",
+  "open": true,
+  "summary": "A six-month internship on a real product team. You will ship code that clients use, with a senior engineer reviewing your work and a clear path to a full-time role.",
+  "responsibilities": [
+    "Build small features and fix bugs on the Nawora platforms under the guidance of a mentor.",
+    "Write tests and documentation for the code you deliver.",
+    "Join daily stand-ups, planning and code reviews.",
+    "Help QA test releases before they go to clients."
+  ],
+  "requirements": [
+    "Studying for, or recently completed, a degree or HND in computing, software engineering or a related field.",
+    "A good grasp of programming fundamentals in at least one language.",
+    "Basic knowledge of HTML, CSS, JavaScript and SQL.",
+    "Curiosity, and the habit of asking questions when stuck."
+  ],
+  "niceToHave": [
+    "Personal or university projects on GitHub.",
+    "Any exposure to PHP, Node.js, React or Android development."
+  ]
+}

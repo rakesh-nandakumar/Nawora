@@ -1,0 +1,32 @@
+{
+  "title": "Full Stack Developer",
+  "ref": "NW-ENG-01",
+  "department": "Engineering",
+  "type": "Full-time",
+  "workplace": "Hybrid",
+  "location": "Sri Lanka",
+  "experience": "2+ years",
+  "posted": "2026-12-15",
+  "closes": "2027-01-31",
+  "open": true,
+  "summary": "Build and extend the Nawora ERP, POS and CRM platforms and the custom web systems we deliver for clients, from the database to the screen a cashier uses at the till.",
+  "responsibilities": [
+    "Design, build and maintain features across the Nawora platforms and client web applications.",
+    "Write clean, tested APIs and integrate them with web and mobile front ends.",
+    "Work with business analysts to turn client processes into data models and workflows.",
+    "Investigate and fix production issues for live clients, including high-traffic retail and hospitality sites.",
+    "Review pull requests and help keep the codebase consistent and documented."
+  ],
+  "requirements": [
+    "Two or more years building production web applications.",
+    "Solid experience with a server-side stack such as PHP (Laravel), Node.js or .NET.",
+    "Working knowledge of a modern front-end framework such as React or Vue.",
+    "Good SQL skills with MySQL, PostgreSQL or SQL Server.",
+    "Comfortable with Git, code review and explaining technical decisions in plain English."
+  ],
+  "niceToHave": [
+    "Experience with ERP, POS, inventory or accounting systems.",
+    "Exposure to cloud hosting, Docker or CI/CD pipelines.",
+    "Familiarity with payment gateways or receipt and barcode hardware."
+  ]
+}

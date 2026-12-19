@@ -29,11 +29,9 @@ export const SITE = {
   name: 'Nawora Innovations',
   shortName: 'Nawora',
   /** TODO: the new legal entity. */
-  legalName: 'Nawora Innovations (Pvt) Ltd',
+  legalName: 'Nawora Innovations Ltd',
   /** The software family: Vero became Nawora. */
   productName: PRODUCT_NAME,
-  /** TODO: company registration number. */
-  regNo: 'PV000000',
   slogan: 'Behind Every Better Business.',
   foundingDate: '2023',
   description: `Websites, custom software, ${PRODUCT_NAME} ERP, CRM and HRM, digital marketing, branding, design and printing from Nawora Innovations in Sri Lanka.`,

@@ -16,7 +16,6 @@ const TOKENS: Record<string, string> = {
   '{{EMAIL}}': SITE.email,
   '{{SITE_URL}}': SITE.url,
   '{{DOMAIN}}': DOMAIN,
-  '{{REG_NO}}': SITE.regNo,
   '{{ADDRESS}}': ADDRESS_ONE_LINE,
   '{{ADDRESS_SHORT}}': `${SITE.address.streetAddress}, ${SITE.address.locality} ${SITE.address.postalCode}`,
   '{{STREET}}': SITE.address.streetAddress,

@@ -9,9 +9,11 @@ import { fileURLToPath } from 'node:url';
 const FONTS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fonts');
 const r = (n) => Math.round(n * 100) / 100;
 
-/* ---------- palette (from the site's CSS tokens) ---------- */
+/* ---------- palette: the approved identity colours (2026-12-19 board) ----------
+ * Fixed on purpose: the logo keeps these colours whatever the site theme uses,
+ * so every logo, icon and favicon matches the approved identity board. */
 export const COLORS = {
-  ink: '#0B0B0B', ink2: '#0B0B0B', navy: '#171515', paper: '#F5F2ED', red: '#8B0D1A', redDeep: '#6E0A15', white: '#FFFFFF',
+  ink: '#081120', ink2: '#0A1424', navy: '#0B1431', paper: '#FAF8F5', red: '#E1251B', redDeep: '#C42116', white: '#FFFFFF',
 };
 /** A theme: each colour is [hex, opacity]. ghost = null drops the faint empty-screen dots (one-colour use). */
 export const THEMES = {
@@ -81,8 +83,17 @@ export const symbolDotsSmall = (t) => symbolDots(t, { n: 5, sw: 0.2, thr: 0.45, 
 
 /* ---------- wrappers ---------- */
 const TITLE = 'Nawora Innovations';
-const svgDoc = (vb, w, h, inner, title = TITLE) =>
+// PAD: a hair of breathing room so round letters (O, S) that overshoot the baseline are never clipped.
+const PAD = 0.8;
+const padVb = ([x, y, w, h]) => [x - PAD, y - PAD, w + 2 * PAD, h + 2 * PAD];
+const svgDocTight = (vb, w, h, inner, title = TITLE) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.map(r).join(' ')}" width="${r(w)}" height="${r(h)}" role="img" aria-label="${title}"><title>${title}</title>${inner}</svg>`;
+
+// Canvases (tiles, OG card) start at 0,0 and stay exact; lockups (negative top) get the padding.
+const svgDoc = (vb, w, h, inner, title = TITLE) => {
+  const p = vb[1] === 0 ? vb : padVb(vb);
+  return svgDocTight(p, p[2], p[3], inner, title);
+};
 
 /** Horizontal lockup: [symbol] Nawora / INNOVATIONS (left-aligned under the name). Primary logo. */
 export function lockup(t) {

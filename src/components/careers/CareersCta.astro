@@ -1,0 +1,32 @@
+---
+import { applyMailto, applyWhatsApp, type Vacancy } from '../../lib/careers';
+
+export interface Props {
+	title?: string;
+	text?: string;
+	/** On a role page, the buttons apply for that role. */
+	vacancy?: Vacancy;
+}
+
+const {
+	title = 'Don’t see the right role?',
+	text = 'Send us your CV and tell us what you do best. We keep strong profiles on file and contact you when a role that fits opens up.',
+	vacancy,
+} = Astro.props;
+---
+
+<div class="wp-block-group alignfull nw-cta is-layout-flow wp-block-group-is-layout-flow">
+	<div class="nw-container">
+		<div class="nw-cta__panel">
+			<div>
+				<h2>{title}</h2>
+				<p>{text}</p>
+			</div>
+			<div class="nw-cta__actions">
+				<a class="nw-btn nw-btn--white" href={applyMailto(vacancy)}>{vacancy ? 'Apply for this role' : 'Send your CV'}</a>
+				{vacancy && <a class="nw-btn nw-btn--ghost" href={applyMailto()}>Send a general CV</a>}
+				<a class="nw-btn nw-btn--ghost" href={applyWhatsApp(vacancy)} rel="noopener">Ask on WhatsApp</a>
+			</div>
+		</div>
+	</div>
+</div>

@@ -11,9 +11,11 @@
 	width: 184px;
 }
 
-/* The footer uses the stacked lockup (417 × 298, 1.4:1): symbol above the name. */
+/* The footer uses the stacked lockup (419 × 299, 1.4:1): symbol above the name,
+   at the approved identity colours (cream, bright red "new" dot). */
 .nw-footer__logo img {
-	width: 200px;
+	width: 240px;
+	max-width: 100%;
 	height: auto;
 }
 

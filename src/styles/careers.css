@@ -1,0 +1,133 @@
+/*
+ * Careers: /careers/, /careers/vacancies/ and each role page.
+ * Built on the theme's tokens and card language (white, 16–22px radius, lift shadow).
+ */
+
+/* Role facts as pills in the dark page head. */
+.nw-jobpills { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; padding: 0; list-style: none; }
+.nw-jobpills > li { margin: 0; }
+
+/* ---------------------------------------------------------------- Filter */
+.nw-jobfilter { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 26px; padding: 0; list-style: none; }
+.nw-jobfilter li { margin: 0; }
+.nw-jobfilter button {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 9px 16px;
+	border: 1px solid var(--nw-rule-2);
+	border-radius: 999px;
+	background: #fff;
+	font: 500 0.875rem/1.2 var(--nw-font);
+	color: var(--nw-text);
+	cursor: pointer;
+	transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+.nw-jobfilter button:hover { border-color: var(--nw-red); color: var(--nw-red-deep); }
+.nw-jobfilter button:focus-visible { outline: 2px solid var(--nw-red); outline-offset: 2px; }
+.nw-jobfilter button[aria-pressed="true"] { border-color: var(--nw-ink); background: var(--nw-ink); color: var(--nw-paper); }
+.nw-jobfilter__n { font-family: var(--nw-font-mono); font-size: 0.72rem; opacity: 0.7; }
+
+/* ------------------------------------------------------------- Role list */
+.nw-jobs { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.nw-jobs > li { margin: 0; }
+.nw-jobs > li[hidden] { display: none; }
+.nw-job {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 18px 40px;
+	align-items: center;
+	padding: 26px 26px 24px;
+	border: 1px solid rgba(23, 21, 21, 0.06);
+	border-radius: 18px;
+	background: #fff;
+	box-shadow: var(--nw-lift);
+	color: inherit;
+	text-decoration: none;
+	transition: border-color 200ms ease, transform 200ms ease;
+}
+.nw-job:hover { border-color: rgba(139, 13, 26, 0.22); color: inherit; }
+.nw-job:focus-visible { outline: 2px solid var(--nw-red); outline-offset: 3px; }
+.nw-job__title { margin: 6px 0 8px; font-size: 1.25rem; line-height: 1.3; letter-spacing: -0.015em; color: var(--nw-text); transition: color 180ms ease; }
+.nw-job:hover .nw-job__title { color: var(--nw-red-deep); }
+.nw-job__summary { margin: 0; font-size: var(--nw-sm); line-height: 1.58; color: var(--nw-text-body); }
+.nw-job__side { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+.nw-job__go {
+	font-family: var(--nw-font-mono);
+	font-size: var(--nw-eyebrow);
+	letter-spacing: var(--nw-track-tag);
+	text-transform: uppercase;
+	color: var(--nw-red-deep);
+	transition: letter-spacing 300ms ease;
+}
+@media (hover: hover) { .nw-job:hover .nw-job__go { letter-spacing: 0.22em; } }
+@media (min-width: 860px) {
+	.nw-job { grid-template-columns: minmax(0, 1fr) 300px; padding: 30px 32px; }
+	.nw-job__side { align-items: flex-end; text-align: right; }
+	.nw-job__side .nw-jobmeta { justify-content: flex-end; }
+}
+@media (prefers-reduced-motion: reduce) { .nw-job, .nw-job__go { transition: none; } }
+
+/* Small facts row: type · workplace · location. */
+.nw-jobmeta { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.nw-jobmeta > li {
+	margin: 0;
+	padding: 5px 11px;
+	border-radius: 999px;
+	background: var(--nw-paper);
+	font-size: 0.813rem;
+	line-height: 1.3;
+	color: var(--nw-text-body);
+}
+.nw-jobmeta__close { font-size: 0.813rem; color: var(--nw-text-mute); }
+
+.nw-jobs__empty {
+	padding: 34px 30px;
+	border: 1px dashed var(--nw-rule-3);
+	border-radius: 18px;
+	background: #fff;
+}
+.nw-jobs__empty h3 { margin: 0 0 8px; }
+.nw-jobs__empty p { margin: 0 0 18px; color: var(--nw-text-body); }
+
+/* ----------------------------------------------------------- Role detail */
+.nw-jobdetail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: start; }
+@media (min-width: 980px) { .nw-jobdetail { grid-template-columns: minmax(0, 1fr) 360px; gap: 64px; } }
+.nw-jobdetail__body > section + section { margin-top: 44px; }
+.nw-jobdetail__body h2 { margin: 6px 0 18px; font-size: var(--nw-h2-sm); }
+
+.nw-jobpoints { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.nw-jobpoints li { position: relative; margin: 0; padding-left: 32px; font-size: var(--nw-body); line-height: 1.6; color: var(--nw-text-body); }
+.nw-jobpoints li::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 4px;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: var(--nw-grad-glow, var(--nw-red));
+	-webkit-mask: radial-gradient(circle, transparent 3.5px, #000 4px);
+	mask: radial-gradient(circle, transparent 3.5px, #000 4px);
+}
+.nw-jobpoints--soft li::before { background: var(--nw-rule-3); }
+
+.nw-jobcard {
+	padding: 28px 26px;
+	border: 1px solid rgba(23, 21, 21, 0.06);
+	border-radius: 22px;
+	background: #fff;
+	box-shadow: var(--nw-lift);
+}
+@media (min-width: 980px) { .nw-jobcard { position: sticky; top: 104px; } }
+.nw-jobcard__title { margin: 6px 0 14px; font-size: 1.25rem; letter-spacing: -0.01em; }
+.nw-jobcard .nw-rows { margin-bottom: 22px; }
+.nw-jobcard .nw-btn { width: 100%; justify-content: center; text-align: center; }
+.nw-jobcard .nw-btn + .nw-btn { margin-top: 10px; }
+.nw-jobcard__note { margin: 16px 0 0; font-size: 0.844rem; line-height: 1.55; color: var(--nw-text-mute); }
+.nw-jobcard__note a { color: var(--nw-red-deep); }
+.nw-jobcard .nw-btn--outline { color: var(--nw-text); }
+
+/* Shorter steps on the careers page sit four or five across. */
+.nw-hiring { counter-reset: nw-hire; }
+.nw-hiring > li { counter-increment: nw-hire; list-style: none; }

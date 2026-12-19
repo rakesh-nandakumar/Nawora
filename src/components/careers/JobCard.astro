@@ -1,0 +1,34 @@
+---
+import { longDate, slugify, vacancyPath, type Vacancy } from '../../lib/careers';
+
+export interface Props {
+	vacancy: Vacancy;
+	/** h2 on the vacancies list, h3 where the list sits under a section heading. */
+	level?: 'h2' | 'h3';
+}
+
+const { vacancy, level = 'h3' } = Astro.props;
+const d = vacancy.data;
+const Heading = level;
+const closes = longDate(d.closes);
+---
+
+<li data-team={slugify(d.department)}>
+	<a class="nw-job" href={vacancyPath(vacancy)}>
+		<div>
+			<span class="nw-label">{d.department} · {d.ref}</span>
+			<Heading class="nw-job__title">{d.title}</Heading>
+			<p class="nw-job__summary">{d.summary}</p>
+		</div>
+		<div class="nw-job__side">
+			<ul class="nw-jobmeta" aria-label="Role details">
+				<li>{d.type}</li>
+				<li>{d.workplace}</li>
+				<li>{d.location}</li>
+				<li>{d.experience}</li>
+			</ul>
+			{closes && <span class="nw-jobmeta__close">Apply by {closes}</span>}
+			<span class="nw-job__go" aria-hidden="true">View role →</span>
+		</div>
+	</a>
+</li>

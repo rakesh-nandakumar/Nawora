@@ -87,7 +87,7 @@ const GLOBAL_REPLACEMENTS = [
   // The shared stat bar.
   [
     /<strong data-count="">2011<\/strong>\s*<span>In business since<\/span>/g,
-    '<strong data-count="">24/7</strong><span>Operation</span>',
+    '<strong>Very high</strong><span>Customer satisfaction</span>',
   ],
   // Dates.
   [/Since 2011 · Reg\. No\./g, 'Reg. No.'],
@@ -387,7 +387,7 @@ const NEW_PINS = [
   // x = (lon + 180) × 1000/360, y follows the map's Mercator-like projection.
   { arc: { i: 7, d: 'M722.2 191.4Q614.4 -10.0 506.5 70.9' }, x: 506.5, y: 70.9, label: 'France', lx: 12, ly: 5, anchor: 'start' },
   { arc: { i: 8, d: 'M722.2 191.4Q759.0 140.0 788.3 205.0' }, x: 788.3, y: 205.0, label: 'Singapore', lx: 12, ly: 14, anchor: 'start' },
-  { arc: { i: 9, d: 'M722.2 191.4Q756.0 136.0 781.9 200.6' }, x: 781.9, y: 200.6, label: 'Malaysia', lx: -12, ly: -6, anchor: 'end' },
+  { arc: { i: 9, d: 'M722.2 191.4Q756.0 136.0 781.9 200.6' }, x: 781.9, y: 200.6, label: 'Malaysia', lx: 12, ly: -4, anchor: 'start' },
   { arc: { i: 10, d: 'M722.2 191.4Q717.0 160.0 704.2 198.1' }, x: 704.2, y: 198.1, label: 'Maldives', lx: -12, ly: 16, anchor: 'end' },
 ];
 
@@ -497,7 +497,7 @@ const PAGE_RULES = {
     );
 
     // Hero float and stat bar.
-    $('.nw-hp-hero__float').html('<strong>24/7</strong><span>Operation</span>');
+    $('.nw-hp-hero__float').html('<strong>Recommended</strong><span>by word of mouth</span>');
 
     // Intro: the two images.
     const introMain = $('.nw-hp-intro__main img');
@@ -527,14 +527,14 @@ const PAGE_RULES = {
           '/images/uploads/2026/10/client-project-planning-meeting-768x512.webp 768w, /images/uploads/2026/10/client-project-planning-meeting-300x200.webp 300w, /images/uploads/2026/10/client-project-planning-meeting-1024x683.webp 1024w, /images/uploads/2026/10/client-project-planning-meeting-400x267.webp 400w, /images/uploads/2026/10/client-project-planning-meeting-800x533.webp 800w, /images/uploads/2026/10/client-project-planning-meeting-1200x800.webp 1200w, /images/uploads/2026/10/client-project-planning-meeting-900x600.webp 900w, /images/uploads/2026/10/client-project-planning-meeting.webp 1536w',
       });
     }
-    $('.nw-hp-intro__badge').html('<span>24/7</span><strong>Operation</strong>');
+    $('.nw-hp-intro__badge').html('<strong>Happy</strong><span>customers</span>');
 
     // Who we are.
     $('.nw-hp-intro__copy p.nw-lead').text(
       '{{SITE_NAME}} has a groundbreaking presence in the Sri Lankan market for ERP and POS systems, including high-traffic environments such as supermarkets, hotels and leading restaurants, among many other businesses.'
     );
     $('.nw-hp-intro__note').html(
-      'Our own team designs, builds and supports enterprise software, web platforms, digital marketing and printing for organisations in Sri Lanka and abroad.'
+      'Our own team designs, builds and supports enterprise software, web platforms, digital marketing and printing for organisations in Sri Lanka and abroad. Our clients’ satisfaction is very high, and their good word of mouth is our best introduction.'
     );
 
     // Bento: Printing & Design becomes a plain icon tile; Digital Marketing
