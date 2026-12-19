@@ -10,7 +10,7 @@ import { SITE } from './src/config/site.ts';
 function lastmods() {
   const map = new Map();
   const root = 'src/content';
-  for (const collection of ['pages', 'posts', 'portfolio', 'solutions']) {
+  for (const collection of ['pages', 'posts', 'solutions']) {
     const dir = path.join(root, collection);
     if (!fs.existsSync(dir)) continue;
     /** @param {string} dir @returns {string[]} */

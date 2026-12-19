@@ -86,7 +86,6 @@ function organization() {
       opens: h.opens,
       closes: h.closes,
     })),
-    award: [...SITE.awards],
     ...(SITE.certifications.length
       ? {
           hasCredential: SITE.certifications.map((c) => ({
@@ -107,7 +106,7 @@ function place() {
   return {
     '@type': 'Place',
     '@id': PLACE,
-    name: `${SITE.name} head office and print shop`,
+    name: `${SITE.name} head office`,
     address,
     hasMap: MAP_URL,
     geo,
@@ -135,10 +134,9 @@ function webPageType(path: string): string {
   if (path === '/about/') return 'AboutPage';
   if (path === '/contacts/') return 'ContactPage';
   if (
-    ['/blog/', '/case-studies/', '/services/', '/solutions/', '/industries/'].includes(path) ||
+    ['/blog/', '/services/', '/solutions/', '/industries/'].includes(path) ||
     path.startsWith('/blog/page/') ||
-    path.startsWith('/category/') ||
-    path === '/portfolio/'
+    path.startsWith('/category/')
   ) {
     return 'CollectionPage';
   }

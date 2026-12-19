@@ -15,7 +15,7 @@ import sharp from 'sharp';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(ROOT, 'shots');
-const ORIGIN = 'http://localhost:4321';
+const ORIGIN = process.env.ORIGIN || 'http://localhost:4321';
 fs.mkdirSync(OUT, { recursive: true });
 
 const ALL = JSON.parse(fs.readFileSync(path.join(ROOT, 'themes.json'), 'utf8'));

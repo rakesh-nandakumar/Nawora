@@ -3,10 +3,9 @@ import { getCollection } from 'astro:content';
 import PageView from '../components/layout/PageView.astro';
 
 export async function getStaticPaths() {
-  const [pages, posts, portfolio, solutions] = await Promise.all([
+  const [pages, posts, solutions] = await Promise.all([
     getCollection('pages'),
     getCollection('posts'),
-    getCollection('portfolio'),
     getCollection('solutions'),
   ]);
 
@@ -17,7 +16,6 @@ export async function getStaticPaths() {
         p !== '/' &&
         !p.startsWith('/blog/') &&
         !p.startsWith('/category/') &&
-        !portfolio.some((e) => e.data.path === p) &&
         !solutions.some((e) => e.data.path === p)
       );
     })

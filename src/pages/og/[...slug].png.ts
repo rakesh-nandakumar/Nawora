@@ -9,13 +9,12 @@ import { brand } from '../../lib/brand';
 import { ogSlug } from '../../lib/urls';
 
 export async function getStaticPaths() {
-  const [pages, posts, portfolio, solutions] = await Promise.all([
+  const [pages, posts, solutions] = await Promise.all([
     getCollection('pages'),
     getCollection('posts'),
-    getCollection('portfolio'),
     getCollection('solutions'),
   ]);
-  return [...pages, ...posts, ...portfolio, ...solutions].map((entry) => ({
+  return [...pages, ...posts, ...solutions].map((entry) => ({
     params: { slug: ogSlug(entry.data.path) },
     props: { title: brand(entry.data.title), pagePath: entry.data.path },
   }));
@@ -152,7 +151,7 @@ function card(title: string, pagePath: string): VNode {
             color: 'rgba(245,242,237,0.7)',
             display: 'flex',
           },
-          'IMAGINATION ENGINEERED.'
+          SITE.slogan.toUpperCase()
         ),
         el(
           'div',

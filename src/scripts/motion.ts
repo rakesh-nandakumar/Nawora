@@ -39,7 +39,7 @@
 		[ 'main figure.nw-quote', 'up' ],
 		[ 'main .nw-qa__item', 'up' ],
 		[ 'main .nw-iso, main .nw-credential', 'up' ],
-		[ 'main .nw-award', 'left' ],
+
 		[ 'main .nw-rows > .nw-row', 'left' ],
 		[ 'main .nw-insights__grid > li', 'up' ],
 		[ 'main .nw-result', 'up' ],

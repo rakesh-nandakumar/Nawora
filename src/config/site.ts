@@ -8,10 +8,16 @@
  */
 export const PRODUCT_NAME = 'Nawora';
 
-/** Placeholder contact details until the new business's real ones are added. */
-const PHONE_DISPLAY = '+94 00 000 0000';
-const PHONE_TEL = '+94000000000';
-const WHATSAPP = '94000000000';
+/** Main contact line for the site (web/software/IT). */
+const PHONE_DISPLAY = '+94 76 375 374';
+const PHONE_TEL = '+9476375374';
+
+// Printing & Design contact line.
+const PRINT_DISPLAY = '+94 78 885 833';
+const PRINT_TEL = '+9478885833';
+
+/** WhatsApp number for printing/enquiries. */
+const WHATSAPP = '9478885833';
 
 /** Certifications the business holds. Empty: Nawora has no ISO certification. */
 const CERTIFICATIONS: Array<{ name: string; issuer: string }> = [];
@@ -28,9 +34,9 @@ export const SITE = {
   productName: PRODUCT_NAME,
   /** TODO: company registration number. */
   regNo: 'PV000000',
-  slogan: 'Imagination Engineered.',
-  foundingDate: '2011',
-  description: `Websites, custom software, ${PRODUCT_NAME} ERP, CRM and HRM, digital marketing, branding and printing from Nawora Innovations in Sri Lanka.`,
+  slogan: 'Behind Every Better Business.',
+  foundingDate: '2023',
+  description: `Websites, custom software, ${PRODUCT_NAME} ERP, CRM and HRM, digital marketing, branding, design and printing from Nawora Innovations in Sri Lanka.`,
 
   certifications: CERTIFICATIONS,
   locale: 'en',
@@ -39,19 +45,19 @@ export const SITE = {
   currency: 'LKR',
 
   /** TODO: a real address on the production domain. */
-  email: 'hello@nawora.example',
+  email: 'naworainnovations@gmail.com',
   telephone: PHONE_TEL,
 
   /** Departments, in the order the site shows them. */
   departments: [
     {
       key: 'printing',
-      label: 'Printing & gifts',
+      label: 'Printing & Design',
       short: 'Printing',
-      tel: PHONE_TEL,
-      display: PHONE_DISPLAY,
+      tel: PRINT_TEL,
+      display: PRINT_DISPLAY,
       whatsapp: WHATSAPP,
-      note: 'Business cards, flex banners, stickers and gifts.',
+      note: 'Business documents, signage, packaging and wedding card design.',
     },
     {
       key: 'web',
@@ -97,16 +103,9 @@ export const SITE = {
     { days: ['Sunday'], opens: '08:00', closes: '17:00' },
   ],
   openingHoursText:
-    'Monday to Friday, 08:00–18:30<br>Saturday, 08:00–18:00<br>Sunday, 08:00–17:00 (walk-in services only)',
+    'Monday to Friday, 08:00–18:30<br>Saturday, 08:00–18:00<br>Sunday, 08:00–17:00',
 
-  awards: [
-    'The Most Admired (IT) Company Of The Year — South Asian Business Excellence Awards, 2022',
-    'Micro Category – Gold Winner — National Business Excellence Awards, 2023',
-    'Bronze Award – IT & ICT Sector — SLIM SME Development Awards (SMEDA), 2022',
-    'Best Business Technology Provider Of the Year — Commonwealth Business Excellence Awards, 2023',
-    'Best Business Solution Provider Of The Year (IT) — South Asian Business Excellence Awards, 2019',
-  ],
-  areaServed: ['Sri Lanka', 'United Kingdom', 'Canada', 'Australia', 'United States', 'Spain', 'UAE'],
+  areaServed: ['Sri Lanka', 'United Kingdom', 'Canada', 'Australia', 'United States', 'Spain', 'UAE (Dubai)', 'Singapore', 'Malaysia', 'France', 'Maldives'],
   knowsLanguage: ['en', 'si'],
 
   /** TODO: the new social profiles. */
@@ -131,7 +130,7 @@ export const SITE = {
   brand: {
     logoOnDark: '/brand/nawora-logo-on-dark.svg',
     logoOnLight: '/brand/nawora-logo-on-light.svg',
-    logoSchema: '/brand/nawora-logo.png',
+    logoSchema: '/brand/og-default.png',
     symbol: '/brand/nawora-symbol-on-dark.svg',
     ogDefault: '/brand/og-default.png',
     themeColor: '#0B0B0B',

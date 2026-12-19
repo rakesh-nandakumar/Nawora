@@ -426,8 +426,16 @@ transition: color var(--nw-transition), border-color var(--nw-transition);
 .nw-nav__toggle[aria-expanded="true"] { color: var(--nw-paper); }
 .nw-nav .current-menu-item > a,
 .nw-nav [aria-current="page"] {
-color: var(--nw-paper);
-border-bottom-color: var(--nw-red);
+  /* kept for dark mobile panel - paper-coloured text */
+  color: var(--nw-paper);
+  border-bottom-color: var(--nw-red);
+}
+
+@media (min-width: 1024px) {
+  .nw-nav__panel-links a[aria-current="page"] {
+    color: var(--nw-red-deep);
+    border-bottom-color: var(--nw-red);
+  }
 }
 .nw-nav__toggle::after {
 content: "";

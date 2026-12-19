@@ -2,6 +2,13 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "trailingSlash": true,
   "redirects": [
+    { "source": "/case-studies/", "destination": "/", "statusCode": 301 },
+    { "source": "/portfolio/", "destination": "/", "statusCode": 301 },
+    { "source": "/portfolio/:path*", "destination": "/", "statusCode": 301 },
+    { "source": "/awards-and-recognition/", "destination": "/about/", "statusCode": 301 },
+    { "source": "/services/pay-per-click/", "destination": "/services/digital-marketing/", "statusCode": 301 },
+    { "source": "/services/shopify-development/", "destination": "/services/ecommerce-development/", "statusCode": 301 },
+    { "source": "/customised-gift-printing/", "destination": "/services/printing/", "statusCode": 301 },
     { "source": "/index.html", "destination": "/", "statusCode": 301 },
     { "source": "/:path*/index.html", "destination": "/:path*/", "statusCode": 301 },
     {

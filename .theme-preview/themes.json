@@ -16,8 +16,38 @@
   "frozen": true
  },
  {
-  "id": "current",
-  "name": "Applied: Black + Crimson + Off-white",
+  "id": "ice-blue",
+  "name": "Ice Blue (Helvetica Neue palette)",
+  "ink": "#101820",
+  "paper": "#F0F5F7",
+  "accent": "#4D6880",
+  "deep": "#354B60",
+  "tint": "#D3E1EA",
+  "glow": "#7394AC",
+  "ondark1": "#B8D0DE",
+  "ondark2": "#7394AC",
+  "gold": "#C9A227",
+  "secondName": "Gold",
+  "mood": "Your reference: #101820, #354B60, #7394AC, #B8D0DE, #F0F5F7. One blue family, so the contrast comes from lightness, not hue. #101820 for dark sections, #354B60 for links and the dark end of gradients, #7394AC and #B8D0DE for highlights on dark, #F0F5F7 as the page. Buttons use #4D6880, a mid-blue I derived between #354B60 and #7394AC, so white text passes 5.8:1."
+ },
+ {
+  "id": "navy-mirage",
+  "name": "Navy Mirage",
+  "ink": "#141E30",
+  "paper": "#F2F5F9",
+  "accent": "#35577D",
+  "deep": "#2A4766",
+  "tint": "#D9E3EF",
+  "glow": "#4A6F99",
+  "ondark1": "#8FB0D6",
+  "ondark2": "#BFD3EA",
+  "gold": "#C9A227",
+  "secondName": "Gold",
+  "mood": "Your reference: #141E30 fading to #35577D. #141E30 for dark sections, #35577D for buttons, the stats strip and badges (white text 7.5:1). The reference has only two colours, so I derived the rest: #2A4766 for links on light, #8FB0D6 and #BFD3EA for highlights on dark (7.4:1 and 10.9:1), and #F2F5F9 as a cool page background."
+ },
+ {
+  "id": "black-crimson",
+  "name": "Black + Crimson + Off-white",
   "ink": "#0B0B0B",
   "paper": "#F5F2ED",
   "accent": "#8B0D1A",
@@ -28,7 +58,8 @@
   "ondark2": "#F08A93",
   "gold": "#C9A227",
   "secondName": "Gold",
-  "mood": "Clean, premium, timeless. Black #0B0B0B for the hero, dark bands and footer; crimson #8B0D1A for buttons, eyebrows and the stats strip (a #6E0A15 to #A3121F gradient); off-white #F5F2ED for the page. Crimson is too dark for text on black, so dark sections use lighter crimsons: #E0485A to #F08A93 for highlights and #E8737D for small labels. Red halos (#B3121F) glow behind the hero, as in your reference."
+  "mood": "Committed in the code now. Black #0B0B0B, crimson #8B0D1A and off-white #F5F2ED, with lighter crimsons (#E0485A to #F08A93, #E8737D) for text on black and #B3121F for the red halos.",
+  "frozen": true
  },
  {
   "id": "navy-peach",

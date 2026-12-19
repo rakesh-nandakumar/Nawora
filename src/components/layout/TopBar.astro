@@ -1,24 +1,25 @@
 ---
 import { SITE } from '../../config/site';
-const departments = SITE.departments.slice(0, 2);
-const first = SITE.departments[0];
+const web = SITE.departments.find((d) => d.key === 'web') ?? SITE.departments[0];
+const printing = SITE.departments.find((d) => d.key === 'printing') ?? SITE.departments[0];
+const lines = [web, printing];
 ---
 
 <div class="nw-header__utility">
 	<div class="nw-container">
 		<span class="nw-header__credentials">
-			Since 2011 · Sri Lanka
+			{SITE.slogan}
 		</span>
 
 		<span class="nw-header__links">
 			<a class="nw-header__contact" href="/contacts/">Contact</a>
 			<a class="nw-header__email" href={`mailto:${SITE.email}`}>{SITE.email}</a>
-			{departments.map((d, i) => (
+			{lines.map((d, i) => (
 				<a class={`nw-header__tel${i === 0 ? ' is-primary' : ''}`} href={`tel:${d.tel}`}>
 					<span class="nw-header__tel-label">{d.short}</span> {d.display}
 				</a>
 			))}
-			<a class="nw-header__wa" href={`https://wa.me/${first.whatsapp}`}>WhatsApp</a>
+			<a class="nw-header__wa" href={`https://wa.me/${printing.whatsapp}`}>WhatsApp</a>
 		</span>
 	</div>
 </div>

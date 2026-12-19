@@ -8,7 +8,6 @@ import { absolute } from '../lib/urls';
 const sections = [
   { collection: 'pages', title: 'Pages' },
   { collection: 'posts', title: 'Insights' },
-  { collection: 'portfolio', title: 'Case studies' },
   { collection: 'solutions', title: 'Solutions' },
 ] as const;
 

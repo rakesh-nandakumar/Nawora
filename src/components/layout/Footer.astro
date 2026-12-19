@@ -1,5 +1,5 @@
 ---
-import { SITE, ADDRESS_ONE_LINE, MAP_URL } from '../../config/site';
+import { SITE, ADDRESS_ONE_LINE } from '../../config/site';
 import { footerNav, isCurrent } from '../../data/nav';
 
 const { pathname } = Astro.url;
@@ -12,8 +12,6 @@ const phoneIcon =
 	'<svg class="nw-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
 const waIcon =
 	'<svg class="nw-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
-const pinIcon =
-	'<svg class="nw-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
 const mailIcon =
 	'<svg class="nw-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>';
 const socialIcons: Record<string, string> = {
@@ -37,7 +35,7 @@ const social = SITE.sameAs.map((href) => ({
 		<div class="nw-footer__reach">
 			<div class="nw-footer__reach-head">
 				<h2 class="nw-footer__reach-title">Talk to the right team.</h2>
-				<p>Call or WhatsApp the line for your job, or visit our print shop in Gampaha.</p>
+				<p>Call or WhatsApp the line for your job.</p>
 			</div>
 			<ul class="nw-footer__lines">
 				{SITE.departments.map((d) => (
@@ -54,10 +52,9 @@ const social = SITE.sameAs.map((href) => ({
 					</li>
 				))}
 				<li class="nw-footer__line nw-footer__line--visit">
-					<span class="nw-footer__line-label">Print shop</span>
+					<span class="nw-footer__line-label">Contact address</span>
 					<address>{ADDRESS_ONE_LINE.replace(`, ${SITE.address.countryName}`, '')}</address>
 					<p class="nw-footer__hours" set:html={SITE.openingHoursText} />
-					<a class="nw-footer__directions" href={MAP_URL} rel="noopener" set:html={`${pinIcon}Get directions`} />
 				</li>
 			</ul>
 		</div>
@@ -78,7 +75,7 @@ const social = SITE.sameAs.map((href) => ({
 				<p class="nw-footer__tagline">{SITE.slogan}</p>
 
 				<p class="nw-footer__entities">
-					{SITE.name}, since {SITE.foundingDate}.<br />
+					{SITE.name}.<br />
 					{SITE.legalName}, Reg. No. {SITE.regNo}.
 				</p>
 				<ul class="nw-footer__direct">

@@ -5,15 +5,14 @@ import { absolute } from '../lib/urls';
 
 /** Image sitemap: every content page with the images it shows. */
 export const GET: APIRoute = async () => {
-  const [pages, posts, portfolio, solutions] = await Promise.all([
+  const [pages, posts, solutions] = await Promise.all([
     getCollection('pages'),
     getCollection('posts'),
-    getCollection('portfolio'),
     getCollection('solutions'),
   ]);
 
   const urls: string[] = [];
-  for (const entry of [...pages, ...posts, ...portfolio, ...solutions]) {
+  for (const entry of [...pages, ...posts, ...solutions]) {
     const $ = cheerio.load(entry.data.main);
     const images = new Set<string>();
     $('img[src]').each((_, img) => {

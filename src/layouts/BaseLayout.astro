@@ -86,17 +86,12 @@ const {
 		</div>
 
 		<Consent />
-		<script is:inline>
-			window.nwLightbox = { label: 'Award photograph', close: 'Close', prev: 'Previous image', next: 'Next image', count: '%1$s of %2$s' };
-		</script>
 		<script>
 			import '../scripts/nav.ts';
 			import '../scripts/motion.ts';
 			// Only fetch what the page can use.
-			if (document.querySelector('[data-lightbox], dialog.nw-lightbox')) import('../scripts/lightbox.ts');
 			if (document.querySelector('.nw-enquiry__form')) import('../scripts/form.ts');
 			if (document.querySelector('[data-nw-map]')) import('../scripts/contact.ts');
-			if (document.querySelector('.nw-csfilter')) import('../scripts/case-filter.ts');
 		</script>
 	</body>
 </html>

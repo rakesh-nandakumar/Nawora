@@ -91,8 +91,8 @@ footer{padding:28px 0 48px;color:var(--soft);font-size:13px;border-top:1px solid
 </head>
 <body>
 <header class="top wrap">
-  <h1>Nawora’s new palette: black, crimson and off-white</h1>
-  <p>Your black, crimson and off-white palette (#0B0B0B, #8B0D1A, #F5F2ED) is now applied to the site. It opens side by side with the original navy and red, scrolling together. Every screenshot is the real site; only the colours differ. The navy and peach palette and the six contrasting pairs are still below for reference.</p>
+  <h1>Two blue palettes to try on Nawora</h1>
+  <p>Ice Blue (the Helvetica Neue reference) and Navy Mirage, side by side with the original navy and red. Both are single-hue blue, so the contrast comes from light against dark instead of a second colour. Nothing is applied yet: these are previews of the real site recoloured. Black and crimson, which is currently in the code, and the earlier palettes are still below.</p>
 </header>
 
 <div class="wrap"><div class="picker" id="picker" role="group" aria-label="Themes"></div></div>
@@ -164,7 +164,7 @@ const ratio = (a,b) => { const x=lum(a), y=lum(b); return (Math.max(x,y)+.05)/(M
 const score = (label, r) => `<span>${label} <b>${r.toFixed(1)}:1</b> ${r>=4.5?'✓':r>=3?'large text only':'✗'}</span>`;
 const cur = THEMES[0];
 const state = { t: THEMES[1].id, v: "home", cmp: true };
-try { Object.assign(state, JSON.parse(localStorage.getItem("nw-theme-preview-4") || "{}")); } catch (e) {}
+try { Object.assign(state, JSON.parse(localStorage.getItem("nw-theme-preview-5") || "{}")); } catch (e) {}
 const fromHash = location.hash.slice(1);
 if (THEMES.some(t => t.id === fromHash)) state.t = fromHash;
 if (!THEMES.some(t => t.id === state.t)) state.t = THEMES[1].id;
@@ -176,7 +176,7 @@ $("picker").innerHTML = THEMES.map(t => `
       <div class="lt" style="background:${t.paper}"><u style="background:${t.deep};width:40%"></u><u style="background:${t.ink};opacity:.85"></u><u style="background:${t.ink};opacity:.25;width:80%"></u><u style="background:${t.tint};width:55%;height:14px"></u></div>
     </div>
     <div class="meta">
-      <div class="nm">${t.name}${t.id==="before"?"<em>Baseline</em>":t.id==="current"?"<em>Applied</em>":""}</div>
+      <div class="nm">${t.name}${t.id==="before"?"<em>Baseline</em>":t.id==="black-crimson"?"<em>In code now</em>":""}</div>
       <div class="strip">${["ink","accent","deep","glow","tint","paper","gold"].map(k=>`<s style="background:${t[k]}"></s>`).join("")}</div>
     </div>
   </button>`).join("");
@@ -213,7 +213,7 @@ function render() {
     <tr><td>${name}</td><td>${where}</td><td>${role}</td>
     <td><div class="pair">${keys.map(k=>`<s style="background:${cur[k]}"></s>`).join("")}<span>→</span>${keys.map(k=>`<s style="background:${t[k]}"></s>`).join("")}</div></td></tr>`).join("");
   if (location.hash.slice(1) !== t.id) history.replaceState(null, "", "#" + t.id);
-  try { localStorage.setItem("nw-theme-preview-3", JSON.stringify(state)); } catch (e) {}
+  try { localStorage.setItem("nw-theme-preview-5", JSON.stringify(state)); } catch (e) {}
 }
 
 const step = (d) => { const i = THEMES.findIndex(x => x.id === state.t); state.t = THEMES[(i + d + THEMES.length) % THEMES.length].id; render(); };

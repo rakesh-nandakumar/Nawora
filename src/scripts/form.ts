@@ -90,6 +90,51 @@
 		input.setAttribute( 'aria-describedby', id );
 	}
 
+	function valueOf( name ) {
+		var el = form.elements.namedItem( name );
+		return el && typeof el.value === 'string' ? el.value.trim() : '';
+	}
+
+	/** The visible label of the chosen option, not its value. */
+	function choiceOf( name ) {
+		var el = form.elements.namedItem( name );
+		if ( ! el || ! el.options ) {
+			return valueOf( name );
+		}
+		var opt = el.options[ el.selectedIndex ];
+		return opt ? opt.text.replace( /\s+/g, ' ' ).trim() : '';
+	}
+
+	function line( label, value ) {
+		return value ? '*' + label + ':* ' + value : '';
+	}
+
+	/** The enquiry as a WhatsApp message. */
+	function whatsappMessage() {
+		var lines = [
+			'*New project enquiry — Nawora Innovations*',
+			'',
+			line( 'Name', valueOf( 'name' ) ),
+			line( 'Company', valueOf( 'company' ) ),
+			line( 'Email', valueOf( 'email' ) ),
+			line( 'Phone/WhatsApp', valueOf( 'phone' ) ),
+			line( 'Service', choiceOf( 'service' ) ),
+			line( 'Budget', choiceOf( 'budget' ) ),
+			'',
+			'*Project details:*',
+			valueOf( 'message' ),
+			'',
+			'_Sent from ' + window.location.host + window.location.pathname + '_',
+		];
+		return lines.filter( function ( l, i ) { return l !== '' || ( i > 0 && lines[ i - 1 ] !== '' ); } ).join( '\n' );
+	}
+
+	function hasConsent() {
+		return window.wp_has_consent
+			? window.wp_has_consent( 'statistics' )
+			: document.documentElement.dataset.consentStatistics === 'allow';
+	}
+
 	form.addEventListener( 'submit', function ( e ) {
 		var invalid = [];
 
@@ -108,19 +153,40 @@
 			}
 		} );
 
-		if ( ! invalid.length ) {
-			return; // Let it submit; the server validates again regardless.
+		if ( invalid.length ) {
+			e.preventDefault();
+			invalid.forEach( showError );
+
+			if ( status ) {
+				status.innerHTML = '<p class="nw-alert nw-alert--error">' +
+					'Some details need checking. The fields below are marked.</p>';
+			}
+
+			invalid[ 0 ].focus();
+			return;
 		}
 
+		// A valid enquiry is handed to WhatsApp. The form still posts to the
+		// server without this script, so the no-JS path keeps working.
+		var number = form.getAttribute( 'data-wa' );
+		if ( ! number ) {
+			return;
+		}
 		e.preventDefault();
-		invalid.forEach( showError );
 
-		if ( status ) {
-			status.innerHTML = '<p class="nw-alert nw-alert--error">' +
-				'Some details need checking. The fields below are marked.</p>';
+		var url = 'https://wa.me/' + number + '?text=' + encodeURIComponent( whatsappMessage() );
+		var win = window.open( url, '_blank' );
+		if ( win ) {
+			try { win.opener = null; } catch ( err ) {}
+		} else {
+			window.location.href = url;
 		}
 
-		invalid[ 0 ].focus();
+		if ( hasConsent() && typeof window.gtag === 'function' ) {
+			window.gtag( 'event', 'generate_lead', { event_category: 'enquiry' } );
+		}
+
+		window.alert( 'WhatsApp is opening with your enquiry. Tap Send to deliver it.' );
 	} );
 
 	// The page the visitor came from on this site, sent with the enquiry so it shows which

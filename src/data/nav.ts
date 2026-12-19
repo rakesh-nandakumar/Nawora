@@ -10,31 +10,32 @@ export type NavGroup = {
 export const primaryNav: Array<NavGroup | NavLink> = [
   {
     title: 'Company',
-    blurb: 'Since 2011 · Sri Lanka · 5 business awards.',
+    blurb: 'Sri Lanka · ERP, POS and software for businesses that never stop.',
     links: [
       { label: 'About Nawora Innovations', href: '/about/' },
       { label: 'Company details', href: '/about/#structure' },
-      { label: 'Awards & Recognition', href: '/awards-and-recognition/' },
       { label: 'Quality', href: '/quality-policy/' },
       { label: 'Company profile', href: '/company-profile/' },
       { label: 'Industries we serve', href: '/industries/' },
     ],
   },
   {
-    title: 'Printing & Gifts',
+    title: 'Printing & Design',
     blurb:
-      'Business cards, company profiles, flex banners, signboards, stickers, packaging and printed gifts, from our own print shop in Gampaha. Delivery across Sri Lanka.',
+      'Business documents, signage, packaging and wedding card design, delivered across Sri Lanka.',
     links: [
-      { label: 'All printing & gifts', href: '/services/printing/' },
+      { label: 'All printing & design', href: '/services/printing/' },
       {
         label: 'Digital offset: business cards, letterheads, company profiles',
         href: '/digital-offset-printing/',
       },
       { label: 'Flex, signboards, stickers & exhibition displays', href: '/digital-printing/' },
-      { label: 'Personalised gifts, mugs & awards', href: '/customised-gift-printing/' },
-      { label: 'Wedding cards, cake boxes & stationery', href: '/wedding-invitation/' },
       {
-        label: 'Printing services: copies, laminating, binding (one-day service on many jobs)',
+        label: 'Wedding card design',
+        href: '/wedding-invitation/',
+      },
+      {
+        label: 'Printing services: business documents and stationery',
         href: '/printing-services/',
       },
     ],
@@ -64,13 +65,11 @@ export const primaryNav: Array<NavGroup | NavLink> = [
       { label: 'Web & software', href: '/services/web-development/' },
       { label: 'Web design & development', href: '/services/web-design-sri-lanka/' },
       { label: 'WordPress development', href: '/services/wordpress-development/' },
-      { label: 'Shopify development', href: '/services/shopify-development/' },
       { label: 'eCommerce development', href: '/services/ecommerce-development/' },
       { label: 'Custom software', href: '/services/software-development/' },
       { label: 'Android app development', href: '/services/mobile-app-development/' },
       { label: 'Digital marketing', href: '/services/digital-marketing/' },
       { label: 'SEO', href: '/services/search-engine-optimization/' },
-      { label: 'Pay per click', href: '/services/pay-per-click/' },
       { label: 'Social media advertising', href: '/services/social-media-advertising/' },
       { label: 'Branding & identity', href: '/services/branding/' },
       { label: 'Training & consultancy', href: '/services/corporate-training/' },
@@ -78,7 +77,6 @@ export const primaryNav: Array<NavGroup | NavLink> = [
       { label: 'Cybersecurity', href: '/cybersecurity-solutions/' },
     ],
   },
-  { label: 'Case Studies', href: '/case-studies/' },
   { label: 'Insights', href: '/blog/' },
 ];
 
@@ -89,24 +87,20 @@ export const footerNav: Array<{ title: string; links: NavLink[] }> = [
     links: [
       { label: 'About Nawora Innovations', href: '/about/' },
       { label: 'Company details', href: '/about/#structure' },
-      { label: 'Awards & Recognition', href: '/awards-and-recognition/' },
       { label: 'Quality', href: '/quality-policy/' },
       { label: 'Company profile', href: '/company-profile/' },
       { label: 'Industries we serve', href: '/industries/' },
-      { label: 'Case Studies', href: '/case-studies/' },
-      { label: 'Insights', href: '/blog/' },
       { label: 'Contact', href: '/contacts/' },
     ],
   },
   {
-    title: 'Printing & Gifts',
+    title: 'Printing & Design',
     links: [
-      { label: 'All printing & gifts', href: '/services/printing/' },
-      { label: 'Business cards & letterheads', href: '/digital-offset-printing/' },
-      { label: 'Flex, signboards & stickers', href: '/digital-printing/' },
-      { label: 'Personalised & corporate gifts', href: '/customised-gift-printing/' },
-      { label: 'Wedding cards & cake boxes', href: '/wedding-invitation/' },
-      { label: 'Printing services (one-day)', href: '/printing-services/' },
+      { label: 'All printing & design', href: '/services/printing/' },
+      { label: 'Business documents & stationery', href: '/printing-services/' },
+      { label: 'Signage, flex & stickers', href: '/digital-printing/' },
+      { label: 'Wedding card design', href: '/wedding-invitation/' },
+      { label: 'Business document printing', href: '/printing-services/' },
     ],
   },
   {

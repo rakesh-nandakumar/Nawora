@@ -37,14 +37,9 @@ const posts = defineCollection({
   schema: pageSchema,
 });
 
-const portfolio = defineCollection({
-  loader: glob({ pattern: '**/*.json', base: './src/content/portfolio' }),
-  schema: pageSchema,
-});
-
 const solutions = defineCollection({
   loader: glob({ pattern: '**/*.json', base: './src/content/solutions' }),
   schema: pageSchema,
 });
 
-export const collections = { pages, posts, portfolio, solutions };
+export const collections = { pages, posts, solutions };
