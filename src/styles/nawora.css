@@ -11,8 +11,15 @@
 	width: 184px;
 }
 
+/* The footer uses the stacked lockup (417 × 298, 1.4:1): symbol above the name. */
 .nw-footer__logo img {
-	width: 238px;
+	width: 200px;
+	height: auto;
+}
+
+/* The stacked logo on white heads a printed page (the header is hidden in print). */
+.nw-print-brand {
+	display: none;
 }
 
 @media (max-width: 500px) {

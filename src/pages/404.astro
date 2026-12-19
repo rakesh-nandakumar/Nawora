@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
 ---
 
 <BaseLayout
@@ -9,6 +10,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 	robots="noindex, follow"
 >
 	<div class="nw-container" style="padding-block: clamp(64px, 12vw, 128px); max-width: 900px;">
+		<img src={SITE.brand.appIconRed} alt="" width="88" height="88" decoding="async" style="display: block; margin-bottom: 28px; border-radius: 20px;" />
 		<span class="nw-eyebrow">404</span>
 		<h1 style="margin-block: 12px 18px;">This page has moved off the press.</h1>
 		<p class="nw-lead">

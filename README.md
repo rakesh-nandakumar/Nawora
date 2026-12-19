@@ -30,12 +30,14 @@ The identity is the **halftone N**: an N built from a 7×7 grid of dots, followe
 
 | Use | File (in `public/`) | Size on the site |
 |---|---|---|
-| Header and footer (dark background) | `brand/nawora-logo-on-dark.svg` | header **184 × 34 px**, footer **238 × 44 px** |
+| Header (dark background) | `brand/nawora-logo-on-dark.svg` | **184 × 34 px** (about 158 px below 500 px wide) |
+| **Footer** (dark background) | `brand/nawora-stacked-on-dark.svg` | **200 × 143 px** |
 | Light backgrounds | `brand/nawora-logo-on-light.svg` | — |
+| Printed pages (the header is hidden in print) | `brand/nawora-stacked-on-light.svg` | 120 pt wide, top of the page |
 | One colour (print, embroidery, stamps) | `brand/nawora-logo-mono-ink.svg`, `brand/nawora-logo-mono-white.svg` | — |
 | Stacked (square spaces, social, print) | `brand/nawora-stacked-*.svg` | — |
 | Symbol only | `brand/nawora-symbol-*.svg`, `brand/nawora-symbol-512.png` | — |
-| App icon | `brand/nawora-app-icon.svg` (navy), `brand/nawora-app-icon-red.svg` | — |
+| App icon | `brand/nawora-app-icon.svg` (navy: the source of the favicon, touch and PWA icons), `brand/nawora-app-icon-red.svg` (404 page, 88 px) | — |
 | Schema.org `logo` | `brand/nawora-logo.png` | 1200 × 222 |
 | Social share default | `brand/og-default.png` | 1200 × 630 |
 | Browser and devices | `favicon.svg`, `favicon.ico` (16/32/48), `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | — |

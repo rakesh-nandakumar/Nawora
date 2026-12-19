@@ -130,6 +130,9 @@ export const SITE = {
   brand: {
     logoOnDark: '/brand/nawora-logo-on-dark.svg',
     logoOnLight: '/brand/nawora-logo-on-light.svg',
+    stackedOnDark: '/brand/nawora-stacked-on-dark.svg',
+    stackedOnLight: '/brand/nawora-stacked-on-light.svg',
+    appIconRed: '/brand/nawora-app-icon-red.svg',
     logoSchema: '/brand/nawora-logo.png',
     symbol: '/brand/nawora-symbol-on-dark.svg',
     ogDefault: '/brand/og-default.png',

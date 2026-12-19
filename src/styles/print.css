@@ -4,6 +4,7 @@
 body { background: #fff; color: #000; font-size: 11pt; }
 .nw-header, .nw-footer, .nw-nav, .nw-btn, .nw-enquiry, .nw-breadcrumbs,
 .nw-skip, .wp-block-navigation { display: none !important; }
+.nw-print-brand { display: block !important; width: 120pt; height: auto; margin: 0 0 14pt; }
 .nw-dark, .nw-dark-2, .nw-tinted { background: #fff !important; color: #000 !important; }
 .nw-dark h1, .nw-dark h2, .nw-dark h3 { color: #000 !important; }
 a { color: #000; text-decoration: underline; }

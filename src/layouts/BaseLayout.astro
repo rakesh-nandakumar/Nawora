@@ -11,6 +11,7 @@ import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import Consent from '../components/layout/Consent.astro';
 import { brand } from '../lib/brand';
+import { SITE } from '../config/site';
 
 export interface Props {
   title: string;
@@ -73,6 +74,15 @@ const {
 		<div class="wp-site-blocks">
 			<div class="wp-block-template-part">
 				<a class="skip-link screen-reader-text" href="#nw-main">Skip to main content</a>
+				<img
+					class="nw-print-brand"
+					src={SITE.brand.stackedOnLight}
+					alt="Nawora Innovations"
+					width="120"
+					height="86"
+					loading="lazy"
+					decoding="async"
+				/>
 				<Header />
 			</div>
 
