@@ -1,0 +1,28 @@
+---
+// The RSS feed at /feed/ (the address the original WordPress site used).
+// Returning a Response from the frontmatter makes Astro serve it verbatim
+// instead of rendering HTML.
+import rss from '@astrojs/rss';
+import { getCollection } from 'astro:content';
+import { SITE } from '../../config/site';
+import { brand } from '../../lib/brand';
+import { absolute } from '../../lib/urls';
+
+const posts = (await getCollection('posts')).sort((a, b) =>
+  (b.data.published ?? '').localeCompare(a.data.published ?? '')
+);
+
+return rss({
+  title: SITE.name,
+  description: SITE.description,
+  site: SITE.url,
+  trailingSlash: true,
+  items: posts.map((post) => ({
+    title: brand(post.data.title),
+    link: absolute(post.data.path),
+    description: brand(post.data.description),
+    pubDate: new Date(post.data.published ?? post.data.modified ?? Date.UTC(2026, 0, 1)),
+    content: brand(post.data.main),
+  })),
+});
+---

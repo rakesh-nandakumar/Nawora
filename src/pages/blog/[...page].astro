@@ -1,0 +1,18 @@
+---
+import { getCollection } from 'astro:content';
+import PageView from '../../components/layout/PageView.astro';
+
+export async function getStaticPaths() {
+  const entries = (await getCollection('pages')).filter((entry) =>
+    entry.data.path.startsWith('/blog/')
+  );
+  return entries.map((entry) => {
+    const rest = entry.data.path.replace(/^\/blog\//, '').replace(/\/$/, '');
+    return { params: { page: rest || undefined }, props: { entry } };
+  });
+}
+
+const { entry } = Astro.props;
+---
+
+<PageView entry={entry} />

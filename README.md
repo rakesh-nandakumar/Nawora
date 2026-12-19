@@ -1,43 +1,192 @@
-# Astro Starter Kit: Minimal
+# Nawora Innovations — website
+
+![Nawora Innovations](public/brand/og-default.png)
+
+The new **Nawora Innovations** website (formerly **Ants Creation**, ants.lk). This project rebuilds the existing WordPress site in [Astro](https://docs.astro.build). The design and content stay the same; the brand changes to Nawora Innovations, and the SEO is built out as fully as possible. It deploys to **Vercel**.
+
+| | |
+|---|---|
+| Source design | `design/`: an HTTrack mirror of ants.lk (18 Dec 2026), kept untouched as the reference |
+| Framework | Astro 7.5 (static output; one on-demand route for the enquiry form) |
+| Hosting | Vercel |
+| Status | **All phases complete:** brand, Astro rebuild, content migration and SEO |
+
+---
+
+## Brand identity
+
+The identity is the **halftone N**: an N built from a 7×7 grid of dots, followed by **Nawora**, with a small **INNOVATIONS** underneath.
+
+- **Why dots:** every printed page is made of halftone dots and every screen of pixels. The mark covers both of the company's sides, print and digital, and echoes the dotted world map already on the site.
+- **The red dot:** a single red dot at the top right is the only red element, as the red ant was in the old logo. It stands for *nava*, "new".
+- **Type:**
+  - **Nawora** is set in Archivo (Black weight, width 104), the site's heading font.
+  - **INNOVATIONS** is set in IBM Plex Mono Medium in capitals, tracking 0.22em, the same style as the site's small labels.
+- **Colours:** ink `#081120`, navy `#0B1431`, paper `#FAF8F5`, red `#E1251B` (deep red `#C42116`). All come from the site's CSS.
+
+| Use | File (in `public/`) | Size on the site |
+|---|---|---|
+| Header and footer (dark background) | `brand/nawora-logo-on-dark.svg` | header **184 × 34 px**, footer **238 × 44 px** |
+| Light backgrounds | `brand/nawora-logo-on-light.svg` | — |
+| One colour (print, embroidery, stamps) | `brand/nawora-logo-mono-ink.svg`, `brand/nawora-logo-mono-white.svg` | — |
+| Stacked (square spaces, social, print) | `brand/nawora-stacked-*.svg` | — |
+| Symbol only | `brand/nawora-symbol-*.svg`, `brand/nawora-symbol-512.png` | — |
+| App icon | `brand/nawora-app-icon.svg` (navy), `brand/nawora-app-icon-red.svg` | — |
+| Schema.org `logo` | `brand/nawora-logo.png` | 1200 × 222 |
+| Social share default | `brand/og-default.png` | 1200 × 630 |
+| Browser and devices | `favicon.svg`, `favicon.ico` (16/32/48), `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | — |
+
+Favicons use a simpler **5×5 dot-matrix N**, which stays legible at 16–32 px.
+
+### Regenerating the brand files
+
+All brand files are generated from code, so they are exact and reproducible:
 
 ```sh
-npm create astro@latest -- --template minimal
+npm run brand
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+- `scripts/brand/nawora-mark.mjs` holds the geometry, colours, spacing and every logo layout. Change the brand here.
+- `scripts/brand/build-brand.mjs` writes every SVG, PNG and ICO into `public/`.
+- `scripts/brand/fonts/` holds Archivo and IBM Plex Mono, both under the SIL Open Font License (licences included). The fonts are only used to draw the letter shapes; the exported files contain no font.
 
-## 🚀 Project Structure
+---
 
-Inside of your Astro project, you'll see the following folders and files:
+## Implementation plan
+
+### Phase 0: Brand identity ✅
+The halftone N identity is approved, and all files are generated (see above).
+
+### Phase 1: Project foundation ✅
+- Rename the package to `nawora-innovations`. Add `@astrojs/vercel`, `@astrojs/sitemap`, `@astrojs/rss`, `satori`, and as dev dependencies `cheerio` and `playwright`.
+- **`src/config/site.ts` is the single source of truth.** It holds:
+  - the site URL (a placeholder until launch)
+  - name, legal name, registration number, slogan
+  - emails, phones, WhatsApp
+  - address, geo coordinates, opening hours
+  - social profiles
+  - verification codes, GA4 ID, IndexNow key
+
+  Change the domain there and every canonical URL, sitemap entry, feed, Open Graph tag and schema follows.
+- `astro.config.mjs` settings:
+  - trailing-slash URLs that match WordPress (`/about/`)
+  - HTML compression and stylesheet inlining
+  - viewport prefetch
+  - Vercel adapter
+  - sitemap
+- The web manifest is generated from config.
+
+### Phase 2: Recover and move assets ✅
+- Re-download what the mirror missed (6 theme scripts, `world-dots.svg`, 6 empty pages) from ants.lk.
+- Fonts go to `public/fonts/` and images to `public/images/`, keeping the same webp files and srcsets.
+- CSS is bundled in the original cascade order.
+- The CSS class prefix is renamed from `ants-` to `nw-`.
+- The new logo goes in at 184 px (header) and 238 px (footer).
+- The theme scripts are ported to `src/scripts/`.
+
+### Phase 3: Migrate content ✅
+- `scripts/migrate.mjs` copies every page's main content **exactly as it is**. It:
+  - rewrites links and asset paths
+  - swaps "Ants Creation" and the other brand strings for tokens filled from `site.ts`
+  - stores the pages as typed content collections (pages, posts, portfolio, solutions)
+- Header, footer, navigation, consent banner, post cards and pagination are rebuilt as Astro components from the same markup.
+- The enquiry form posts to `/api/enquiry`, which validates, blocks spam (honeypot and timing check, rate limiting) and sends email through Resend.
+
+### Phase 4: SEO ✅
+- **Every page:**
+  - a unique title and description
+  - a canonical URL
+  - robots directives
+  - hreflang `en-LK`
+  - full Open Graph and Twitter cards, with a branded share image generated for each page
+  - verification tags
+- **Structured data:**
+  - `Organization` / `LocalBusiness` (logo, address, geo, hours, contacts, awards)
+  - `WebSite`, `WebPage` and `BreadcrumbList`
+  - `BlogPosting` for posts, `Service` for service pages, `SoftwareApplication` for the Vero products, `Article` for case studies
+  - `ItemList` and `FAQPage` where they fit
+- **Crawling:**
+  - XML and image sitemaps
+  - `robots.txt`
+  - `llms.txt` for AI search engines
+  - an RSS feed at `/feed/`
+  - IndexNow pings
+- **Vercel (`vercel.json`):**
+  - 301 redirects from every old WordPress URL
+  - long-term caching
+  - security headers (HSTS, CSP and others)
+- **Performance:**
+  - static HTML with no framework JavaScript
+  - preloaded fonts and prioritised hero images
+  - lazy loading below the fold
+  - analytics only after cookie consent
+  - target: Lighthouse 100 in all four categories
+- **On-page:**
+  - exactly one H1 per page
+  - alt text on every image
+  - breadcrumbs that match the schema
+  - name, address and phone identical everywhere
+
+### Verification
+1. `npm run build` passes.
+2. An SEO audit of `dist/` checks titles, descriptions, canonical URLs, H1s, OG images, JSON-LD, broken links and alt text. It also confirms **no "Ants" is left anywhere**.
+3. A Playwright visual diff compares every original page with the new one at desktop and mobile widths. Only the logo and brand text may differ.
+4. Forms are tested end to end.
+5. Pages are checked with Google's Rich Results Test and Lighthouse.
+
+---
+
+## Commands
+
+| Command | Action |
+| :-- | :-- |
+| `npm install` | Install dependencies |
+| `npm run brand` | Regenerate all logo, icon and share-image files |
+| `npm run prepare:assets` | Copy CSS, fonts, images and theme scripts from `design/` into the project |
+| `npm run fetch:missing` | Re-download the files HTTrack saved empty from ants.lk |
+| `npm run fetch:images` | Download any content image that is missing from `public/images/` |
+| `npm run migrate` | Rebuild `src/content/` from `design/` |
+| `astro dev --background` | Start the dev server in the background (`astro dev stop`, `status`, `logs`) |
+| `npm run build` | Build the production site |
+| `npm run serve` | Serve the built site on :4325 (production-like, gzip) |
+| `npm run audit:seo` | Audit the built HTML: titles, canonicals, links, JSON-LD, leftover branding |
+| `npm run diff:visual` | Playwright visual diff of the mirror against the dev server |
+| `npm run test:interactions` | Playwright check of the nav, consent, form, map and lightbox |
+| `npm run indexnow` | Ping IndexNow with every URL (needs the key in `site.ts`) |
+
+## Project structure
 
 ```text
 /
+├── design/              Reference: HTTrack mirror of ants.lk (do not edit)
 ├── public/
+│   ├── brand/           Generated logos, symbol, app icons, OG image
+│   ├── fonts/           Archivo, IBM Plex Mono, Source Serif 4 (OFL)
+│   ├── images/          Theme images + uploads (same tree and srcsets)
+│   └── favicon.*, apple-touch-icon.png, icon-*.png
+├── scripts/
+│   ├── brand/           Logo generator + fonts (OFL)
+│   ├── migrate.mjs      design/ -> src/content/ (cheerio)
+│   ├── prepare-assets.mjs
+│   ├── fetch-missing.mjs, fetch-images.mjs
+│   ├── seo-audit.mjs, visual-diff.mjs, interactions.mjs
+│   └── indexnow.mjs
 ├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+│   ├── config/site.ts   Single source of truth (domain, NAP, brand paths, IDs)
+│   ├── content/         Migrated pages, posts, portfolio, solutions (JSON)
+│   ├── components/      layout (header, footer, consent) and seo
+│   ├── layouts/         BaseLayout.astro
+│   ├── lib/             brand tokens, URLs, schema.org graph
+│   ├── pages/           Routes, OG cards, feed, robots, llms.txt, API
+│   ├── scripts/         Ported theme scripts (nav, motion, form, contact, lightbox, case filter)
+│   └── styles/          Ported CSS with the nw- prefix
+└── vercel.json          Redirects, caching and security headers
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Before launch
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+- [ ] Set the real domain in `src/config/site.ts`.
+- [ ] Add the Vercel environment variables `RESEND_API_KEY` and `ENQUIRY_TO`.
+- [ ] Add the Google Search Console and Bing Webmaster verification codes.
+- [ ] Deploy, then submit the sitemap to Google and Bing and run the IndexNow ping.
+- [ ] Update the Google Business Profile and social profiles with the new name and logo.

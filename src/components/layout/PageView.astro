@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { brand } from '../../lib/brand';
+
+export interface Props {
+  entry: CollectionEntry<'pages'> | CollectionEntry<'posts'> | CollectionEntry<'portfolio'> | CollectionEntry<'solutions'>;
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+---
+
+<BaseLayout
+	title={d.title}
+	description={d.description}
+	path={d.path}
+	ogType={d.ogType}
+	ogTitle={d.ogTitle}
+	ogDescription={d.ogDescription}
+	bodyClass={d.bodyClass}
+	mainClass={d.mainClass}
+	published={d.published}
+	modified={d.modified}
+	breadcrumbs={d.breadcrumbs}
+	extraLd={d.jsonLd}
+>
+	<Fragment set:html={brand(d.main)} />
+</BaseLayout>

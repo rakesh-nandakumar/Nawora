@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+	title="Page not found – Nawora Innovations"
+	description="The page you are looking for does not exist. Browse our services, solutions, insights or contact the team."
+	path="/404/"
+	robots="noindex, follow"
+>
+	<div class="nw-container" style="padding-block: clamp(64px, 12vw, 128px); max-width: 900px;">
+		<span class="nw-eyebrow">404</span>
+		<h1 style="margin-block: 12px 18px;">This page has moved off the press.</h1>
+		<p class="nw-lead">
+			The address you followed does not exist any more. Try the home page, or jump straight to what you
+			need.
+		</p>
+		<div class="nw-btns" style="margin-top: 28px;">
+			<a class="nw-btn nw-btn--primary" href="/">Back to the home page</a>
+			<a class="nw-btn nw-btn--outline" href="/contacts/">Contact the team</a>
+		</div>
+		<ul style="margin-top: 40px; display: flex; flex-wrap: wrap; gap: 10px 24px;">
+			<li><a href="/services/">Services</a></li>
+			<li><a href="/solutions/">Solutions</a></li>
+			<li><a href="/case-studies/">Case studies</a></li>
+			<li><a href="/blog/">Insights</a></li>
+		</ul>
+	</div>
+</BaseLayout>

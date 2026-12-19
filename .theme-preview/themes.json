@@ -1,0 +1,16 @@
+[
+	{ "id": "current", "name": "Current: Ants Red", "ink": "#081120", "paper": "#FAF8F5", "accent": "#E1251B", "deep": "#C42116", "tint": "#F2C9C4", "glow": "#FF6A3D", "ondark1": "#FF4D36", "ondark2": "#FF8A5C", "gold": "#C9A227",
+	  "mood": "What the site uses today: navy ink, warm paper, signal red with red-to-orange gradients, gold for awards.", "secondName": "Gold" },
+	{ "id": "cobalt", "name": "Cobalt Signal", "ink": "#0A1428", "paper": "#F7F9FC", "accent": "#2B59F0", "deep": "#1D43C8", "tint": "#DCE5FF", "glow": "#38BDF8", "ondark1": "#6E9BFF", "ondark2": "#7DD3FC", "gold": "#F2B33D",
+	  "mood": "Enterprise and cybersecurity trust. Cool paper, electric blue that fades to sky on dark bands, amber for awards. The safest choice, and also the most common among IT firms.", "secondName": "Amber" },
+	{ "id": "lagoon", "name": "Lagoon Teal + Coral", "ink": "#071A1C", "paper": "#F6F8F7", "accent": "#08796F", "deep": "#065F57", "tint": "#CDEDE8", "glow": "#14B8A6", "ondark1": "#3FD4C0", "ondark2": "#8BE8DA", "gold": "#FF7A59",
+	  "mood": "Calm and distinctive, ocean-deep ink with teal. Coral takes over the gold role and keeps a little of the old red's warmth, and could become the logo dot.", "secondName": "Coral" },
+	{ "id": "violet", "name": "Ultra Violet", "ink": "#0F0C1F", "paper": "#F8F7FC", "accent": "#5B3FE6", "deep": "#4529C4", "tint": "#E2DCFF", "glow": "#A855F7", "ondark1": "#9C8BFF", "ondark2": "#E879F9", "gold": "#C9A227",
+	  "mood": "Modern product studio and SaaS. Violet with magenta glows on near-black. Bold and current; a less natural fit for the printing and POS lines.", "secondName": "Gold" },
+	{ "id": "saffron", "name": "Saffron Ink", "ink": "#14111C", "paper": "#FAF7F2", "accent": "#B9530A", "deep": "#9A4508", "tint": "#FBE3C8", "glow": "#F59E0B", "ondark1": "#FFA94D", "ondark2": "#FFD07A", "gold": "#1FA39A",
+	  "mood": "The closest to today's warmth, so the least disruptive. Burnt saffron on warm paper, golden glows on dark, teal as the second colour.", "secondName": "Teal" },
+	{ "id": "graphite", "name": "Graphite Crimson", "ink": "#16181D", "paper": "#F7F7F8", "accent": "#D7263D", "deep": "#B01E33", "tint": "#F7CDD3", "glow": "#FF5A6E", "ondark1": "#FF5468", "ondark2": "#FF8C9A", "gold": "#C9A227",
+	  "mood": "Keeps a red brand, but swaps navy for neutral graphite and warm paper for clean grey-white. A sharper, more premium version of what you have.", "secondName": "Gold" },
+	{ "id": "raspberry", "name": "Raspberry Night", "ink": "#170F1E", "paper": "#FBF8FA", "accent": "#C2185B", "deep": "#9C1349", "tint": "#F8D3E1", "glow": "#F0508E", "ondark1": "#FF6FA5", "ondark2": "#FFA3C7", "gold": "#2BB3A3",
+	  "mood": "The boldest option: deep plum ink, raspberry accent and pink glows, with teal for awards. Memorable for a creative studio.", "secondName": "Teal" }
+]

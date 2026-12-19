@@ -1,0 +1,72 @@
+---
+import { SITE } from '../../config/site';
+---
+
+<div class="nw-consent" id="nw-consent" role="region" aria-label="Cookie consent" data-ga={SITE.analytics.ga4} hidden>
+	<p class="nw-consent__text">
+		We use Google Analytics cookies to see which pages are useful, only if you accept.
+		<a href="/cookie-policy/">Cookie policy</a>
+	</p>
+	<div class="nw-consent__actions">
+		<button type="button" class="nw-btn nw-btn--primary" data-consent="granted">Accept</button>
+		<button type="button" class="nw-btn nw-btn--outline" data-consent="denied">Reject</button>
+	</div>
+</div>
+
+<script is:inline>
+	( function () {
+		var box = document.getElementById( 'nw-consent' );
+		if ( ! box ) { return; }
+		var ID = box.getAttribute( 'data-ga' ) || '', LIVE = !! ID, KEY = 'nw_consent';
+		function read() { try { return window.localStorage.getItem( KEY ); } catch ( e ) { var m = document.cookie.match( /(?:^|; )nw_consent=(granted|denied)/ ); return m ? m[1] : null; } }
+		function save( v ) { try { window.localStorage.setItem( KEY, v ); } catch ( e ) { document.cookie = KEY + '=' + v + ';path=/;max-age=15552000;SameSite=Lax'; } }
+		function load() {
+			// The enquiry form sends its generate_lead event only when this flag says analytics
+			// is allowed (src/scripts/form.ts); without it no lead is ever counted.
+			document.documentElement.dataset.consentStatistics = 'allow';
+			if ( ! LIVE || window.nwGaLoaded ) { return; }
+			window.nwGaLoaded = true;
+			window.dataLayer = window.dataLayer || [];
+			window.gtag = function () { window.dataLayer.push( arguments ); };
+			window.gtag( 'consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' } );
+			window.gtag( 'consent', 'update', { analytics_storage: 'granted' } );
+			window.gtag( 'js', new Date() );
+			window.gtag( 'config', ID );
+			var s = document.createElement( 'script' );
+			s.async = true;
+			s.src = 'https://www.' + 'googletagmanager.com/gtag/js?id=' + encodeURIComponent( ID );
+			document.head.appendChild( s );
+		}
+		function clearGa() {
+			document.cookie.split( '; ' ).forEach( function ( c ) {
+				var n = c.split( '=' )[0];
+				if ( /^_ga/.test( n ) ) {
+					[ location.hostname, '.' + location.hostname.replace( /^www\./, '' ) ].forEach( function ( d ) { document.cookie = n + '=;path=/;domain=' + d + ';max-age=0'; } );
+					document.cookie = n + '=;path=/;max-age=0';
+				}
+			} );
+		}
+		function show() { box.hidden = false; }
+		box.addEventListener( 'click', function ( e ) {
+			var v = e.target.getAttribute && e.target.getAttribute( 'data-consent' );
+			if ( ! v ) { return; }
+			var was = read();
+			save( v );
+			box.hidden = true;
+			if ( 'granted' === v ) { load(); } else { document.documentElement.dataset.consentStatistics = 'deny'; clearGa(); if ( 'granted' === was ) { location.reload(); } }
+		} );
+		document.addEventListener( 'click', function ( e ) {
+			var t = e.target.closest && e.target.closest( '[data-consent-open]' );
+			if ( t ) { e.preventDefault(); show(); box.querySelector( 'button' ).focus(); }
+			// Calls and WhatsApp chats are most enquiries, so each click is a GA4 event with the
+			// line it used; GA4 adds the page. Only after consent, like everything else.
+			var a = e.target.closest && e.target.closest( 'a[href^="tel:"], a[href*="wa.me/"]' );
+			if ( a && 'allow' === document.documentElement.dataset.consentStatistics && 'function' === typeof window.gtag ) {
+				var tel = /^tel:/.test( a.getAttribute( 'href' ) );
+				window.gtag( 'event', tel ? 'click_to_call' : 'whatsapp_click', { link_url: a.getAttribute( 'href' ), link_text: ( a.textContent || '' ).trim().slice( 0, 80 ) } );
+			}
+		} );
+		var choice = read();
+		if ( 'granted' === choice ) { load(); } else if ( 'denied' !== choice ) { show(); }
+	}() );
+</script>

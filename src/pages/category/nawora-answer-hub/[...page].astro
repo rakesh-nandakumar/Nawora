@@ -1,0 +1,18 @@
+---
+import { getCollection } from 'astro:content';
+import PageView from '../../../components/layout/PageView.astro';
+
+export async function getStaticPaths() {
+  const entries = (await getCollection('pages')).filter((entry) =>
+    entry.data.path.startsWith('/category/nawora-answer-hub/')
+  );
+  return entries.map((entry) => {
+    const rest = entry.data.path.replace(/^\/category\/nawora-answer-hub\//, '').replace(/\/$/, '');
+    return { params: { page: rest || undefined }, props: { entry } };
+  });
+}
+
+const { entry } = Astro.props;
+---
+
+<PageView entry={entry} />

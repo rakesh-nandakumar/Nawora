@@ -1,0 +1,112 @@
+{
+ "path": "/data-privacy-governance-associations/",
+ "title": "Data Privacy for Associations in Sri Lanka – {{SITE_NAME}}",
+ "description": "What member data an association holds, what Sri Lanka's Personal Data Protection Act means for it, who should see what, and a practical governance checklist.",
+ "ogType": "article",
+ "ogTitle": "Data Privacy for Associations in Sri Lanka – {{SITE_NAME}}",
+ "ogDescription": "What member data an association holds, what Sri Lanka's Personal Data Protection Act means for it, who should see what, and a practical governance checklist.",
+ "bodyClass": "wp-singular post-template-default single single-post postid-251 single-format-standard wp-embed-responsive wp-theme-nw-theme",
+ "mainClass": "wp-block-group has-global-padding is-layout-constrained wp-block-group-is-layout-constrained",
+ "main": "\n\t\n\t<div style=\"height:var(--wp--preset--spacing--md)\" aria-hidden=\"true\" class=\"wp-block-spacer\"></div>\n\t\n\n\t<nav class=\"nw-breadcrumbs wp-block-nw-breadcrumbs\" aria-label=\"Breadcrumb\"><ol><li><a href=\"/\">Home</a></li><li><a href=\"/blog/\">Insights</a></li><li><span aria-current=\"page\">Data Privacy and Governance for Associations in Sri Lanka</span></li></ol></nav>\n\t<h1 class=\"wp-block-post-title\">Data Privacy and Governance for Associations in Sri Lanka</h1>\n\t\n\t<div class=\"wp-block-group nw-byline is-layout-flex wp-block-group-is-layout-flex\">\n\t\t<p class=\"nw-byline__by\">By <strong><a href=\"https://lk.linkedin.com/in/chamil-dissanayake-3985b187\" rel=\"author noopener\">Chamil Dissanayake</a></strong>, CEO, <a href=\"/about/\">{{SITE_NAME}}</a></p>\n\t\t<div class=\"wp-block-post-date\"><time datetime=\"2026-11-26T14:06:04+05:30\">November 26, 2026</time></div>\n\t</div>\n\t\n\t\n\t<div class=\"entry-content wp-block-post-content has-global-padding is-layout-constrained wp-block-post-content-is-layout-constrained\"><p class=\"wp-block-paragraph\">An association that keeps member records holds personal data. It should collect only what it needs, tell members how it is used, restrict who can see it, keep it accurate and secure, and delete it when no longer needed. Sri Lanka’s Personal Data Protection Act sets out these obligations, with its first parts in operation from 1 January 2027.</p>\n<h2 class=\"wp-block-heading\">What personal data does an association hold?</h2>\n<ul class=\"wp-block-list\"><li>Names, addresses, phone numbers and email addresses</li><li>National identity card or passport numbers</li><li>Dates of birth, qualifications, employers and job titles</li><li>Uploaded documents such as certificates, photographs and recommendations</li><li>Payment records and bank details</li><li>Event attendance and committee roles</li><li>For some associations, health or other sensitive information</li></ul>\n<p class=\"wp-block-paragraph\">Each item is a responsibility. If you do not need it, do not collect it.</p>\n<h2 class=\"wp-block-heading\">What does the Personal Data Protection Act mean for associations?</h2>\n<p class=\"wp-block-paragraph\">The Personal Data Protection Act, No. 9 of 2022, as amended by Act No. 22 of 2025 (the PDPA), governs how organisations collect, use, share and keep personal data. Its obligations follow principles that are familiar from data protection laws elsewhere:</p>\n<ul class=\"wp-block-list\"><li>Process personal data lawfully, with a valid basis such as consent or a membership contract</li><li>Use it only for the purposes members were told about</li><li>Collect only what is needed</li><li>Keep it accurate and up to date</li><li>Keep it no longer than necessary</li><li>Protect it with appropriate security</li><li>Be open about how it is used, and be able to show you comply</li></ul>\n<h2 class=\"wp-block-heading\">When does the PDPA come into operation?</h2>\n<p class=\"wp-block-paragraph\">The Act is being brought into operation in stages. Under Gazette Extraordinary No. 2498/16 of 22 July 2026, sections 2 and 3, Part I (the processing of personal data) and Part III (controllers and processors) come into operation on 1 January 2027. Part II, which sets out individuals’ rights such as access to and correction of their data, Part IV and Part VII had no operative date at the time of writing. Check the current position with the Data Protection Authority of Sri Lanka or a legal adviser.</p>\n<p class=\"wp-block-paragraph\">This article is general information, not legal advice.</p>\n<h2 class=\"wp-block-heading\">Who should see what?</h2>\n<p class=\"wp-block-paragraph\">Good governance starts with access. A typical membership system separates roles like this:</p>\n<figure class=\"wp-block-table\"><table><thead><tr><th>Role</th><th>Typical access</th></tr></thead><tbody><tr><td>Member</td><td>Their own profile, payments, receipts and certificates</td></tr><tr><td>Secretariat</td><td>Member records and applications</td></tr><tr><td>Finance</td><td>Payments, receipts and renewal status</td></tr><tr><td>Committee or council</td><td>Applications awaiting approval, and summary reports</td></tr><tr><td>System administrator</td><td>Settings and user accounts, not routine reading of member records</td></tr></tbody></table></figure>\n<p class=\"wp-block-paragraph\">Give each person their own login, and only the access their role needs. Remove access the day someone leaves a role.</p>\n<h2 class=\"wp-block-heading\">Which controls should a membership system have?</h2>\n<ul class=\"wp-block-list\"><li><strong>Role-based access</strong>, so each user sees only what their role requires</li><li><strong>Audit logs</strong> recording who viewed, changed or exported records</li><li><strong>Two-step login</strong> for members and administrators</li><li><strong>Restricted exports</strong>, because a spreadsheet emailed outside the system is no longer protected</li><li><strong>Consent records</strong>, showing what each member agreed to and when</li><li><strong>Encrypted connections and backups</strong>, with backups tested regularly</li><li><strong>Retention rules</strong>, so lapsed members’ data is reviewed and removed on schedule</li></ul>\n<h2 class=\"wp-block-heading\">Should a member directory be public?</h2>\n<p class=\"wp-block-paragraph\">A member directory is useful, but it publishes personal data. Make listing opt-in, let members choose which details appear, and never show identity numbers, home addresses or dates of birth.</p>\n<h2 class=\"wp-block-heading\">How long should records be kept?</h2>\n<p class=\"wp-block-paragraph\">Decide a retention period for each kind of record. Former members’ profiles and uploaded documents can usually be removed or anonymised after a set period. Payment records may need to be kept longer for accounting and audit purposes, so confirm the period with your auditors.</p>\n<h2 class=\"wp-block-heading\">What should you do if something goes wrong?</h2>\n<p class=\"wp-block-paragraph\">If member data is lost, exposed or accessed without permission:</p>\n<ol class=\"wp-block-list\"><li>Contain it: close the access, change passwords and stop the exposure.</li><li>Record what happened, what data was involved and how many members are affected.</li><li>Get advice on whether the authorities and members must be informed.</li><li>Fix the cause, and check that similar weaknesses do not exist elsewhere.</li></ol>\n<h2 class=\"wp-block-heading\">What is on a governance checklist for committees?</h2>\n<ol class=\"wp-block-list\"><li>List what personal data you hold, where it is and who can access it.</li><li>Remove data you do not need.</li><li>Publish a clear privacy notice for members.</li><li>Give each user their own login and role-based access.</li><li>Turn on audit logs and two-step login.</li><li>Agree retention periods, and apply them.</li><li>Back up regularly, and test restoring the backup.</li><li>Review access whenever office-bearers change.</li></ol>\n<h2 class=\"wp-block-heading\">Related reading</h2>\n<ul class=\"wp-block-list\"><li><a href=\"/online-member-registration-payment-workflow/\">Online member registration and payment</a></li><li><a href=\"/what-is-a-membership-management-system/\">What is a membership management system?</a></li><li><a href=\"/solutions/membership-management/\">{{PRODUCT_NAME}} Membership Management</a></li><li><a href=\"/web-application-vulnerability-assessment/\">Web application vulnerability assessment</a></li></ul>\n<h2 class=\"wp-block-heading\">Next step</h2>\n<p class=\"wp-block-paragraph\">Is your member data spread across spreadsheets and inboxes? Tell us how your association keeps member records today. <a href=\"/solutions/membership-management/\">{{PRODUCT_NAME}} Membership Management</a> keeps them in one system, with roles for the secretariat, finance and committee, two-step login for members and administrators, and every approval recorded.</p>\n<p class=\"wp-block-paragraph\"><a href=\"/contacts/?service=platform#enquiry\">Talk to {{SITE_NAME}} about member data →</a></p>\n<h2 class=\"wp-block-heading\">Frequently asked questions</h2>\n<div class=\"wp-block-group nw-grid nw-grid--2 nw-qa is-layout-flow wp-block-group-is-layout-flow\"><details class=\"nw-faq nw-qa__item wp-block-nw-faq\" open=\"\"><summary><h3 class=\"nw-faq__q\">Does the Personal Data Protection Act apply to associations?</h3><span class=\"nw-faq__sign\" aria-hidden=\"true\"></span></summary><div class=\"nw-faq__a\"><p>The Act is not limited to businesses. Associations that process members’ personal data should assume its obligations apply to them, prepare for the parts that come into operation on 1 January 2027, and confirm the details with a legal adviser. Listing the personal data you hold and who can see it is a sensible first step.</p>\n</div></details><details class=\"nw-faq nw-qa__item wp-block-nw-faq\"><summary><h3 class=\"nw-faq__q\">Should our member directory be public?</h3><span class=\"nw-faq__sign\" aria-hidden=\"true\"></span></summary><div class=\"nw-faq__a\"><p>Only with members’ agreement. Make listing opt-in, let members choose which details are shown and never publish identity numbers, home addresses or dates of birth. A directory visible only to logged-in members is usually enough for networking, and keeps member details away from search engines and anyone collecting contact lists.</p>\n</div></details><details class=\"nw-faq nw-qa__item wp-block-nw-faq\"><summary><h3 class=\"nw-faq__q\">Who should have access to member records?</h3><span class=\"nw-faq__sign\" aria-hidden=\"true\"></span></summary><div class=\"nw-faq__a\"><p>Only people whose role needs it, typically the secretariat for records and finance for payments, each with their own login. Committees usually need summaries and pending applications rather than full records. Review access whenever office-bearers change, and remove it the day someone leaves a role, so former officers no longer see member data.</p>\n</div></details><details class=\"nw-faq nw-qa__item wp-block-nw-faq\"><summary><h3 class=\"nw-faq__q\">How long should we keep former members’ records?</h3><span class=\"nw-faq__sign\" aria-hidden=\"true\"></span></summary><div class=\"nw-faq__a\"><p>Set a retention period for each type of record and apply it. Profiles and uploaded documents can usually be removed or anonymised after a set period, while payment records may need to be kept longer for accounting and audit. Confirm the periods with your auditors and a legal adviser, and record the decision.</p>\n</div></details><details class=\"nw-faq nw-qa__item wp-block-nw-faq\"><summary><h3 class=\"nw-faq__q\">Is keeping members in a spreadsheet a privacy risk?</h3><span class=\"nw-faq__sign\" aria-hidden=\"true\"></span></summary><div class=\"nw-faq__a\"><p>Often, yes. Spreadsheets are easily copied, emailed and left on personal devices, with no record of who opened them or what they changed. A membership system with role-based access, individual logins and two-step login is safer, and it keeps one up-to-date record instead of several versions in different inboxes.</p>\n</div></details></div></div>\n\n\t\n\t<div style=\"height:var(--wp--preset--spacing--band)\" aria-hidden=\"true\" class=\"wp-block-spacer\"></div>\n\t\n",
+ "styles": [],
+ "jsonLd": [
+  {
+   "@type": "BlogPosting",
+   "@id": "{{SITE_URL}}/data-privacy-governance-associations/#article",
+   "headline": "Data Privacy and Governance for Associations in Sri Lanka",
+   "mainEntityOfPage": {
+    "@id": "{{SITE_URL}}/data-privacy-governance-associations/#webpage"
+   },
+   "datePublished": "2026-11-26T14:06:04+05:30",
+   "dateModified": "2026-11-26T14:06:04+05:30",
+   "inLanguage": "en-US",
+   "publisher": {
+    "@id": "{{SITE_URL}}/#organization"
+   },
+   "author": {
+    "@type": "Person",
+    "name": "Chamil Dissanayake",
+    "jobTitle": "CEO",
+    "worksFor": {
+     "@id": "{{SITE_URL}}/#organization"
+    },
+    "sameAs": [
+     "https://lk.linkedin.com/in/chamil-dissanayake-3985b187"
+    ]
+   },
+   "image": {
+    "@type": "ImageObject",
+    "url": "{{SITE_URL}}/og/data-privacy-governance-associations.png",
+    "width": 1200,
+    "height": 630
+   },
+   "description": "What member data an association holds, what Sri Lanka's Personal Data Protection Act means for it and when its parts come into operation, who should see what, and the practical controls and checklist that keep member records safe."
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "{{SITE_URL}}/data-privacy-governance-associations/#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Does the Personal Data Protection Act apply to associations?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The Act is not limited to businesses. Associations that process members’ personal data should assume its obligations apply to them, prepare for the parts that come into operation on 1 January 2027, and confirm the details with a legal adviser. Listing the personal data you hold and who can see it is a sensible first step."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Should our member directory be public?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Only with members’ agreement. Make listing opt-in, let members choose which details are shown and never publish identity numbers, home addresses or dates of birth. A directory visible only to logged-in members is usually enough for networking, and keeps member details away from search engines and anyone collecting contact lists."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Who should have access to member records?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Only people whose role needs it, typically the secretariat for records and finance for payments, each with their own login. Committees usually need summaries and pending applications rather than full records. Review access whenever office-bearers change, and remove it the day someone leaves a role, so former officers no longer see member data."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How long should we keep former members’ records?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Set a retention period for each type of record and apply it. Profiles and uploaded documents can usually be removed or anonymised after a set period, while payment records may need to be kept longer for accounting and audit. Confirm the periods with your auditors and a legal adviser, and record the decision."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is keeping members in a spreadsheet a privacy risk?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Often, yes. Spreadsheets are easily copied, emailed and left on personal devices, with no record of who opened them or what they changed. A membership system with role-based access, individual logins and two-step login is safer, and it keeps one up-to-date record instead of several versions in different inboxes."
+     }
+    }
+   ]
+  }
+ ],
+ "published": "2026-11-26T14:06:04+05:30",
+ "modified": "2026-11-26T14:06:04+05:30",
+ "featuredImage": "{{SITE_URL}}/og/data-privacy-governance-associations.png",
+ "h1": "Data Privacy and Governance for Associations in Sri Lanka",
+ "wpId": 251,
+ "breadcrumbs": [
+  {
+   "name": "Home",
+   "path": "/"
+  },
+  {
+   "name": "Insights",
+   "path": "/blog/"
+  },
+  {
+   "name": "Data Privacy and Governance for Associations in Sri Lanka",
+   "path": "/data-privacy-governance-associations/"
+  }
+ ],
+ "source": "data-privacy-governance-associations/index.html"
+}

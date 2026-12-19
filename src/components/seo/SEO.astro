@@ -1,0 +1,92 @@
+---
+import { SITE } from '../../config/site';
+import { brand, brandDeep } from '../../lib/brand';
+import { buildGraph } from '../../lib/schema';
+import { absolute, ogImage } from '../../lib/urls';
+
+export interface Props {
+  title: string;
+  description?: string;
+  path: string;
+  ogType?: 'website' | 'article';
+  ogTitle?: string;
+  ogDescription?: string;
+  /** 'noindex, follow' for the 404 and thank-you pages. */
+  robots?: string;
+  published?: string;
+  modified?: string;
+  breadcrumbs?: Array<{ name: string; path: string }>;
+  extraLd?: unknown[];
+}
+
+const {
+  title,
+  description = '',
+  path,
+  ogType = 'website',
+  ogTitle,
+  ogDescription,
+  robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+  published,
+  modified,
+  breadcrumbs = [],
+  extraLd = [],
+} = Astro.props;
+
+const fullTitle = brand(title);
+const desc = brand(description);
+const canonical = absolute(path);
+const og = absolute(ogImage(path));
+
+const graph = buildGraph({
+  path,
+  title: fullTitle,
+  description: desc,
+  published,
+  modified,
+  breadcrumbs,
+  extra: extraLd,
+});
+const jsonLd = JSON.stringify(brandDeep(graph)).replace(/</g, '\\u003c');
+---
+
+<title>{fullTitle}</title>
+{desc && <meta name="description" content={desc} />}
+<meta name="robots" content={robots} />
+<link rel="canonical" href={canonical} />
+<link rel="alternate" hreflang="en-LK" href={canonical} />
+<link rel="alternate" hreflang="x-default" href={canonical} />
+<link rel="alternate" type="application/rss+xml" title={`${SITE.name} » Feed`} href={absolute('/feed/')} />
+<meta name="theme-color" content={SITE.brand.themeColor} />
+<link rel="manifest" href="/site.webmanifest" />
+<link rel="icon" href="/favicon.ico" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+<meta property="og:locale" content="en_LK" />
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:title" content={brand(ogTitle || title)} />
+<meta property="og:description" content={brand(ogDescription || description)} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={og} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={fullTitle} />
+{ogType === 'article' && published && <meta property="article:published_time" content={published} />}
+{ogType === 'article' && modified && <meta property="article:modified_time" content={modified} />}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={brand(ogTitle || title)} />
+<meta name="twitter:description" content={brand(ogDescription || description)} />
+<meta name="twitter:image" content={og} />
+<meta name="twitter:image:alt" content={fullTitle} />
+{SITE.verification.google && <meta name="google-site-verification" content={SITE.verification.google} />}
+{SITE.verification.bing && <meta name="msvalidate.01" content={SITE.verification.bing} />}
+
+<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+<script is:inline>
+	if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)&&'IntersectionObserver' in window){document.documentElement.classList.add('nw-anim');}
+</script>
+
+<script type="application/ld+json" set:html={jsonLd} />

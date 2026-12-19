@@ -1,0 +1,51 @@
+{
+ "path": "/quality-policy/",
+ "title": "Quality Policy – {{SITE_NAME}}",
+ "description": "Our quality policy and how our quality management system works on real projects.",
+ "ogType": "website",
+ "ogTitle": "Quality Policy – {{SITE_NAME}}",
+ "ogDescription": "Our quality policy and how our quality management system works on real projects.",
+ "bodyClass": "wp-singular page-template-default page page-id-124 wp-embed-responsive wp-theme-nw-theme",
+ "mainClass": "wp-block-group is-layout-flow wp-block-group-is-layout-flow",
+ "main": "\n\t\t<div class=\"wp-block-group alignfull nw-dark nw-pagehead\">\n\t\t<div class=\"nw-container nw-pagehead__grid\">\n\t\t\t<div class=\"nw-pagehead__copy\">\n\t\t\t\t<nav class=\"nw-breadcrumbs wp-block-nw-page-header\" aria-label=\"Breadcrumb\"><ol><li><a href=\"/\">Home</a></li><li><span aria-current=\"page\">Quality Policy</span></li></ol></nav>\t\t\t\t<h1 class=\"nw-pagehead__title\">Quality Policy</h1>\n\t\t\t\t\t\t\t\t\t<p class=\"nw-lead nw-pagehead__lead\">Our quality policy and how our quality management system works on real projects.</p>\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t\t</div>\n\t</div>\n\t\n\t<div class=\"entry-content wp-block-post-content is-layout-flow wp-block-post-content-is-layout-flow\">\n<div class=\"wp-block-group alignfull nw-dark-2 is-layout-flow wp-block-group-is-layout-flow\">\n\n<section class=\"nw-container\" aria-label=\"Certificate details\">\n\t\t\t\t\t<div style=\"padding-top:var(--nw-gap-lg);margin-bottom:var(--nw-gap-md)\"></div>\n\t\t\n</section>\n\n</div>\n\n\n<div class=\"wp-block-group alignfull nw-band is-layout-flow wp-block-group-is-layout-flow\" id=\"policy\"><div class=\"wp-block-group nw-container nw-split is-layout-flow wp-block-group-is-layout-flow\"><div class=\"wp-block-group nw-policy__head is-layout-flow wp-block-group-is-layout-flow\"><p class=\"nw-eyebrow wp-block-paragraph\">01 — Our quality policy</p><h2 class=\"wp-block-heading\">The commitment, in plain terms.</h2><p class=\"nw-card__body wp-block-paragraph\">Our quality policy is maintained as documented information within our quality management system and reviewed at management review.</p></div><div class=\"wp-block-group nw-policy is-layout-flow wp-block-group-is-layout-flow\"><p class=\"nw-lead wp-block-paragraph\">{{SITE_NAME}} is committed to delivering innovative, reliable, and high-quality digital solutions that empower our clients to grow and succeed.</p><p class=\"wp-block-paragraph\">We ensure a clear understanding of each client’s requirements, develop optimal solutions that meet or exceed those needs, and maintain quality at every stage of design, development, delivery, and after-sales service.</p><p class=\"wp-block-paragraph\">Our goal is to achieve total satisfaction of all interested parties while assuring 100% quality and service excellence through:</p><ul class=\"wp-block-list nw-policy__list\"><li>Effective communication across all internal teams and external stakeholders to ensure transparency and understanding.</li><li>Delivering high-quality products and services that consistently meet client and regulatory requirements.</li><li>Continual evaluation of customer and stakeholder needs to improve service quality and satisfaction.</li><li>Maintaining a safe, well-equipped, and motivating work environment that supports creativity and productivity.</li><li>Compliance with all applicable legal, regulatory, and information-security obligations.</li><li>Ongoing improvement of our Quality Management System through performance monitoring, feedback, and innovation.</li></ul><p class=\"nw-policy__issued wp-block-paragraph\">Issued 24 October 2025 · Signed by the Chief Executive Officer</p></div></div></div>\n\n<div class=\"wp-block-group alignfull nw-tinted nw-band is-layout-flow wp-block-group-is-layout-flow\" id=\"controls\">\n\n<div class=\"nw-container\">\n\t<div class=\"nw-sechead\">\n\t\t<div class=\"nw-sechead__main\">\n\t\t\t<span class=\"nw-eyebrow\">02 — How the system works</span>\n\t\t\t<h2>Five controls in our quality management system.</h2>\n\t\t</div>\n\t\t<p class=\"nw-sechead__aside\">Quality is only meaningful if the controls run on real projects. These are the ones you will encounter.</p>\n\t</div>\n\t<ol class=\"nw-hairgrid nw-hairgrid--5 nw-steps\">\n\t\t\t\t\t<li class=\"nw-card nw-milestone\">\n\t\t\t\t<span class=\"nw-label\">01</span>\n\t\t\t\t<h3 class=\"nw-row__title\">Requirement record</h3>\n\t\t\t\t<p class=\"nw-card__body\">A written scope agreed before work starts, with change control on top of it.</p>\n\t\t\t</li>\n\t\t\t\t\t<li class=\"nw-card nw-milestone\">\n\t\t\t\t<span class=\"nw-label\">02</span>\n\t\t\t\t<h3 class=\"nw-row__title\">Named process owner</h3>\n\t\t\t\t<p class=\"nw-card__body\">One accountable owner per engagement, not a rotating account contact.</p>\n\t\t\t</li>\n\t\t\t\t\t<li class=\"nw-card nw-milestone\">\n\t\t\t\t<span class=\"nw-label\">03</span>\n\t\t\t\t<h3 class=\"nw-row__title\">Verification step</h3>\n\t\t\t\t<p class=\"nw-card__body\">Testing, review or an approved proof before anything is released to you.</p>\n\t\t\t</li>\n\t\t\t\t\t<li class=\"nw-card nw-milestone\">\n\t\t\t\t<span class=\"nw-label\">04</span>\n\t\t\t\t<h3 class=\"nw-row__title\">Satisfaction record</h3>\n\t\t\t\t<p class=\"nw-card__body\">Post-delivery feedback captured against the engagement and reviewed.</p>\n\t\t\t</li>\n\t\t\t\t\t<li class=\"nw-card nw-milestone\">\n\t\t\t\t<span class=\"nw-label\">05</span>\n\t\t\t\t<h3 class=\"nw-row__title\">Corrective action</h3>\n\t\t\t\t<p class=\"nw-card__body\">Root cause logged, action taken, effectiveness verified and closed out.</p>\n\t\t\t</li>\n\t\t\t</ol>\n</div>\n\n</div>\n\n\n\n<div class=\"wp-block-group alignfull nw-band is-layout-flow wp-block-group-is-layout-flow\" id=\"faq\">\n\n<div class=\"nw-container\">\n\t<div class=\"nw-sechead\">\n\t\t<div class=\"nw-sechead__main\">\n\t\t\t<span class=\"nw-eyebrow nw-eyebrow--gold\">03 — Certification</span>\n\t\t\t<h2>Common questions about our certification.</h2>\n\t\t</div>\n\t</div>\n\t<div class=\"nw-grid nw-grid--2 nw-qa\">\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t<details class=\"nw-faq nw-qa__item\"><summary><h3 class=\"nw-faq__q\">How often is the certification renewed?</h3><span class=\"nw-faq__sign\" aria-hidden=\"true\"></span></summary><div class=\"nw-faq__a\"><p>Certification is renewed every December. This page always shows the certificate currently in force, and its validity date.</p></div></details>\t\t\t\t\t<details class=\"nw-faq nw-qa__item\"><summary><h3 class=\"nw-faq__q\">Can I get a copy of the certificate for a tender or supplier registration?</h3><span class=\"nw-faq__sign\" aria-hidden=\"true\"></span></summary><div class=\"nw-faq__a\"><p>Yes. Ask through the contact page and we will send the certificate, our quality policy as a controlled document, and a completed supplier questionnaire.</p></div></details>\t\t\t</div>\n\t\t\t<p class=\"nw-card__body\" style=\"margin-top:var(--nw-gap-lg)\">{{SITE_NAME}} is also a member of SLASSCOM, Sri Lanka's technology industry association.</p>\n\t\t\t\t\t<a class=\"nw-link\" style=\"margin-top:var(--nw-gap-lg)\" href=\"/awards-and-recognition/\">Awards &amp; recognition →</a>\n\t</div>\n\n</div>\n\n\n\n<div class=\"wp-block-group alignfull nw-cta is-layout-flow wp-block-group-is-layout-flow\">\n\n<div class=\"nw-container\">\n\t<div>\n\t\t<h2>Need our certificate for a tender?</h2>\n\t\t<p>We will send the certificate, the quality policy as a controlled document, and a completed supplier questionnaire.</p>\n\t</div>\n\t<div class=\"nw-cta__actions\">\n\t\t<a class=\"nw-btn nw-btn--ink\" href=\"/contacts/#enquiry\">Request documents</a>\n\t\t\t\t\t\t\t<a class=\"nw-cta__alt\" href=\"tel:{{TEL_OFFICE_RAW}}\">or call {{TEL_OFFICE}}</a>\n\t\t\t</div>\n</div>\n\n</div>\n\n</div>\n",
+ "styles": [],
+ "jsonLd": [
+  {
+   "@type": "FAQPage",
+   "@id": "{{SITE_URL}}/quality-policy/#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "How often is the certification renewed?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Certification is renewed every December. This page always shows the certificate currently in force, and its validity date."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I get a copy of the certificate for a tender or supplier registration?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Ask through the contact page and we will send the certificate, our quality policy as a controlled document, and a completed supplier questionnaire."
+     }
+    }
+   ]
+  }
+ ],
+ "published": "2026-10-11T17:22:48+05:30",
+ "modified": "2026-10-11T17:22:48+05:30",
+ "h1": "Quality, Standards and Certification",
+ "wpId": 124,
+ "breadcrumbs": [
+  {
+   "name": "Home",
+   "path": "/"
+  },
+  {
+   "name": "Quality, Standards and Certification",
+   "path": "/quality-policy/"
+  }
+ ],
+ "source": "quality-policy/index.html"
+}

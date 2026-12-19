@@ -1,0 +1,41 @@
+/*
+ * Nawora identity overrides.
+ *
+ * The ported theme CSS still carries the Ants logo widths (116px header,
+ * 148px footer). The Nawora lockup is 5.415:1, so it is sized here instead:
+ * 184×34 in the header and 238×44 in the footer. The header shrinks a little
+ * on phones so the nav keeps its 1100px breakpoint behaviour.
+ */
+
+.nw-header__logo img {
+	width: 184px;
+}
+
+.nw-footer__logo img {
+	width: 238px;
+}
+
+@media (max-width: 500px) {
+	.nw-header__logo img {
+		width: 158px;
+	}
+}
+
+/* The enquiry form reports success after /api/enquiry redirects back. */
+.nw-alert--success {
+	border-left-color: #1f7a3d;
+}
+
+/* Header: hides while scrolling down, returns as soon as you scroll up. */
+.nw-header {
+	transition: transform 240ms ease;
+	will-change: transform;
+}
+.nw-header.is-hidden {
+	transform: translateY(-100%);
+}
+@media (prefers-reduced-motion: reduce) {
+	.nw-header {
+		transition: none;
+	}
+}

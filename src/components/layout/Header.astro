@@ -1,0 +1,80 @@
+---
+import { SITE } from '../../config/site';
+import { primaryNav, isCurrent } from '../../data/nav';
+import TopBar from './TopBar.astro';
+
+const { pathname } = Astro.url;
+let panel = 0;
+---
+
+<header class="nw-header">
+	<TopBar />
+
+	<div class="nw-container nw-header__bar">
+		<a class="nw-header__logo" href="/" rel="home">
+			<img
+				src={SITE.brand.logoOnDark}
+				alt="Nawora Innovations"
+				width="184"
+				height="34"
+				fetchpriority="high"
+				decoding="async"
+			/>
+		</a>
+
+		<nav class="nw-nav" id="nw-primary-nav" aria-label="Primary">
+			<ul>
+				{primaryNav.map((item) =>
+					'title' in item ? (
+						<li>
+							<button
+								class="nw-nav__toggle"
+								type="button"
+								aria-expanded="false"
+								aria-controls={`nw-panel-${panel}`}
+							>
+								{item.title}
+							</button>
+							<div class="nw-nav__panel" id={`nw-panel-${panel++}`}>
+								<div class="nw-container">
+									<div>
+										<span class="nw-eyebrow">{item.title}</span>
+										<p class="nw-nav__panel-blurb">{item.blurb}</p>
+									</div>
+									<div class="nw-nav__panel-links">
+										{item.links.map((link) => (
+											<a
+												href={link.href}
+												aria-current={isCurrent(link.href, pathname) ? 'page' : undefined}
+											>
+												{link.label}
+											</a>
+										))}
+									</div>
+								</div>
+							</div>
+						</li>
+					) : (
+						<li>
+							<a href={item.href} aria-current={isCurrent(item.href, pathname) ? 'page' : undefined}>
+								{item.label}
+							</a>
+						</li>
+					)
+				)}
+			</ul>
+		</nav>
+
+		<a class="nw-btn nw-btn--primary nw-header__cta" href="/contacts/">Discuss a Project</a>
+
+		<button
+			class="nw-nav__burger"
+			type="button"
+			aria-expanded="false"
+			aria-controls="nw-primary-nav"
+			aria-label="Open menu"
+		>
+			<span></span><span></span><span></span>
+		</button>
+	</div>
+</header>

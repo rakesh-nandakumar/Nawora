@@ -1,0 +1,102 @@
+---
+import '../styles/wp-blocks.css';
+import '../styles/fonts.css';
+import '../styles/theme.css';
+import '../styles/design.css';
+import '../styles/nawora.css';
+import '../styles/print.css';
+
+import SEO from '../components/seo/SEO.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import Consent from '../components/layout/Consent.astro';
+import { brand } from '../lib/brand';
+
+export interface Props {
+  title: string;
+  description?: string;
+  path: string;
+  ogType?: 'website' | 'article';
+  ogTitle?: string;
+  ogDescription?: string;
+  robots?: string;
+  bodyClass?: string;
+  mainClass?: string;
+  published?: string;
+  modified?: string;
+  breadcrumbs?: Array<{ name: string; path: string }>;
+  extraLd?: unknown[];
+  /** Extra <head> markup from a page, e.g. legacy styles. */
+  head?: string;
+}
+
+const {
+  title,
+  description = '',
+  path,
+  ogType,
+  ogTitle,
+  ogDescription,
+  robots,
+  bodyClass = '',
+  mainClass = 'wp-block-group is-layout-flow wp-block-group-is-layout-flow',
+  published,
+  modified,
+  breadcrumbs,
+  extraLd,
+  head,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<SEO
+			title={title}
+			description={description}
+			path={path}
+			ogType={ogType}
+			ogTitle={ogTitle}
+			ogDescription={ogDescription}
+			robots={robots}
+			published={published}
+			modified={modified}
+			breadcrumbs={breadcrumbs}
+			extraLd={extraLd}
+		/>
+		{head && <Fragment set:html={head} />}
+	</head>
+
+	<body class={brand(bodyClass)}>
+		<div class="wp-site-blocks">
+			<div class="wp-block-template-part">
+				<a class="skip-link screen-reader-text" href="#nw-main">Skip to main content</a>
+				<Header />
+			</div>
+
+			<main class={mainClass} id="nw-main">
+				<slot />
+			</main>
+
+			<div class="wp-block-template-part">
+				<Footer />
+			</div>
+		</div>
+
+		<Consent />
+		<script is:inline>
+			window.nwLightbox = { label: 'Award photograph', close: 'Close', prev: 'Previous image', next: 'Next image', count: '%1$s of %2$s' };
+		</script>
+		<script>
+			import '../scripts/nav.ts';
+			import '../scripts/motion.ts';
+			// Only fetch what the page can use.
+			if (document.querySelector('[data-lightbox], dialog.nw-lightbox')) import('../scripts/lightbox.ts');
+			if (document.querySelector('.nw-enquiry__form')) import('../scripts/form.ts');
+			if (document.querySelector('[data-nw-map]')) import('../scripts/contact.ts');
+			if (document.querySelector('.nw-csfilter')) import('../scripts/case-filter.ts');
+		</script>
+	</body>
+</html>

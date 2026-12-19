@@ -1,0 +1,15 @@
+@media print {
+/* Print — legible, ink-frugal, and useful when a buyer prints a proposal page. */
+@page { margin: 18mm; }
+body { background: #fff; color: #000; font-size: 11pt; }
+.nw-header, .nw-footer, .nw-nav, .nw-btn, .nw-enquiry, .nw-breadcrumbs,
+.nw-skip, .wp-block-navigation { display: none !important; }
+.nw-dark, .nw-dark-2, .nw-tinted { background: #fff !important; color: #000 !important; }
+.nw-dark h1, .nw-dark h2, .nw-dark h3 { color: #000 !important; }
+a { color: #000; text-decoration: underline; }
+a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; word-break: break-all; }
+h1, h2, h3 { break-after: avoid; }
+.nw-card, .nw-award, .nw-entity { break-inside: avoid; border: 1px solid #999; }
+img { max-width: 100% !important; }
+
+}

@@ -1,5 +1,7 @@
 # build output
 dist/
+.vercel/
+.visual/
 # generated types
 .astro/
 

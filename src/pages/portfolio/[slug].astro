@@ -1,0 +1,16 @@
+---
+import { getCollection } from 'astro:content';
+import PageView from '../../components/layout/PageView.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('portfolio');
+  return entries.map((entry) => ({
+    params: { slug: entry.data.path.replace(/^\/portfolio\/|\/$/g, '') },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+---
+
+<PageView entry={entry} />
