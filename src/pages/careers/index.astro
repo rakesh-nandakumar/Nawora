@@ -7,7 +7,7 @@ import {
 	CAREERS_PATH,
 	DEPARTMENTS,
 	VACANCIES_PATH,
-	applyMailto,
+	applyPath,
 	openVacancies,
 	slugify,
 } from '../../lib/careers';
@@ -55,7 +55,7 @@ const teams: Record<(typeof DEPARTMENTS)[number], string> = {
 };
 
 const steps = [
-	{ title: 'Apply', body: 'Email your CV with the role reference in the subject line. A portfolio, GitHub or LinkedIn link helps.' },
+	{ title: 'Apply', body: 'Fill in the short application form. It opens WhatsApp with your details written out; attach your CV and send. A portfolio, GitHub or LinkedIn link helps.' },
 	{ title: 'Introductory call', body: 'A short call with the hiring lead about your experience, the role and what you want to do next.' },
 	{ title: 'Skills conversation', body: 'A practical task or technical interview based on real work we do. No trick questions.' },
 	{ title: 'Meet the team, then an offer', body: 'Meet the people you would work with. If it is a match on both sides, you receive a written offer.' },
@@ -68,7 +68,7 @@ const faqs = [
 	},
 	{
 		q: 'Can I apply if none of the vacancies fit?',
-		a: `Yes. Email your CV to ${SITE.email} with “General application” in the subject and tell us the kind of work you want. We keep strong profiles on file and contact you when a suitable role opens.`,
+		a: 'Yes. Use the application form and choose “General application”, then tell us the kind of work you want. We keep strong profiles on file and contact you when a suitable role opens.',
 	},
 	{
 		q: 'Do you offer hybrid or remote work?',
@@ -118,7 +118,7 @@ const breadcrumbs = [
 					<a class="nw-btn nw-btn--primary" href={VACANCIES_PATH}>
 						{count > 0 ? `View ${rolesLabel}` : 'View vacancies'}
 					</a>
-					<a class="nw-btn nw-btn--ghost" href={applyMailto()}>Send your CV</a>
+					<a class="nw-btn nw-btn--ghost" href={applyPath()}>Send your CV</a>
 				</div>
 			</div>
 			<div class="nw-pagehead__media">
@@ -186,7 +186,7 @@ const breadcrumbs = [
 					{DEPARTMENTS.map((team) => {
 						const n = roles.filter((r) => r.data.department === team).length;
 						return (
-							<a class="nw-card nw-card--link" href={n ? `${VACANCIES_PATH}#${slugify(team)}` : applyMailto()}>
+							<a class="nw-card nw-card--link" href={n ? `${VACANCIES_PATH}#${slugify(team)}` : applyPath()}>
 								<span class="nw-label">{n ? `${n} open role${n === 1 ? '' : 's'}` : 'No openings right now'}</span>
 								<h3 class="nw-row__title">{team}</h3>
 								<p class="nw-card__body">{teams[team]}</p>
@@ -217,7 +217,7 @@ const breadcrumbs = [
 					<div class="nw-jobs__empty">
 						<h3>No open vacancies right now</h3>
 						<p>We still want to hear from talented people. Send your CV and we will contact you when a role that fits opens.</p>
-						<a class="nw-btn nw-btn--primary" href={applyMailto()}>Send your CV</a>
+						<a class="nw-btn nw-btn--primary" href={applyPath()}>Send your CV</a>
 					</div>
 				)}
 			</div>

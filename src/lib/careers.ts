@@ -51,31 +51,15 @@ export function longDate(iso?: string): string | undefined {
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-/** mailto: link with the subject and a short template filled in. */
-export function applyMailto(v?: Vacancy): string {
-  const subject = v ? `Application: ${v.data.title} (${v.data.ref})` : 'CV: General application';
-  const body = [
-    'Hello Nawora Innovations team,',
-    '',
-    v
-      ? `I would like to apply for the ${v.data.title} role (${v.data.ref}).`
-      : 'I would like to be considered for future roles at Nawora Innovations.',
-    '',
-    'Name:',
-    'Phone / WhatsApp:',
-    'Current role and company:',
-    'Notice period:',
-    'Portfolio, GitHub or LinkedIn:',
-    '',
-    'My CV is attached.',
-    '',
-    'Thank you,',
-  ].join('\n');
-  return `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}
+/** The application form. With a role, the form opens with that role already chosen. */
+export const APPLY_PATH = '/careers/apply/';
+export const applyPath = (v?: Vacancy) => (v ? `${APPLY_PATH}?role=${v.id}` : APPLY_PATH);
 
-/** wa.me link with a short opening message. */
-export function applyWhatsApp(v?: Vacancy): string {
+/**
+ * wa.me link for a quick question. Applications themselves go through the form, which
+ * ends in WhatsApp too (see src/scripts/apply.ts).
+ */
+export function askWhatsApp(v?: Vacancy): string {
   const text = v
     ? `Hello Nawora Innovations, I have a question about the ${v.data.title} role (${v.data.ref}).`
     : 'Hello Nawora Innovations, I have a question about careers at Nawora.';

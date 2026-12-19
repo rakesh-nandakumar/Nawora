@@ -534,7 +534,7 @@ const PAGE_RULES = {
       '{{SITE_NAME}} has a groundbreaking presence in the Sri Lankan market for ERP and POS systems, including high-traffic environments such as supermarkets, hotels and leading restaurants, among many other businesses.'
     );
     $('.nw-hp-intro__note').html(
-      'Our own team designs, builds and supports enterprise software, web platforms, digital marketing and printing for organisations in Sri Lanka and abroad. More than 90% of our customers keep coming back, satisfaction is very high, and their good word of mouth is our best introduction.'
+      'Our own team designs, builds and supports enterprise software, web platforms, digital marketing and printing for organisations in Sri Lanka and abroad. More than 90% of our customers keep coming back, their satisfaction is very high, and their good word of mouth is our best introduction.'
     );
 
     // Bento: Printing & Design becomes a plain icon tile; Digital Marketing

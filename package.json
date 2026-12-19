@@ -20,7 +20,8 @@
     "diff:visual": "node scripts/visual-diff.mjs",
     "test:interactions": "node scripts/interactions.mjs",
     "serve": "node scripts/serve-dist.mjs",
-    "indexnow": "node scripts/indexnow.mjs"
+    "indexnow": "node scripts/indexnow.mjs",
+    "thumbs:insights": "node scripts/make-insight-thumbs.mjs && node scripts/apply-insight-thumbs.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",

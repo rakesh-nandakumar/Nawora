@@ -75,10 +75,7 @@ const social = SITE.sameAs.map((href) => ({
 
 				<p class="nw-footer__tagline">{SITE.slogan}</p>
 
-				<p class="nw-footer__entities">
-					{SITE.name}.<br />
-					{SITE.legalName}.
-				</p>
+				<p class="nw-footer__entities">{SITE.legalName}</p>
 				<ul class="nw-footer__direct">
 					<li set:html={`${phoneIcon}<a href="tel:${SITE.office.tel}">Office ${SITE.office.display}</a>`} />
 					<li set:html={`${mailIcon}<a href="mailto:${SITE.email}">${SITE.email}</a>`} />

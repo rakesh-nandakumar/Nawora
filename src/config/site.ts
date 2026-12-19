@@ -83,14 +83,14 @@ export const SITE = {
 
   /** TODO: the new business's address. The map link is derived from it. */
   address: {
-    streetAddress: 'Street address',
-    locality: 'Your City',
-    region: 'Province',
-    postalCode: '00000',
+    streetAddress: '704 / Rilaulla',
+    locality: 'Kandana',
+    region: 'Western Province',
+    postalCode: '11320',
     country: 'LK',
     countryName: 'Sri Lanka',
   },
-  geo: { latitude: '0.0000000', longitude: '0.0000000' },
+  geo: { latitude: '7.0083000', longitude: '79.8917000' },
   openingHours: [
     {
       days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],

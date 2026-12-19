@@ -126,3 +126,86 @@
 .nw-jobcard .nw-btn + .nw-btn { margin-top: 10px; }
 .nw-jobcard__note { margin: 16px 0 0; font-size: 0.844rem; line-height: 1.55; color: var(--nw-text-mute); }
 .nw-jobcard__note a { color: var(--nw-red-deep); }
+
+/* ------------------------------------------------- Application form (/careers/apply/)
+ * Same fields, card and aside as the contact form; its rules are scoped to the enquiry
+ * form, so the look is repeated here for .nw-apply__form. */
+.nw-apply__form { display: grid; gap: 0 18px; }
+.nw-apply__group { grid-column: 1 / -1; display: grid; gap: 0 18px; min-width: 0; margin: 0 0 14px; }
+@media (min-width: 700px) {
+	.nw-apply__group { grid-template-columns: 1fr 1fr; }
+}
+.nw-apply__form .nw-field--wide,
+.nw-apply__form .nw-field--textarea,
+.nw-apply__form .nw-field--checkbox,
+.nw-apply__form .nw-field--submit,
+.nw-apply__form .nw-privacy,
+.nw-apply__form .nw-apply__how,
+.nw-apply__legend,
+.nw-apply__role { grid-column: 1 / -1; }
+.nw-apply__legend {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 8px 0 18px;
+	padding-bottom: 12px;
+	border-bottom: 1px solid var(--nw-rule);
+	font-family: var(--nw-font-mono);
+	font-size: var(--nw-eyebrow);
+	font-weight: 500;
+	letter-spacing: var(--nw-track-mono);
+	text-transform: uppercase;
+	color: var(--nw-red-deep);
+}
+.nw-apply__legend span { color: var(--nw-text-mute); }
+.nw-apply__status:empty { display: none; }
+.nw-alert--success { border-left-color: #2e7d5b; background: #e8f3ed; }
+.nw-apply__role { margin: -6px 0 18px; padding: 12px 16px; border-radius: 12px; background: var(--nw-paper); font-size: 0.875rem; line-height: 1.5; color: var(--nw-text-body); }
+.nw-apply__role[hidden] { display: none; }
+
+.nw-apply__form .nw-field { margin: 0 0 18px; }
+.nw-apply__form .nw-field > label { font-size: 0.875rem; font-weight: 600; color: var(--nw-text); }
+.nw-apply__form :is(input[type="text"], input[type="email"], input[type="tel"], select, textarea) {
+	width: 100%;
+	min-height: 52px;
+	padding: 14px 16px;
+	border: 1px solid rgba(23, 21, 21, 0.14);
+	border-radius: 12px;
+	background-color: #f8f6f2; /* -color only: the select keeps its chevron image. */
+	color: var(--nw-text);
+	font: inherit;
+	font-size: 0.938rem;
+	transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+.nw-apply__form textarea { min-height: 140px; resize: vertical; }
+.nw-apply__form :is(input, select, textarea):hover { border-color: rgba(23, 21, 21, 0.28); }
+.nw-apply__form :is(input, select, textarea):focus {
+	outline: 2px solid transparent; /* Still visible in forced-colours mode. */
+	border-color: var(--nw-red);
+	background-color: #fff;
+	box-shadow: 0 0 0 4px rgba(139, 13, 26, 0.14);
+}
+.nw-apply__form ::placeholder { color: var(--nw-text-mute); }
+.nw-apply__form .is-invalid :is(input, select, textarea) { border-color: var(--nw-danger); }
+.nw-apply__form select {
+	-webkit-appearance: none;
+	appearance: none;
+	padding-right: 46px;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C42116' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 16px center;
+	background-size: 18px;
+}
+.nw-apply__form select:invalid { color: var(--nw-text-mute); }
+.nw-apply__form .nw-check { padding: 14px 16px; border-radius: 12px; background: var(--nw-paper); }
+.nw-apply__form .nw-check input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--nw-red); }
+.nw-apply__form .nw-check span { font-size: 0.875rem; }
+.nw-apply__form .nw-field--submit .nw-btn { min-width: 280px; }
+.nw-apply__form .nw-field--submit .nw-btn::after { content: "\2192" / ""; transition: transform 200ms ease; }
+.nw-apply__form .nw-field--submit .nw-btn:hover::after { transform: translateX(4px); }
+@media (max-width: 599px) { .nw-apply__form .nw-field--submit .nw-btn { width: 100%; min-width: 0; } }
+@media (prefers-reduced-motion: reduce) { .nw-apply__form .nw-field--submit .nw-btn:hover::after { transform: none; } }
+
+/* The "how it works" note above the button. */
+.nw-apply__how { display: flex; align-items: flex-start; gap: 12px; margin: 4px 0 18px; border-radius: 12px; border-left-width: 4px; border-left-color: #2e7d5b; background: #e8f3ed; font-size: 0.875rem; line-height: 1.55; }
+.nw-apply__how .nw-icon { flex: none; margin-top: 2px; color: #2e7d5b; }

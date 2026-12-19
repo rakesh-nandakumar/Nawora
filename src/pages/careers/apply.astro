@@ -1,0 +1,204 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import {
+	APPLY_PATH,
+	CAREERS_PATH,
+	CAREERS_WHATSAPP,
+	VACANCIES_PATH,
+	askWhatsApp,
+	openVacancies,
+} from '../../lib/careers';
+import '../../styles/careers.css';
+
+const roles = await openVacancies();
+
+const experience = ['Fresher (no work experience)', 'Less than 1 year', '1–3 years', '3–5 years', '5–8 years', 'More than 8 years'];
+const notice = ['Immediately', 'Within 2 weeks', 'Within 1 month', 'Within 2 months', '3 months or more'];
+
+const breadcrumbs = [
+	{ name: 'Home', path: '/' },
+	{ name: 'Careers', path: CAREERS_PATH },
+	{ name: 'Apply', path: APPLY_PATH },
+];
+
+const waIcon =
+	'<svg class="nw-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>';
+---
+
+<BaseLayout
+	title={`Apply for a role at ${SITE.name}`}
+	description={`Apply for a job at ${SITE.name} in Sri Lanka. Fill in the short application form and send it to our hiring team on WhatsApp.`}
+	path={APPLY_PATH}
+	breadcrumbs={breadcrumbs}
+	robots="noindex, follow"
+	bodyClass="page page-apply"
+>
+	<div class="wp-block-group alignfull nw-dark nw-pagehead">
+		<div class="nw-container nw-pagehead__grid">
+			<div class="nw-pagehead__copy">
+				<nav class="nw-breadcrumbs" aria-label="Breadcrumb">
+					<ol>
+						<li><a href="/">Home</a></li>
+						<li><a href={CAREERS_PATH}>Careers</a></li>
+						<li><span aria-current="page">Apply</span></li>
+					</ol>
+				</nav>
+				<span class="nw-eyebrow">Job application</span>
+				<h1 class="nw-pagehead__title">Apply to join {SITE.shortName}</h1>
+				<p class="nw-lead nw-pagehead__lead">
+					Tell us about yourself in about five minutes. Your details go to our hiring team on WhatsApp, and you attach your
+					CV in the same chat.
+				</p>
+				<div class="nw-btns nw-pagehead__actions">
+					<a class="nw-btn nw-btn--ghost" href={VACANCIES_PATH}>See open vacancies</a>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="entry-content wp-block-post-content is-layout-flow wp-block-post-content-is-layout-flow">
+		<div class="wp-block-group alignfull nw-tinted nw-band is-layout-flow wp-block-group-is-layout-flow">
+			<div class="wp-block-group nw-container nw-contact nw-apply is-layout-flow wp-block-group-is-layout-flow">
+				<div class="wp-block-group nw-contact__main is-layout-flow wp-block-group-is-layout-flow">
+					<span class="nw-eyebrow">Application form</span>
+					<h2 class="nw-contact__title">Your application</h2>
+					<p class="nw-contact__intro">Fields marked <span class="nw-req" aria-hidden="true">*</span> are required. It takes about five minutes.</p>
+
+					<div class="nw-apply__status" role="status" aria-live="polite" data-apply-status></div>
+					<noscript>
+						<p class="nw-alert nw-alert--error">
+							This form sends your application through WhatsApp and needs JavaScript. You can also
+							<a href={askWhatsApp()} rel="noopener">message our hiring team on WhatsApp</a> directly.
+						</p>
+					</noscript>
+
+					<form class="nw-apply__form" method="get" action={APPLY_PATH} novalidate data-apply-form data-wa={CAREERS_WHATSAPP}>
+						<div class="nw-apply__group" role="group" aria-labelledby="ap_g1">
+							<h3 class="nw-apply__legend" id="ap_g1"><span>01</span> The role</h3>
+							<p class="nw-field nw-field--select nw-field--wide">
+								<label for="ap_role">Role you are applying for <span class="nw-req" aria-hidden="true">*</span></label>
+								<select id="ap_role" name="role" required>
+									<option value="" selected disabled>Choose a role</option>
+									{roles.map((v) => (
+										<option
+											value={v.id}
+											data-title={v.data.title}
+											data-ref={v.data.ref}
+											data-meta={`${v.data.department} · ${v.data.type} · ${v.data.workplace} · ${v.data.location}`}
+										>
+											{v.data.title} ({v.data.ref})
+										</option>
+									))}
+									<option value="general" data-title="General application" data-ref="" data-meta="Tell us the kind of work you want and we will contact you when a suitable role opens.">General application (no specific role)</option>
+								</select>
+							</p>
+							<p class="nw-apply__role" data-apply-role hidden></p>
+						</div>
+
+						<div class="nw-apply__group" role="group" aria-labelledby="ap_g2">
+							<h3 class="nw-apply__legend" id="ap_g2"><span>02</span> About you</h3>
+							<p class="nw-field nw-field--text">
+								<label for="ap_name">Full name <span class="nw-req" aria-hidden="true">*</span></label>
+								<input type="text" id="ap_name" name="name" placeholder="Your full name" autocomplete="name" maxlength="120" required />
+							</p>
+							<p class="nw-field nw-field--tel">
+								<label for="ap_phone">Phone number <span class="nw-req" aria-hidden="true">*</span></label>
+								<input type="tel" id="ap_phone" name="phone" placeholder="+94 …" autocomplete="tel" maxlength="40" required />
+							</p>
+							<p class="nw-field nw-field--email">
+								<label for="ap_email">Email <span class="nw-req" aria-hidden="true">*</span></label>
+								<input type="email" id="ap_email" name="email" placeholder="you@example.com" autocomplete="email" maxlength="200" required />
+							</p>
+							<p class="nw-field nw-field--text">
+								<label for="ap_location">City or district <span class="nw-req" aria-hidden="true">*</span></label>
+								<input type="text" id="ap_location" name="location" placeholder="For example, Colombo" autocomplete="address-level2" maxlength="80" required />
+							</p>
+							<p class="nw-field nw-field--text nw-field--wide">
+								<label for="ap_links">LinkedIn, GitHub or portfolio link <span class="nw-opt">(optional)</span></label>
+								<input type="text" id="ap_links" name="links" placeholder="Designers: portfolio. Engineers: GitHub or examples of work." inputmode="url" maxlength="300" />
+							</p>
+						</div>
+
+						<div class="nw-apply__group" role="group" aria-labelledby="ap_g3">
+							<h3 class="nw-apply__legend" id="ap_g3"><span>03</span> Experience</h3>
+							<p class="nw-field nw-field--select">
+								<label for="ap_experience">Total work experience <span class="nw-req" aria-hidden="true">*</span></label>
+								<select id="ap_experience" name="experience" required>
+									<option value="" selected disabled>Select</option>
+									{experience.map((o) => <option value={o}>{o}</option>)}
+								</select>
+							</p>
+							<p class="nw-field nw-field--text">
+								<label for="ap_current">Current job title and company <span class="nw-opt">(optional)</span></label>
+								<input type="text" id="ap_current" name="current" placeholder="Or “Student” / “Between jobs”" maxlength="160" />
+							</p>
+							<p class="nw-field nw-field--text">
+								<label for="ap_qualification">Highest qualification <span class="nw-req" aria-hidden="true">*</span></label>
+								<input type="text" id="ap_qualification" name="qualification" placeholder="For example, BSc in IT, SLIIT" maxlength="160" required />
+							</p>
+							<p class="nw-field nw-field--select">
+								<label for="ap_notice">When can you start? <span class="nw-req" aria-hidden="true">*</span></label>
+								<select id="ap_notice" name="notice" required>
+									<option value="" selected disabled>Select</option>
+									{notice.map((o) => <option value={o}>{o}</option>)}
+								</select>
+							</p>
+							<p class="nw-field nw-field--text nw-field--wide">
+								<label for="ap_salary">Expected monthly salary, LKR <span class="nw-opt">(optional)</span></label>
+								<input type="text" id="ap_salary" name="salary" placeholder="For example, 150,000" inputmode="numeric" maxlength="40" />
+							</p>
+						</div>
+
+						<div class="nw-apply__group" role="group" aria-labelledby="ap_g4">
+							<h3 class="nw-apply__legend" id="ap_g4"><span>04</span> In your own words</h3>
+							<p class="nw-field nw-field--textarea nw-field--wide">
+								<label for="ap_message">Why this role, and what work are you proudest of? <span class="nw-opt">(optional)</span></label>
+								<textarea id="ap_message" name="message" rows="5" maxlength="800" placeholder="A few lines is enough."></textarea>
+							</p>
+						</div>
+
+						<p class="nw-alert nw-apply__how" set:html={`${waIcon}<span><strong>How it works.</strong> When you press the button, WhatsApp opens with your application already written. <strong>Attach your CV as a PDF in the chat, then tap Send.</strong> Your application is complete once we receive both.</span>`} />
+
+						<p class="nw-field nw-field--checkbox nw-field--wide">
+							<label class="nw-check" for="ap_consent">
+								<input type="checkbox" id="ap_consent" name="consent" value="1" required />
+								<span>I agree that {SITE.name} may use these details to assess my application and contact me about this role and future roles.</span>
+							</label>
+						</p>
+
+						<p class="nw-field nw-field--submit nw-field--wide">
+							<button type="submit" class="nw-btn nw-btn--primary">Send application on WhatsApp</button>
+						</p>
+
+						<p class="nw-privacy nw-field--wide">
+							We use these details only for recruitment and delete them on request. See our <a href="/privacy-policy/">privacy policy</a>.
+						</p>
+					</form>
+				</div>
+
+				<aside class="nw-contact__aside" aria-label="What happens next">
+					<div class="nw-nextsteps">
+						<span class="nw-eyebrow">What happens next</span>
+						<h3 class="nw-nextsteps__title">After you send your application</h3>
+						<ol class="nw-nextsteps__list">
+							<li><strong>Send it on WhatsApp</strong><span>Your details arrive in one message. Attach your CV as a PDF in the same chat.</span></li>
+							<li><strong>We review it</strong><span>The hiring lead reads every application. We keep strong profiles on file even when a role is not a match yet.</span></li>
+							<li><strong>We call you</strong><span>If your profile fits, we call to arrange a first conversation about the role and what you want to do next.</span></li>
+						</ol>
+					</div>
+					<div class="nw-nextsteps">
+						<span class="nw-eyebrow">Questions first?</span>
+						<h3 class="nw-nextsteps__title">Ask the hiring team</h3>
+						<p style="margin:0 0 16px;color:var(--nw-text-body)">Not sure which role fits, or want to know more before you apply? Message us on WhatsApp.</p>
+						<a class="nw-btn nw-btn--outline" href={askWhatsApp()} rel="noopener">Ask on WhatsApp</a>
+					</div>
+				</aside>
+			</div>
+		</div>
+	</div>
+</BaseLayout>
+
+<script>
+	import '../../scripts/apply.ts';
+</script>

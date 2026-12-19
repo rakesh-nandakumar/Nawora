@@ -272,8 +272,6 @@ figure.nw-quote { border-radius: var(--nw-r); border: 0; background: #fff; box-s
 .nw-statbar li + li { border-left: 1px solid rgba(255, 255, 255, 0.28); }
 .nw-statbar strong { display: inline-block; font-size: clamp(1.35rem, 1rem + 1vw, 1.9rem); font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; color: #fff; font-variant-numeric: tabular-nums; }
 .nw-statbar span { font-family: var(--nw-font-mono); font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; color: #fff; }
-/* A second caption under a figure (satisfaction under loyalty) reads as supporting text. */
-.nw-statbar li > span + span { margin-top: 2px; font-size: 0.58rem; opacity: 0.78; }
 @media (max-width: 700px) {
 	.nw-statbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.nw-statbar li + li { border-left: 0; }

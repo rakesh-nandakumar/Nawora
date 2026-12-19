@@ -6,8 +6,8 @@ import { SITE } from '../../../config/site';
 import {
 	CAREERS_PATH,
 	VACANCIES_PATH,
-	applyMailto,
-	applyWhatsApp,
+	applyPath,
+	askWhatsApp,
 	jobPostingLd,
 	longDate,
 	openVacancies,
@@ -102,8 +102,8 @@ const waIcon =
 					<li class="nw-pill">{d.experience}</li>
 				</ul>
 				<div class="nw-btns nw-pagehead__actions">
-					<a class="nw-btn nw-btn--primary" href={applyMailto(vacancy)}>Apply for this role</a>
-					<a class="nw-btn nw-btn--ghost" href={applyWhatsApp(vacancy)} rel="noopener" set:html={`${waIcon}Ask a question`} />
+					<a class="nw-btn nw-btn--primary" href={applyPath(vacancy)}>Apply now</a>
+					<a class="nw-btn nw-btn--ghost" href={askWhatsApp(vacancy)} rel="noopener" set:html={`${waIcon}Ask a question`} />
 				</div>
 			</div>
 		</div>
@@ -156,11 +156,11 @@ const waIcon =
 								</div>
 							))}
 					</div>
-					<a class="nw-btn nw-btn--primary" href={applyMailto(vacancy)}>Apply by email</a>
-					<a class="nw-btn nw-btn--outline" href={applyWhatsApp(vacancy)} rel="noopener">Ask on WhatsApp</a>
+					<a class="nw-btn nw-btn--primary" href={applyPath(vacancy)}>Apply now</a>
+						<a class="nw-btn nw-btn--outline" href={askWhatsApp(vacancy)} rel="noopener">Ask on WhatsApp</a>
 					<p class="nw-jobcard__note">
-						Send your CV as a PDF to <a href={applyMailto(vacancy)}>{SITE.email}</a> with <strong>{d.ref}</strong> in the
-						subject. See how we handle applicant data in our <a href="/privacy-policy/">privacy policy</a>.
+						Applying takes about five minutes. The form opens WhatsApp with your details already written, and you attach your CV in the chat.
+						See how we handle applicant data in our <a href="/privacy-policy/">privacy policy</a>.
 					</p>
 				</aside>
 			</div>
@@ -185,7 +185,7 @@ const waIcon =
 
 		<CareersCta
 			title={`Ready to apply for ${d.title}?`}
-			text="Email your CV with the role reference in the subject. Not quite the right fit? Send a general CV and tell us what you do best."
+			text="Fill in the short application form with the role already chosen. Not quite the right fit? Send a general application and tell us what you do best."
 			vacancy={vacancy}
 		/>
 	</div>

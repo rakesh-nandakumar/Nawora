@@ -578,6 +578,11 @@ font-style: italic;
 font-size: 1.188rem;
 color: var(--nw-on-dark);
 }
+/* In the desktop footer the brand column is narrow; scale the slogan down
+   just enough to keep "Behind Every Better Business." on one line. */
+@media (min-width: 1100px) {
+.nw-footer__tagline { font-size: clamp(0.82rem, 1.15vw, 1.03rem); }
+}
 .nw-footer__entities {
 margin: 0;
 max-width: 320px;
@@ -1944,8 +1949,9 @@ text-decoration: none;
 .nw-insights__grid > li { margin: 0; background: var(--nw-paper); box-shadow: inset -1px -1px 0 var(--nw-rule); }
 .nw-insights__grid > li > .nw-insight { height: 100%; }
 @media (min-width: 900px) {
-.nw-insights__grid > li:first-child { grid-column: span 2; }
-.nw-insights__grid > li:first-child .nw-insight__title { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); }
+/* A full page of cards (9 or more) opens with one featured card across the whole row. */
+.nw-insights__grid > li:first-child:nth-last-child(n+9) { grid-column: 1 / -1; }
+.nw-insights__grid > li:first-child:nth-last-child(n+9) .nw-insight__title { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); }
 }
 @media (max-width: 899px) {
 .nw-insights__grid { grid-template-columns: 1fr !important; }
@@ -2386,18 +2392,21 @@ background: var(--nw-red);
 .nw-insight__img img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; transition: transform 400ms ease; }
 .nw-insights__grid > li:hover .nw-insight__img img { transform: scale(1.03); }
 @media (min-width: 900px) {
-.nw-insights__grid > li:first-child .nw-insight:has(> .nw-insight__img) {
+/* Featured card: picture on the left at 16:9 (the artwork is landscape and is not cropped),
+   text on the right. The figure holds the ratio; the image and its link fill it. */
+.nw-insights__grid > li:first-child:nth-last-child(n+9) .nw-insight:has(> .nw-insight__img) {
 display: grid;
-grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
 grid-template-rows: auto auto 1fr auto;
-gap: 14px 32px;
-padding: 0 30px 0 0;
+gap: 14px 40px;
+padding: 0 40px 0 0;
 }
-.nw-insights__grid > li:first-child .nw-card.nw-insight > .nw-insight__img { grid-column: 1; grid-row: 1 / -1; margin: 0; }
-.nw-insights__grid > li:first-child .nw-insight__img img { height: 100%; min-height: 340px; aspect-ratio: auto; }
-.nw-insights__grid > li:first-child .nw-insight > :not(.nw-insight__img) { grid-column: 2; }
-.nw-insights__grid > li:first-child .nw-insight__cat { margin-top: 34px; }
-.nw-insights__grid > li:first-child .nw-insight__date { margin-bottom: 34px; }
+.nw-insights__grid > li:first-child:nth-last-child(n+9) .nw-card.nw-insight > .nw-insight__img { position: relative; grid-column: 1; grid-row: 1 / -1; margin: 0; aspect-ratio: 16 / 9; }
+.nw-insights__grid > li:first-child:nth-last-child(n+9) .nw-insight__img a { position: absolute; inset: 0; height: auto; }
+.nw-insights__grid > li:first-child:nth-last-child(n+9) .nw-insight__img img { width: 100%; height: 100%; aspect-ratio: auto; }
+.nw-insights__grid > li:first-child:nth-last-child(n+9) .nw-insight > :not(.nw-insight__img) { grid-column: 2; }
+.nw-insights__grid > li:first-child:nth-last-child(n+9) .nw-insight__cat { margin-top: 34px; }
+.nw-insights__grid > li:first-child:nth-last-child(n+9) .nw-insight__date { margin-bottom: 34px; }
 }
 @media (prefers-reduced-motion: reduce) {
 .nw-insight__img img { transition: none; }

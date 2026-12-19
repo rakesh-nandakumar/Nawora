@@ -1,5 +1,5 @@
 ---
-import { applyMailto, applyWhatsApp, type Vacancy } from '../../lib/careers';
+import { applyPath, askWhatsApp, type Vacancy } from '../../lib/careers';
 
 export interface Props {
 	title?: string;
@@ -10,7 +10,7 @@ export interface Props {
 
 const {
 	title = 'Don’t see the right role?',
-	text = 'Send us your CV and tell us what you do best. We keep strong profiles on file and contact you when a role that fits opens up.',
+	text = 'Send us your application and tell us what you do best. We keep strong profiles on file and contact you when a role that fits opens up.',
 	vacancy,
 } = Astro.props;
 ---
@@ -23,9 +23,9 @@ const {
 				<p>{text}</p>
 			</div>
 			<div class="nw-cta__actions">
-				<a class="nw-btn nw-btn--white" href={applyMailto(vacancy)}>{vacancy ? 'Apply for this role' : 'Send your CV'}</a>
-				{vacancy && <a class="nw-btn nw-btn--ghost" href={applyMailto()}>Send a general CV</a>}
-				<a class="nw-btn nw-btn--ghost" href={applyWhatsApp(vacancy)} rel="noopener">Ask on WhatsApp</a>
+				<a class="nw-btn nw-btn--white" href={applyPath(vacancy)}>{vacancy ? 'Apply now' : 'Send your CV'}</a>
+				{vacancy && <a class="nw-btn nw-btn--ghost" href={applyPath()}>Send a general CV</a>}
+				<a class="nw-btn nw-btn--ghost" href={askWhatsApp(vacancy)} rel="noopener">Ask on WhatsApp</a>
 			</div>
 		</div>
 	</div>

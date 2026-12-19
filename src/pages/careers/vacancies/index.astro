@@ -7,7 +7,7 @@ import { absolute } from '../../../lib/urls';
 import {
 	CAREERS_PATH,
 	VACANCIES_PATH,
-	applyMailto,
+	applyPath,
 	departmentsOf,
 	openVacancies,
 	slugify,
@@ -43,7 +43,7 @@ const itemList = {
 <BaseLayout
 	title={`Open Vacancies: Jobs at ${SITE.name}, Sri Lanka`}
 	description={count > 0
-		? `${rolesLabel} at ${SITE.name}: ${roles.slice(0, 3).map((r) => r.data.title).join(', ')}${count > 3 ? ' and more' : ''}. See each role and apply by email.`
+		? `${rolesLabel} at ${SITE.name}: ${roles.slice(0, 3).map((r) => r.data.title).join(', ')}${count > 3 ? ' and more' : ''}. See each role and apply online.`
 		: `Current job vacancies at ${SITE.name} in Sri Lanka. No roles are open right now, but you can send a general application.`}
 	path={VACANCIES_PATH}
 	breadcrumbs={breadcrumbs}
@@ -103,8 +103,8 @@ const itemList = {
 				) : (
 					<div class="nw-jobs__empty">
 						<h2>No open vacancies right now</h2>
-						<p>Send your CV and tell us the kind of work you want. We will contact you when a role that fits opens.</p>
-						<a class="nw-btn nw-btn--primary" href={applyMailto()}>Send your CV</a>
+						<p>Send us an application and tell us the kind of work you want. We will contact you when a role that fits opens.</p>
+						<a class="nw-btn nw-btn--primary" href={applyPath()}>Send your application</a>
 					</div>
 				)}
 			</div>
@@ -116,9 +116,8 @@ const itemList = {
 					<span class="nw-eyebrow">How to apply</span>
 					<h2>How do I apply for a role at {SITE.shortName}?</h2>
 					<p style="color:var(--nw-text-body)">
-						Every role page has an Apply button that opens an email with the subject already filled in. Prefer to
-						write it yourself? Send your CV to <a href={`mailto:${SITE.email}`}>{SITE.email}</a> and quote the role
-						reference.
+						Every role page has an Apply button that opens the application form with that role already chosen.
+						Fill it in and it opens WhatsApp with your application written out. Attach your CV as a PDF and send it.
 					</p>
 				</div>
 				<div class="nw-nextsteps">
@@ -126,7 +125,7 @@ const itemList = {
 					<h3 class="nw-nextsteps__title">From application to first conversation</h3>
 					<ol class="nw-nextsteps__list">
 						<li><strong>Pick a role</strong><span>Read what the work involves and check you meet most of the requirements.</span></li>
-						<li><strong>Send your CV</strong><span>A PDF CV, a few lines on why the role interests you, and a portfolio or GitHub link if you have one.</span></li>
+						<li><strong>Fill in the form</strong><span>Your details, a few lines on why the role interests you and a portfolio or GitHub link if you have one. Then attach your PDF CV in the WhatsApp chat.</span></li>
 						<li><strong>Hear from us</strong><span>If your profile fits, the hiring lead calls you to arrange a first conversation.</span></li>
 					</ol>
 				</div>

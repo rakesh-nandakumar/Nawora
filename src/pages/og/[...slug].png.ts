@@ -7,7 +7,7 @@ import { getCollection } from 'astro:content';
 import { SITE } from '../../config/site';
 import { brand } from '../../lib/brand';
 import { ogSlug } from '../../lib/urls';
-import { CAREERS_PATH, VACANCIES_PATH, openVacancies, vacancyPath } from '../../lib/careers';
+import { APPLY_PATH, CAREERS_PATH, VACANCIES_PATH, openVacancies, vacancyPath } from '../../lib/careers';
 
 export async function getStaticPaths() {
   const [pages, posts, solutions] = await Promise.all([
@@ -19,6 +19,7 @@ export async function getStaticPaths() {
   const careers = [
     { path: CAREERS_PATH, title: `Careers at ${SITE.name}` },
     { path: VACANCIES_PATH, title: `Open vacancies at ${SITE.name}` },
+    { path: APPLY_PATH, title: `Apply for a role at ${SITE.name}` },
     ...roles.map((v) => ({ path: vacancyPath(v), title: `We're hiring: ${v.data.title}` })),
   ];
   return [
