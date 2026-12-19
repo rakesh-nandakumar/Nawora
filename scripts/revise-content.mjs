@@ -20,6 +20,12 @@ import * as cheerio from 'cheerio';
 import sharp from 'sharp';
 
 const ROOT = path.resolve('.');
+/**
+ * The content state this revision is written against (the last commit before
+ * the Nawora copy revision). Pinning it keeps the script deterministic even if
+ * other work lands on HEAD in between runs.
+ */
+const BASE_COMMIT = process.env.REVISE_BASE ?? '4a5c720';
 const CONTENT_DIRS = ['src/content/pages', 'src/content/posts', 'src/content/solutions'];
 const UPLOADS = 'public/images/uploads/2026/10';
 
@@ -44,7 +50,7 @@ const REMOVED_PATHS = [
 ];
 
 const head = (rel) =>
-  execFileSync('git', ['show', `HEAD:${rel}`], {
+  execFileSync('git', ['show', `${BASE_COMMIT}:${rel}`], {
     encoding: 'utf8',
     maxBuffer: 128 * 1024 * 1024,
   });
@@ -168,6 +174,67 @@ function replaceCopy(text) {
   return out;
 }
 
+/** The printing pages, where the shop/counter language is replaced everywhere. */
+const PRINTING_FILE =
+  /(home|contacts|printing-services|wedding-invitation|digital-offset-printing|digital-printing)\.json$|pages\/services\/printing\.json$/;
+
+const PRINT_REPLACEMENTS = [
+  [/One-day service[^.<]*(\.|$)/gi, ''],
+  [/One-day turnaround[^.<]*(\.|$)/gi, ''],
+  [/Get a free print quote/gi, 'Get a free design & print quote'],
+  [/Need something printed\? Send us the details\./gi, 'Need something designed? Send us the details.'],
+  [
+    /Printed on our own machines in \{\{CITY\}\}, where you can order and collect\./g,
+    'Every job is designed and prepared by our own team, and delivered across Sri Lanka.',
+  ],
+  [/Our own printing team/g, 'Design-led printing'],
+  [/At the counter/gi, 'Design and preparation'],
+  [
+    /Photocopies, laser printing, laminating, book binding, photo prints and ID photos printed from the photo you bring, every day the shop is open, including Sundays\./g,
+    'Company profiles, reports, proposals, tender documents and manuals, laid out and prepared for print.',
+  ],
+  [/supplies wedding cards and other wedding cards to match/gi, 'with matching envelopes and RSVP cards'],
+  [/wedding cards and other wedding cards/gi, 'matching envelopes and RSVP cards'],
+  [/wedding cards and stationery/gi, 'wedding card design'],
+  [/matching stationery/gi, 'matching cards'],
+  [/gifts and wedding cards/gi, 'wedding cards'],
+  [/with photocopies, laminating and binding/gi, 'prepared for print by our design team'],
+  [/Products, retail and gifting\./g, 'Products and retail.'],
+  [/ and a cake box/gi, ''],
+  // Artefacts of the old "walk in" wording.
+  [/>\s*visit\s*</gi, '>Our office<'],
+  [/\bvisit office in/gi, 'Office in'],
+  [/visit, in \{\{CITY\}\}/gi, 'Our office, in {{CITY}}'],
+  [/visit Monday to Friday/gi, 'open Monday to Friday'],
+  [/or visit the printing team\./gi, 'or visit our office.'],
+  [/visit the printing team any day of the week\./gi, ''],
+  [/visit discuss your wedding printing/gi, 'Visit us to discuss your wedding cards'],
+  // Small grammar and leftovers from the old shop copy.
+  [/The head office are at/g, 'The head office is at'],
+  [/They are open Monday/g, 'It is open Monday'],
+  [/17:00 \./g, '17:00.'],
+  [/with the number of copies and the finish/g, 'with the quantity and the finish'],
+  [/its own design-led printing service/g, 'its own design and print team'],
+  [/Collect at the shop/gi, 'Collect at our office'],
+  [/\{\{SITE_NAME\}\} was and offered printing from the start\./g, '{{SITE_NAME}} has offered printing from the start.'],
+  [/\. open Monday to Friday/g, '. It is open Monday to Friday'],
+  [/all at our own printing team/gi, 'all by our own team'],
+  [/made in-house at the printing team/gi, 'made in-house by our printing team'],
+  [/Wedding printing →/g, 'Wedding card design →'],
+  [/Printing in \{\{CITY\}\}: frequently asked questions/g, 'Printing &amp; Design: frequently asked questions'],
+  [/Come to the shop to see printed samples/gi, 'Visit our office to see printed samples'],
+  [/Invitations, wedding card design designed as one set\./g, 'Invitations, envelopes and RSVP cards designed as one set.'],
+  [/or collect it at our office/gi, 'or collect them at our office'],
+  [/Wedding invitations: frequently asked questions/gi, 'Wedding card design: frequently asked questions'],
+  [/See printed samples at our shop/gi, 'See printed samples at our office'],
+];
+
+function replacePrint(text) {
+  let out = text;
+  for (const [re, to] of PRINT_REPLACEMENTS) out = out.replace(re, to);
+  return out;
+}
+
 /* ------------------------------------------------------------------ */
 /* 2. Links to removed pages                                          */
 /* ------------------------------------------------------------------ */
@@ -241,13 +308,22 @@ const FAQ_DROP = [
 ];
 
 const droppedQuestions = new Set();
+/** Questions still present in the page's HTML; jsonLd is kept in step with them. */
+const htmlQuestions = new Set();
+
+function collectHtmlQuestions($) {
+  $('details.nw-faq .nw-faq__q').each((_, el) => {
+    const q = $(el).text().replace(/\s+/g, ' ').trim();
+    if (q) htmlQuestions.add(q);
+  });
+}
 
 function removeObsoleteFaqs($) {
-  $('details.nw-faq').each((_, el) => {
+  $('details.nw-faq, .nw-qa__item').each((_, el) => {
     const $el = $(el);
     const text = $el.text().replace(/\s+/g, ' ').trim();
     if (!FAQ_DROP.some((re) => re.test(text))) return;
-    const q = $el.find('.nw-faq__q').text().replace(/\s+/g, ' ').trim();
+    const q = $el.find('.nw-faq__q, h3').first().text().replace(/\s+/g, ' ').trim();
     if (q) droppedQuestions.add(q);
     $el.remove();
   });
@@ -274,11 +350,18 @@ function cleanJsonLd(data) {
   data.jsonLd = (data.jsonLd ?? [])
     .map((node) => {
       if (node?.['@type'] === 'FAQPage' && Array.isArray(node.mainEntity)) {
+        const asked = [...htmlQuestions].map((q) => q.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim());
         node.mainEntity = node.mainEntity.filter((q) => {
           const name = (q.name ?? '').replace(/\s+/g, ' ').trim();
           if (droppedQuestions.has(name)) return false;
           const text = `${name} ${q.acceptedAnswer?.text ?? ''}`;
-          return !FAQ_DROP.some((re) => re.test(text));
+          if (FAQ_DROP.some((re) => re.test(text))) return false;
+          // When the page has FAQ HTML, only keep questions that are still asked.
+          if (asked.length) {
+            const n = name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+            if (!asked.some((a) => a === n || a.startsWith(n) || n.startsWith(a))) return false;
+          }
+          return true;
         });
         return node.mainEntity.length ? node : null;
       }
@@ -518,6 +601,11 @@ const PAGE_RULES = {
 
   /* ---------------------------------------------------------------- */
   'src/content/pages/about.json': (data, $) => {
+    data.title = 'About {{SITE_NAME}}: Software, Web & Design in Sri Lanka';
+    data.ogTitle = data.title;
+    data.description = '{{SITE_NAME}} is a Sri Lankan software, web, design and print company. See the markets we serve.';
+    data.ogDescription = data.description;
+
     // History and awards sections go.
     $('#history').remove();
     $('#accolades').remove();
@@ -555,6 +643,14 @@ const PAGE_RULES = {
     // No Canada office.
     $('.nw-officecard').remove();
 
+    $('.nw-pagehead__lead').first().text(
+      '{{SITE_NAME}} builds websites and custom software for clients worldwide, and delivers design and printing across Sri Lanka, under one roof. Call or WhatsApp web, software and IT on {{TEL_WEB}}, printing and design on {{TEL_PRINTING}}, or email {{EMAIL}}.'
+    );
+    $('.nw-sechead__aside').each((_, el) => {
+      const $el = $(el);
+      if (/printing team any day/i.test($el.text())) $el.text('For a web, software or design meeting, call or WhatsApp first so the right person is free.');
+    });
+
     // Visit section: no walk-in / one-day wording.
     $('.nw-visit__note').remove();
     $('.nw-visit__badges li').each((_, li) => {
@@ -571,7 +667,7 @@ const PAGE_RULES = {
 
     // Teams card.
     $('.nw-team__title').each((_, el) => {
-      if (/Printing and gifts/i.test($(el).text())) $(el).text('Printing & Design');
+      if (/printing and (gifts|design)/i.test($(el).text())) $(el).text('Printing & Design');
     });
     $('.nw-team__note').each((_, el) => {
       const $el = $(el);
@@ -591,8 +687,9 @@ const PAGE_RULES = {
     );
     form.find('option').each((_, opt) => {
       const $opt = $(opt);
-      if ($opt.text().trim() === 'Printing and gifts') $opt.text('Printing and design');
+      if (/^printing and (gifts|design)$/i.test($opt.text().trim())) $opt.text('Printing and design');
     });
+
   },
 
   /* ---------------------------------------------------------------- */
@@ -610,6 +707,16 @@ const PAGE_RULES = {
   /* ---------------------------------------------------------------- */
   'src/content/pages/quality-policy.json': (data, $) => {
     $('a[href="/awards-and-recognition/"]').remove();
+  },
+
+  /* ---------------------------------------------------------------- */
+  'src/content/pages/company-profile.json': (data, $) => {
+    $('*').each((_, el) => {
+      const $el = $(el);
+      if ($el.children().length) return;
+      if (/printed gifts/i.test($el.text()))
+        $el.text($el.text().replace(/printed gifts/gi, 'printed materials'));
+    });
   },
 
   /* ---------------------------------------------------------------- */
@@ -640,6 +747,10 @@ const PAGE_RULES = {
       const $a = $(a);
       if (/cake boxes/i.test($a.text())) $a.text('Wedding card design');
     });
+    $('a[href="/printing-services/"]').each((_, a) => {
+      const $a = $(a);
+      if (/copies, laminating/i.test($a.text())) $a.text('Business document printing');
+    });
     $('.nw-offerings li, .nw-offerings--plain li').each((_, li) => {
       const $li = $(li);
       if (/Shopify/i.test($li.text())) $li.remove();
@@ -648,19 +759,68 @@ const PAGE_RULES = {
 
   /* ---------------------------------------------------------------- */
   'src/content/pages/services/printing.json': (data, $) => {
-    // Remove the gifts counter and the shop/visit sections.
-    const dropSection = (needle) => {
-      $('.nw-eyebrow').each((_, el) => {
-        const $el = $(el);
-        if (!$el.text().includes(needle)) return;
-        const band = $el.closest('.wp-block-group.alignfull');
-        if (band.length) band.first().remove();
-        else $el.closest('.nw-split').remove();
-      });
-    };
-    dropSection('05 / Gifts');
-    dropSection('07 / At the shop');
-    dropSection('Visit us');
+    data.title = 'Printing & Design in Sri Lanka – {{SITE_NAME}}';
+    data.ogTitle = data.title;
+    data.description =
+      '{{SITE_NAME}} designs business documents, company profiles, signage, packaging and wedding cards, delivered across Sri Lanka.';
+    data.ogDescription = data.description;
+
+    $('.nw-pagehead__title').first().text('Printing & Design in {{CITY}}, Sri Lanka');
+    $('.nw-pagehead__lead').first().text(
+      '{{SITE_NAME}} designs business documents, company profiles, signage, packaging and wedding cards. We prepare the artwork and deliver the finished print anywhere in Sri Lanka.'
+    );
+
+    // The gifts counter, the shop section and the visit block go.
+    removeBandByEyebrow($, '05 / Gifts');
+    removeBandByEyebrow($, '07 / At the shop');
+    removeBandByEyebrow($, 'Visit us');
+    removeBandByEyebrow($, 'Made in {{CITY}}');
+
+    // The one-day card in the pagehead row.
+    $('.nw-card').each((_, el) => {
+      if (/One-day service/.test($(el).text())) $(el).remove();
+    });
+
+    // Wedding section: card design, no cake boxes or stationery.
+    $('#invitations-title').text('Wedding card design');
+    $('#invitations-title')
+      .closest('.nw-printline__copy')
+      .find('.nw-platform__body')
+      .text(
+        'Invitation cards, envelopes, RSVP and thank-you cards, in Sinhala, Tamil or English, with foiling or embossing if you want it. Our design team lays out the wording for you to approve.'
+      );
+    $('li')
+      .filter((_, el) => $(el).text().trim() === 'wedding cards')
+      .remove();
+
+    // Counter questions do not belong on a design page.
+    removeFaqByQuestion($, /Where is your office|When did .*start printing/i);
+
+    // The office card under the pagehead reads "Our office / office in City".
+    $('*').each((_, el) => {
+      const $el = $(el);
+      if ($el.children().length) return;
+      if ($el.text().trim() === 'office in {{CITY}}') $el.text('Head office, {{CITY}}');
+    });
+
+    // Jump links to sections that no longer exist.
+    $('.nw-jump a').each((_, a) => {
+      const $a = $(a);
+      if (/^(Gifts|At the shop)$/i.test($a.text().trim())) $a.remove();
+    });
+    $('*').each((_, el) => {
+      const $el = $(el);
+      if ($el.children().length) return;
+      if (/Products, retail and gifting/i.test($el.text()))
+        $el.text($el.text().replace(/Products, retail and gifting/i, 'Products and retail'));
+    });
+
+    // Renumber the wedding section after the gifts section is gone.
+    $('.nw-eyebrow').each((_, el) => {
+      const $el = $(el);
+      if ($el.text().includes('06 / Weddings')) $el.text($el.text().replace('06', '05'));
+    });
+
     $('.nw-related__title').each((_, el) => {
       const $el = $(el);
       if (/Gift printing/i.test($el.text())) $el.closest('.nw-related__card').remove();
@@ -669,7 +829,16 @@ const PAGE_RULES = {
 
   /* ---------------------------------------------------------------- */
   'src/content/pages/wedding-invitation.json': (data, $) => {
+    data.title = 'Wedding Card Design in Sri Lanka – {{SITE_NAME}}';
+    data.ogTitle = data.title;
+    data.description =
+      '{{SITE_NAME}} designs wedding invitation cards, envelopes and RSVP cards in Sinhala, Tamil or English, delivered across Sri Lanka.';
+    data.ogDescription = data.description;
+
     $('h1').first().text('Wedding Card Design in {{CITY}}, Sri Lanka');
+    $('.nw-pagehead__lead').first().text(
+      '{{SITE_NAME}} designs wedding invitation cards in Sinhala, Tamil or English, with matching envelopes and RSVP cards, and delivers them across Sri Lanka. Foiling and embossing are available, and our design team lays out the wording for you to approve.'
+    );
     $('.nw-eyebrow').each((_, el) => {
       const $el = $(el);
       if (/Printing & (Gifts|Design)/.test($el.text())) $el.text('Printing & Design · wedding cards');
@@ -681,10 +850,33 @@ const PAGE_RULES = {
           .text()
           .replace(/wedding printing/gi, 'wedding card design')
           .replace(/wedding stationery/gi, 'wedding cards')
+          .replace(/What wedding cards can we prepare/i, 'What can we design for your wedding')
           .replace(/print our wedding cards/gi, 'design our wedding cards')
           .replace(/order wedding printing/gi, 'order wedding card design')
       );
     });
+
+    // The old cake-box card is not a wedding-card service.
+    $('.nw-row__title').each((_, el) => {
+      const $el = $(el);
+      if ($el.text().trim() !== 'wedding cards') return;
+      const card = $el.closest('.nw-card');
+      (card.length ? card : $el.parent()).remove();
+    });
+
+    // The cake-box question becomes an envelope/RSVP question.
+    $('details.nw-faq').each((_, el) => {
+      const $el = $(el);
+      if (!/Do you print wedding cards/i.test($el.find('.nw-faq__q').text())) return;
+      $el.find('.nw-faq__q').text('Do you design matching envelopes and RSVP cards?');
+      $el
+        .find('.nw-faq__a')
+        .html(
+          '<p>Yes. We design matching envelopes, RSVP and thank-you cards as one set, so everything looks the same. Tell us how many you need and the date of the wedding, and we will include them in the quote.</p>'
+        );
+      droppedQuestions.add('Do you print wedding cards?');
+    });
+
     $('.nw-related__title').each((_, el) => {
       const $el = $(el);
       if (/Gift printing/i.test($el.text())) $el.closest('.nw-related__card').remove();
@@ -692,7 +884,129 @@ const PAGE_RULES = {
   },
 
   /* ---------------------------------------------------------------- */
+  'src/content/pages/printing-services.json': (data, $) => {
+    data.title = 'Business Document Printing in Sri Lanka – {{SITE_NAME}}';
+    data.ogTitle = data.title;
+    data.description =
+      '{{SITE_NAME}} designs and prepares business documents: company profiles, reports, proposals, tender documents and manuals, delivered across Sri Lanka.';
+    data.ogDescription = data.description;
+
+    const $pagehead = $('.nw-pagehead').first();
+    $pagehead.find('h1').text('Business Document Printing in {{CITY}}, Sri Lanka');
+    $pagehead.find('.nw-pagehead__lead').text(
+      '{{SITE_NAME}} designs and prepares business documents: company profiles, reports, proposals, tender documents and manuals. Our design team shapes the content and layout, and the finished documents are delivered across Sri Lanka.'
+    );
+    $pagehead.find('.nw-pagehead__media').html(
+      '<span class="nw-corner" aria-hidden="true"></span><img width="1024" height="768" src="/images/uploads/2026/10/print-business-stationery-illustration-1024x768.webp" class="attachment-large size-large" alt="Illustration of business cards, a letterhead and a company profile" loading="eager" fetchpriority="high" decoding="async" sizes="(min-width: 980px) 460px, 92vw" srcset="/images/uploads/2026/10/print-business-stationery-illustration-1024x768.webp 1024w, /images/uploads/2026/10/print-business-stationery-illustration-300x225.webp 300w, /images/uploads/2026/10/print-business-stationery-illustration-768x576.webp 768w, /images/uploads/2026/10/print-business-stationery-illustration-400x300.webp 400w, /images/uploads/2026/10/print-business-stationery-illustration-800x600.webp 800w, /images/uploads/2026/10/print-business-stationery-illustration-1200x900.webp 1200w">'
+    );
+
+    // The old page was a copy counter. Rebuild the body around document design.
+    $pagehead.nextAll().remove();
+    $pagehead.after(`
+<div class="wp-block-group alignfull nw-band is-layout-flow wp-block-group-is-layout-flow">
+  <div class="nw-container">
+    <div class="nw-sechead">
+      <div class="nw-sechead__main">
+        <span class="nw-eyebrow">What we design</span>
+        <h2>Company profiles, reports, proposals, tenders and manuals</h2>
+      </div>
+      <p class="nw-sechead__aside">Design and preparation is the work: we shape the content, the layout and the finished document.</p>
+    </div>
+    <div class="nw-grid nw-grid--2">
+      <div class="nw-card">
+        <h3 class="nw-row__title">Company profiles</h3>
+        <p class="nw-card__body">Who you are, what you do and the work you have delivered, designed for clients and tenders.</p>
+      </div>
+      <div class="nw-card">
+        <h3 class="nw-row__title">Business and annual reports</h3>
+        <p class="nw-card__body">Readable reports with charts, tables and a layout that holds up in print.</p>
+      </div>
+      <div class="nw-card">
+        <h3 class="nw-row__title">Proposals and pitch documents</h3>
+        <p class="nw-card__body">Persuasive proposals for clients and partners, with the structure and visuals that make the case.</p>
+      </div>
+      <div class="nw-card">
+        <h3 class="nw-row__title">Tender documents</h3>
+        <p class="nw-card__body">Submissions assembled to the buyer’s format, with every section checked, indexed and print-ready.</p>
+      </div>
+      <div class="nw-card">
+        <h3 class="nw-row__title">Manuals and operational documents</h3>
+        <p class="nw-card__body">Staff manuals, standard procedures and technical documents that people can actually follow.</p>
+      </div>
+      <div class="nw-card">
+        <h3 class="nw-row__title">Stationery and supporting documents</h3>
+        <p class="nw-card__body">Letterheads, forms and the everyday documents a business hands to clients and staff.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wp-block-group alignfull nw-tinted nw-band is-layout-flow wp-block-group-is-layout-flow">
+  <div class="nw-container">
+    <div class="nw-sechead">
+      <div class="nw-sechead__main">
+        <span class="nw-eyebrow">How it works</span>
+        <h2>How does a document project work?</h2>
+      </div>
+    </div>
+    <div class="nw-grid nw-grid--2">
+      <div class="nw-card">
+        <span class="nw-label">01</span>
+        <h3 class="nw-row__title">Brief and structure</h3>
+        <p class="nw-card__body">Tell us what the document is for and who reads it. We agree the sections and what each one must say.</p>
+      </div>
+      <div class="nw-card">
+        <span class="nw-label">02</span>
+        <h3 class="nw-row__title">Content and editing</h3>
+        <p class="nw-card__body">Send what you have. We tighten the wording, fill the gaps and keep one voice throughout.</p>
+      </div>
+      <div class="nw-card">
+        <span class="nw-label">03</span>
+        <h3 class="nw-row__title">Design and layout</h3>
+        <p class="nw-card__body">Typography, tables, charts and images are laid out as one designed document, in your brand.</p>
+      </div>
+      <div class="nw-card">
+        <span class="nw-label">04</span>
+        <h3 class="nw-row__title">Review and delivery</h3>
+        <p class="nw-card__body">You check one proof, we make the final corrections, and the finished documents are printed and delivered.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wp-block-group alignfull nw-cta is-layout-flow wp-block-group-is-layout-flow">
+  <div class="nw-container">
+    <div class="nw-cta__panel">
+      <div>
+        <h2>Need a document designed and delivered?</h2>
+        <p>Send what you have. We will shape it into something you can hand over with confidence.</p>
+      </div>
+      <div class="nw-cta__actions">
+        <a class="nw-btn nw-btn--white" href="/contacts/?service=printing#enquiry">Send your documents</a>
+        <a class="nw-btn nw-btn--ghost" href="https://wa.me/{{WA_PRINTING}}" rel="noopener">WhatsApp Printing {{TEL_PRINTING}}</a>
+      </div>
+    </div>
+  </div>
+</div>`);
+
+    data.jsonLd = [
+      {
+        '@type': 'Service',
+        '@id': '{{SITE_URL}}/printing-services/#service',
+        name: 'Business document printing',
+        url: '{{SITE_URL}}/printing-services/',
+        areaServed: [{ '@type': 'Country', name: 'Sri Lanka' }],
+        description:
+          '{{SITE_NAME}} designs and prepares business documents, company profiles, reports, proposals, tender documents and manuals, delivered across Sri Lanka.',
+      },
+    ];
+  },
+
+  /* ---------------------------------------------------------------- */
   'src/content/pages/digital-offset-printing.json': (data, $) => {
+    $('.nw-pagehead__lead').first().text(
+      '{{SITE_NAME}} designs and prints business cards, letterheads and company profiles, in matte or gloss with spot UV or foiling. We also print flyers, brochures, posters and calendars, and deliver anywhere in Sri Lanka.'
+    );
     dropPrintShopReasons($);
     $('.nw-related__title').each((_, el) => {
       const $el = $(el);
@@ -701,6 +1015,9 @@ const PAGE_RULES = {
   },
 
   'src/content/pages/digital-printing.json': (data, $) => {
+    $('.nw-pagehead__lead').first().text(
+      'Digital and flex printing in {{CITY}}: flex banners, vinyl stickers, UV printing, and laser cutting and engraving. Signboards are designed and printed in-house, with an external installer arranged on request. Labels, packaging and exhibition displays are also available, delivered anywhere in Sri Lanka, with free quotes.'
+    );
     dropPrintShopReasons($);
     $('.nw-related__title').each((_, el) => {
       const $el = $(el);
@@ -709,13 +1026,68 @@ const PAGE_RULES = {
   },
 };
 
+/** Removes the band (alignfull block) that holds an eyebrow with this text. */
+function removeBandByEyebrow($, needle) {
+  $('.nw-eyebrow').each((_, el) => {
+    const $el = $(el);
+    if (!$el.text().includes(needle)) return;
+    const band = $el.closest('.wp-block-group.alignfull');
+    if (band.length) band.first().remove();
+    else $el.closest('.nw-split').remove();
+  });
+}
+
+function removeFaqByQuestion($, re) {
+  $('details.nw-faq').each((_, el) => {
+    const $el = $(el);
+    const q = $el.find('.nw-faq__q').text().replace(/\s+/g, ' ').trim();
+    if (!re.test(q)) return;
+    droppedQuestions.add(q);
+    $el.remove();
+  });
+}
+
+/** Removes Shopify from service pages; blog posts may keep platform comparisons. */
+function scrubShopify($) {
+  $('tr, li').each((_, el) => {
+    if (/Shopify/i.test($(el).text())) $(el).remove();
+  });
+  $('*').each((_, el) => {
+    const $el = $(el);
+    if ($el.children().length) return;
+    let t = $el.text();
+    if (!/Shopify/i.test(t)) return;
+    t = t
+      .replace(/WordPress and Shopify builds/g, 'WordPress and custom builds')
+      .replace(/WordPress and Shopify/g, 'WordPress and custom')
+      .replace(/Shopify, WordPress or custom online stores/g, 'WordPress or custom online stores')
+      .replace(/We build on Shopify or WordPress/g, 'We build on WordPress or a custom stack')
+      .replace(/Shopify or WordPress/g, 'WordPress or a custom stack')
+      .replace(/Shopify, WooCommerce or custom online stores/g, 'WooCommerce or custom online stores')
+      .replace(/Covers WordPress and Shopify sites/g, 'Covers WordPress and other popular platforms')
+      .replace(/including WordPress and Shopify sites/g, 'including WordPress and other popular platforms')
+      .replace(/Shopify or a custom online store/g, 'a custom online store')
+      .replace(/custom-built, WordPress or Shopify/g, 'custom-built, WordPress or another platform')
+      .replace(/Shopify/g, 'a hosted platform');
+    $el.text(t);
+  });
+}
+
+/** Shared cleanup for the printing pages. */
+function scrubPrintingPage($) {
+  // The old counter/visit block belongs to the shop, not to design-led printing.
+  $('.nw-hp-print__visit').remove();
+  // The "Printing services" related card still describes the copy counter.
+  $('a.nw-related__card[href="/printing-services/"]').remove();
+}
+
 /** Replaces the "own print shop" / "one-day service" reasons with design-led ones. */
 function dropPrintShopReasons($) {
   $('.nw-reason').each((_, el) => {
     const $el = $(el);
     const title = $el.find('.nw-reason__title').text();
-    if (/print shop|one-day service/i.test(title)) {
-      if (/print shop/i.test(title)) {
+    if (/print shop|printing team|one-day service/i.test(title)) {
+      if (/print shop|printing team/i.test(title)) {
         $el.find('.nw-reason__title').text('Design-led printing');
         $el.find('.nw-reason__body').text(
           'Every job is designed and prepared by our own team, so the artwork and the finished print match.'
@@ -755,17 +1127,30 @@ async function main() {
 
     // Structure.
     droppedQuestions.clear();
+    htmlQuestions.clear();
     if (typeof data.main === 'string') {
       const $ = cheerio.load(data.main, null, false);
       removeLinks($);
       removeObsoleteFaqs($);
+      if (!rel.startsWith('src/content/posts/')) scrubShopify($);
+      if (PRINTING_FILE.test(rel)) scrubPrintingPage($);
       if (PAGE_RULES[rel]) PAGE_RULES[rel](data, $);
+      collectHtmlQuestions($);
       data.main = $.html();
     }
     cleanJsonLd(data);
 
     // Final copy pass: some structural edits surface new copy.
     data = eachString(data, replaceCopy);
+    if (PRINTING_FILE.test(rel)) data = eachString(data, replacePrint);
+
+    // Guard against a duplicate line left by an earlier overlapping run.
+    if (typeof data.main === 'string') {
+      data.main = data.main.replace(
+        /(<p>Nawora Innovations began in 2023\.<\/p>)\1+/g,
+        '$1'
+      );
+    }
 
     fs.writeFileSync(rel, JSON.stringify(data, null, 1) + '\n');
     changed++;

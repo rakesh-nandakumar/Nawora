@@ -20,27 +20,6 @@ export const primaryNav: Array<NavGroup | NavLink> = [
     ],
   },
   {
-    title: 'Printing & Design',
-    blurb:
-      'Business documents, signage, packaging and wedding card design, delivered across Sri Lanka.',
-    links: [
-      { label: 'All printing & design', href: '/services/printing/' },
-      {
-        label: 'Digital offset: business cards, letterheads, company profiles',
-        href: '/digital-offset-printing/',
-      },
-      { label: 'Flex, signboards, stickers & exhibition displays', href: '/digital-printing/' },
-      {
-        label: 'Wedding card design',
-        href: '/wedding-invitation/',
-      },
-      {
-        label: 'Printing services: business documents and stationery',
-        href: '/printing-services/',
-      },
-    ],
-  },
-  {
     title: 'Solutions',
     blurb:
       'The Nawora family: ERP, CRM, HRM, POS, logistics, travel and membership platforms, deployed in the cloud or on-premise.',
@@ -62,6 +41,7 @@ export const primaryNav: Array<NavGroup | NavLink> = [
       'Websites and software, digital marketing, branding, AI, security and training, from one team in Sri Lanka.',
     links: [
       { label: 'All services', href: '/services/' },
+      { label: 'Printing & Design', href: '/services/printing/' },
       { label: 'Web & software', href: '/services/web-development/' },
       { label: 'Web design & development', href: '/services/web-design-sri-lanka/' },
       { label: 'WordPress development', href: '/services/wordpress-development/' },
@@ -90,6 +70,7 @@ export const footerNav: Array<{ title: string; links: NavLink[] }> = [
       { label: 'Quality', href: '/quality-policy/' },
       { label: 'Company profile', href: '/company-profile/' },
       { label: 'Industries we serve', href: '/industries/' },
+      { label: 'Insights', href: '/blog/' },
       { label: 'Contact', href: '/contacts/' },
     ],
   },
@@ -97,7 +78,7 @@ export const footerNav: Array<{ title: string; links: NavLink[] }> = [
     title: 'Printing & Design',
     links: [
       { label: 'All printing & design', href: '/services/printing/' },
-      { label: 'Business documents & stationery', href: '/printing-services/' },
+      { label: 'Business documents & stationery', href: '/digital-offset-printing/' },
       { label: 'Signage, flex & stickers', href: '/digital-printing/' },
       { label: 'Wedding card design', href: '/wedding-invitation/' },
       { label: 'Business document printing', href: '/printing-services/' },

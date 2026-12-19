@@ -24,6 +24,21 @@ const browser = await chromium.launch();
   await page.close();
 }
 
+// --- current page is visible in the light desktop panel -----------------------
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(BASE + '/industries/', { waitUntil: 'networkidle' });
+  await page.hover('.nw-nav__toggle >> nth=0');
+  await page.waitForTimeout(150);
+  const link = page.locator('.nw-nav__panel.is-open .nw-nav__panel-links a[aria-current="page"]').first();
+  const [linkColor, panelBg] = await link.evaluate((el) => [
+    getComputedStyle(el).color,
+    getComputedStyle(el.closest('.nw-nav__panel')).backgroundColor,
+  ]);
+  check('current page link is visible in the light nav panel', linkColor !== panelBg, `${linkColor} on ${panelBg}`);
+  await page.close();
+}
+
 // --- mobile drawer ------------------------------------------------------------
 {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -66,24 +81,52 @@ const browser = await chromium.launch();
   await page.close();
 }
 
-// --- lightbox -----------------------------------------------------------------
-{
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  await page.goto(BASE + '/awards-and-recognition/', { waitUntil: 'networkidle' });
-  await page.click('a[data-lightbox] >> nth=0');
-  await page.waitForTimeout(200);
-  check('lightbox opens', await page.locator('dialog.nw-lightbox[open]').count() === 1);
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(200);
-  check('lightbox closes on Escape', await page.locator('dialog.nw-lightbox[open]').count() === 0);
-  await page.close();
-}
-
 // --- enquiry status message ---------------------------------------------------
 {
   const page = await browser.newPage();
   await page.goto(BASE + '/contacts/?enquiry=sent', { waitUntil: 'networkidle' });
   check('success message after redirect', (await page.locator('.nw-enquiry__status .nw-alert--success').count()) === 1);
+  await page.close();
+}
+
+// --- enquiry form hands off to WhatsApp ---------------------------------------
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(BASE + '/contacts/', { waitUntil: 'networkidle' });
+  await page.evaluate(() => {
+    window.__wa = null;
+    window.__alert = null;
+    window.open = (url) => {
+      window.__wa = url;
+      return { opener: null };
+    };
+    window.alert = (message) => {
+      window.__alert = message;
+    };
+  });
+  await page.fill('#nw_name', 'Test Person');
+  await page.fill('#nw_company', 'Test Co');
+  await page.fill('#nw_email', 'test@example.com');
+  await page.fill('#nw_phone', '+94 77 000 0000');
+  await page.selectOption('#nw_service', 'web');
+  await page.selectOption('#nw_budget', 'u500k');
+  await page.fill('#nw_message', 'A short project description.');
+  await page.check('#nw_consent');
+  await page.click('.nw-enquiry__form button[type="submit"]');
+  const wa = await page.evaluate(() => window.__wa);
+  const alertMessage = await page.evaluate(() => window.__alert);
+  check('form opens WhatsApp on the printing number', !!wa && wa.startsWith('https://wa.me/9478885833?text='), String(wa).slice(0, 90));
+  const decoded = wa ? decodeURIComponent(wa.split('text=')[1]) : '';
+  check(
+    'WhatsApp message carries the form fields and option labels',
+    decoded.includes('*Name:* Test Person') &&
+      decoded.includes('*Service:* Website or e-commerce build') &&
+      decoded.includes('*Budget:* Under LKR 500,000') &&
+      decoded.includes('*Project details:*') &&
+      decoded.includes('_Sent from'),
+    decoded.slice(0, 140)
+  );
+  check('form shows the success alert', /WhatsApp is opening/.test(alertMessage ?? ''));
   await page.close();
 }
 
@@ -101,7 +144,7 @@ const browser = await chromium.launch();
   const figures = await page.locator('.nw-statbar strong[data-count]').allTextContents();
   check(
     'figures count up on load',
-    figures.some((f) => f.trim() === '700+') && figures.some((f) => f.trim() === '400+'),
+    figures.some((f) => f.trim() === '200+') && figures.some((f) => f.trim() === '100+'),
     figures.join(' | ')
   );
   await page.close();

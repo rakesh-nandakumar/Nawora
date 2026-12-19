@@ -11,6 +11,10 @@ The new **Nawora Innovations** website (formerly **Ants Creation**, ants.lk). Th
 | Hosting | Vercel |
 | Status | **All phases complete:** brand, Astro rebuild, content migration and SEO |
 
+> **Content and contact notes (December 2026).** The site now presents Nawora's own facts: founded 2023, a design-led software company with a strong ERP/POS presence in Sri Lanka, and printing as one of its services. Case studies, the portfolio, awards, PPC, Shopify and gift printing were removed, with 301 redirects in `vercel.json`.
+>
+> Contact details live in `src/config/site.ts`: main line **+94 76 375 374**, printing line **+94 78 885 833** (also the WhatsApp number), email **naworainnovations@gmail.com**. The migrated copy is revised by `node scripts/revise-content.mjs`, which is deterministic and can be re-run.
+
 ---
 
 ## Brand identity
@@ -151,7 +155,8 @@ The halftone N identity is approved, and all files are generated (see above).
 | `npm run serve` | Serve the built site on :4325 (production-like, gzip) |
 | `npm run audit:seo` | Audit the built HTML: titles, canonicals, links, JSON-LD, leftover branding |
 | `npm run diff:visual` | Playwright visual diff of the mirror against the dev server |
-| `npm run test:interactions` | Playwright check of the nav, consent, form, map and lightbox |
+| `npm run test:interactions` | Playwright check of the nav, consent, form and map |
+| `node scripts/revise-content.mjs` | Re-apply the Nawora content revision to `src/content/` |
 | `npm run indexnow` | Ping IndexNow with every URL (needs the key in `site.ts`) |
 
 ## Project structure
@@ -173,19 +178,20 @@ The halftone N identity is approved, and all files are generated (see above).
 │   └── indexnow.mjs
 ├── src/
 │   ├── config/site.ts   Single source of truth (domain, NAP, brand paths, IDs)
-│   ├── content/         Migrated pages, posts, portfolio, solutions (JSON)
+│   ├── content/         Migrated pages, posts and solutions (JSON)
 │   ├── components/      layout (header, footer, consent) and seo
 │   ├── layouts/         BaseLayout.astro
 │   ├── lib/             brand tokens, URLs, schema.org graph
 │   ├── pages/           Routes, OG cards, feed, robots, llms.txt, API
-│   ├── scripts/         Ported theme scripts (nav, motion, form, contact, lightbox, case filter)
+│   ├── scripts/         Ported theme scripts (nav, motion, form, contact)
 │   └── styles/          Ported CSS with the nw- prefix
 └── vercel.json          Redirects, caching and security headers
 ```
 
 ## Before launch
 
-- [ ] Set the real domain in `src/config/site.ts`.
+- [ ] Set the real domain in `src/config/site.ts` (still `nawora.example`).
+- [ ] Confirm the phone numbers and email in `src/config/site.ts`.
 - [ ] Add the Vercel environment variables `RESEND_API_KEY` and `ENQUIRY_TO`.
 - [ ] Add the Google Search Console and Bing Webmaster verification codes.
 - [ ] Deploy, then submit the sitemap to Google and Bing and run the IndexNow ping.
