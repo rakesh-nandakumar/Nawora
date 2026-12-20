@@ -1,0 +1,510 @@
+---
+/**
+ * Home page hero: a full-screen black stage pinned while the visitor scrolls
+ * through four short chapters. A glowing thread, drawn on a canvas by
+ * src/scripts/thread-hero.ts, runs into the distance and the camera rides
+ * along it as the page scrolls.
+ *
+ * Every word is in the HTML, so search engines and screen readers get the
+ * whole story without the script. Without JavaScript only the intro shows.
+ */
+import { brand } from '../../lib/brand';
+
+interface Stat { value: string; label: string }
+interface Chapter {
+	id: string;
+	short: string;
+	title: string;
+	line: string;
+	stats?: Stat[];
+}
+
+const chapters: Chapter[] = [
+	{
+		id: 'one-team',
+		short: 'One team',
+		title: 'One team, end to end.',
+		line: brand(
+			'{{SITE_NAME}} designs and builds websites and custom software, and our own {{PRODUCT_NAME}} ERP, CRM, HRM and POS platforms run businesses across Sri Lanka.'
+		),
+	},
+	{
+		id: 'proof',
+		short: 'Proof',
+		title: 'Proof, not promises.',
+		line: 'Most of our work comes back to us. Clients return, and they send their friends.',
+		stats: [
+			{ value: '200+', label: 'Completed projects' },
+			{ value: '100+', label: 'Clients' },
+			{ value: '90%+', label: 'Customers who come back' },
+			{ value: '20+', label: 'Industries served' },
+		],
+	},
+	{
+		id: 'platforms',
+		short: 'Our platforms',
+		title: 'Software we run ourselves.',
+		line: brand(
+			'{{PRODUCT_NAME}} ERP, CRM, HRM and POS: built, hosted and supported by the same team that sets them up for you.'
+		),
+	},
+	{
+		id: 'next',
+		short: 'What’s next',
+		title: '',
+		line: '',
+	},
+];
+
+/** Labels pinned to points on the thread during the platforms chapter. */
+const tags = ['ERP', 'CRM', 'HRM', 'POS', 'Branding & print'];
+
+/** Splits a heading into words of characters, for the blur-in reveal. */
+function chars(text: string) {
+	let i = 0;
+	return text.split(' ').map((word) => [...word].map((ch) => ({ ch, i: i++ })));
+}
+
+const wa = `https://wa.me/${brand('{{WA_WEB}}')}`;
+---
+
+<section class="th" id="th" aria-labelledby="th-title" data-th>
+	<div class="th-stage">
+		<canvas class="th-gl" aria-hidden="true"></canvas>
+
+		<div class="th-ui">
+			<div class="th-top">
+				<span class="th-mark mono"><i class="th-mark-line" aria-hidden="true"></i>Nawora Innovations · Sri Lanka</span>
+				<div class="th-counter mono" aria-hidden="true">
+					<span data-th-now>00</span><span class="th-sep">/</span><span>{String(chapters.length).padStart(2, '0')}</span>
+				</div>
+				<div class="th-top-r">
+					<button class="th-sound mono" type="button" aria-pressed="false" data-th-sound>Sound <span>off</span></button>
+				</div>
+			</div>
+
+			<nav class="th-index" aria-label="Introduction chapters">
+				<ol>
+					{chapters.map((c, n) => (
+						<li><a href={`#th-${c.id}`} data-th-jump={n + 1}><small>{String(n + 1).padStart(2, '0')}</small>{c.short}</a></li>
+					))}
+				</ol>
+			</nav>
+
+			<div class="th-intro" data-th-intro>
+				<p class="th-intro-kicker mono">Web design &amp; software development · ERP systems · branding · printing</p>
+				<h1 class="th-intro-title" id="th-title">Accelerating your business success: software, systems and design, by one team.</h1>
+			</div>
+
+			{chapters.slice(0, -1).map((c, n) => (
+				<section class="th-ch" id={`th-${c.id}`} data-th-ch={n + 1}>
+					<div class="th-ch-meta mono">
+						<span class="th-ch-num">{String(n + 1).padStart(2, '0')}</span>
+						<span class="th-ch-rule" aria-hidden="true"></span>
+						<span>Chapter</span>
+					</div>
+					<h2 class="th-ch-title">
+						<span class="th-sr">{c.title}</span>
+						<span aria-hidden="true">
+							{chars(c.title).map((word) => (
+								<Fragment><span class="th-word">{word.map(({ ch, i }) => <span class="th-char" style={`--i:${i}`}>{ch}</span>)}</span>{' '}</Fragment>
+							))}
+						</span>
+					</h2>
+					<p class="th-ch-line">{c.line}</p>
+					{c.stats && (
+						<dl class="th-ch-stats">
+							{c.stats.map((s, j) => (
+								<div style={`--j:${j}`}><dt>{s.value}</dt><dd>{s.label}</dd></div>
+							))}
+						</dl>
+					)}
+				</section>
+			))}
+
+			<div class="th-tags" aria-hidden="true">
+				{tags.map((t, i) => (
+					<div class="th-tag" style={`--i:${i}`} data-th-tag={i}>
+						<i class="th-tag-dot"></i><i class="th-tag-lead"></i><span class="mono">{t}</span>
+					</div>
+				))}
+			</div>
+
+			<section class="th-finale" id="th-next" data-th-ch={chapters.length}>
+				<p class="th-finale-kicker mono">Software · Systems · Design · Print</p>
+				<h2 class="th-finale-title">One team. <em>End to end.</em></h2>
+			</section>
+
+			<nav class="th-rail" aria-label="Progress" data-th-rail>
+				<i class="th-rail-fill" data-th-fill></i>
+				{chapters.map((c, n) => (
+					<a href={`#th-${c.id}`} data-th-jump={n + 1} aria-label={`Chapter ${n + 1}: ${c.short}`}>
+						<span>{String(n + 1).padStart(2, '0')} {c.short}</span>
+					</a>
+				))}
+			</nav>
+
+			<div class="th-cue mono" aria-hidden="true"><span>Scroll</span><i></i></div>
+
+			<div class="th-pills">
+				<a class="th-pill th-pill--icon" href={wa} rel="noopener" aria-label="WhatsApp us">
+					<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+				</a>
+				<a class="th-pill" href="/contacts/">Discuss your project</a>
+				<a class="th-pill th-pill--go" href="/contacts/?service=printing#enquiry">Free print quote
+					<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+				</a>
+			</div>
+		</div>
+
+		<div class="th-loader" aria-hidden="true">
+			<div class="th-loader-in">
+				<p class="mono th-loader-k">Built in Sri Lanka</p>
+				<div class="th-loader-bar"><i data-th-load></i></div>
+				<p class="mono th-loader-p" data-th-loadp>00</p>
+			</div>
+		</div>
+		<script is:inline>
+			// Show the short loader only on the first visit of a session, before first paint.
+			try {
+				if (!sessionStorage.getItem('th-seen') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+					document.getElementById('th').classList.add('is-loading');
+				}
+			} catch (e) {}
+		</script>
+
+		<div class="th-cursor" aria-hidden="true"><i class="th-c-dot"></i><i class="th-c-ring"></i></div>
+	</div>
+</section>
+
+<script>
+	import '../../scripts/thread-hero.ts';
+</script>
+
+<style>
+	@font-face {
+		font-family: Geist;
+		src: url('/fonts/geist-variable.woff2') format('woff2');
+		font-weight: 100 900;
+		font-style: normal;
+		font-display: swap;
+	}
+
+	.th {
+		--ink: #f2eee7;
+		--ink-2: #f2eee79e;
+		--ink-3: #f2eee747;
+		--line: #f2eee72e;
+		--accent: #ff3a26;
+		--gutter: clamp(16px, 3.2vw, 48px);
+		--ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+		--hh: 0px;
+		/* top of the hero's own UI: below the header, or the very top while the header is hidden */
+		--top: var(--hh);
+		position: relative;
+		background: #000;
+		color: var(--ink);
+		font-family: Geist, 'Helvetica Neue', sans-serif;
+		-webkit-font-smoothing: antialiased;
+		/* Slide up under the sticky site header so the stage fills the first screen. */
+		margin-top: calc(var(--hh) * -1);
+	}
+	.th.is-live { height: 380vh; }
+	.th.header-off { --top: 0px; }
+	.th + :global(*) { margin-block-start: 0 !important; }
+
+	.th-stage {
+		position: relative;
+		height: 100vh;
+		height: 100svh;
+		overflow: hidden;
+	}
+	.th.is-live .th-stage { position: sticky; top: 0; }
+
+	.th-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+	.th .mono { font-family: inherit; letter-spacing: 0.01em; font-size: 12px; font-weight: 400; text-transform: none; }
+	.th-sr {
+		position: absolute; width: 1px; height: 1px; overflow: hidden;
+		clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+	}
+
+	.th-ui { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+	.th-ui :where(a, button) { pointer-events: auto; color: inherit; background: none; border: 0; padding: 0; font-family: inherit; line-height: inherit; }
+	.th-ui :is(h1, h2, p, dl, dt, dd) { margin: 0; color: inherit; font-family: inherit; }
+
+	/* top row, below the site header ------------------------------------------- */
+	.th-top {
+		position: absolute;
+		top: var(--top); left: 0; right: 0;
+		transition: top 240ms ease;
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+		padding: calc(var(--gutter) * 0.7) var(--gutter);
+	}
+	.th-mark { justify-self: start; display: inline-flex; align-items: center; gap: 12px; color: var(--ink-2); }
+	.th-mark-line { width: 26px; height: 1px; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+	.th-counter { justify-self: center; color: var(--ink-2); }
+	.th-counter [data-th-now] { color: var(--ink); }
+	.th-sep { color: var(--ink-3); margin: 0 0.6em; }
+	.th-top-r { justify-self: end; display: flex; align-items: center; gap: 26px; }
+
+	.th-sound { display: inline-flex; align-items: center; gap: 8px; padding: 8px 0; color: var(--ink-2); cursor: pointer; transition: color 0.3s; }
+	.th-sound span { color: var(--ink-3); transition: color 0.3s; }
+	.th-sound::before {
+		content: '';
+		width: 14px; height: 9px; opacity: 0.7;
+		background:
+			linear-gradient(currentColor, currentColor) 0 100% / 2px 30% no-repeat,
+			linear-gradient(currentColor, currentColor) 4px 100% / 2px 30% no-repeat,
+			linear-gradient(currentColor, currentColor) 8px 100% / 2px 30% no-repeat,
+			linear-gradient(currentColor, currentColor) 12px 100% / 2px 30% no-repeat;
+	}
+	.th-sound[aria-pressed='true'] { color: var(--ink); }
+	.th-sound[aria-pressed='true'] span { color: var(--accent); }
+	.th-sound[aria-pressed='true']::before { animation: th-bars 1.6s ease-in-out infinite; }
+	@keyframes th-bars {
+		0%, 100% { background-size: 2px 30%, 2px 70%, 2px 45%, 2px 85%; }
+		50% { background-size: 2px 80%, 2px 35%, 2px 90%, 2px 40%; }
+	}
+
+	/* chapter index, top right -------------------------------------------------- */
+	.th-index { position: absolute; top: calc(var(--top) + var(--gutter) * 1.9); right: var(--gutter); transition: top 240ms ease; }
+	.th-index ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; text-align: right; }
+	.th-index a {
+		display: inline-flex; align-items: baseline; gap: 14px;
+		font-size: 13px; letter-spacing: -0.01em; text-decoration: none;
+		opacity: 0.4; transition: opacity 0.3s;
+	}
+	.th-index a:hover, .th-index a.on { opacity: 1; }
+	.th-index small { font-size: 9.5px; letter-spacing: 0.01em; color: var(--accent); }
+
+	/* intro, chapters and finale, bottom left ---------------------------------- */
+	.th-intro, .th-ch, .th-finale { text-shadow: 0 0 24px #0000008c, 0 0 2px #0006; }
+
+	.th-intro, .th-finale {
+		position: absolute; inset: 0;
+		display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
+		gap: 16px;
+		padding: 0 var(--gutter) calc(var(--gutter) * 1.1);
+	}
+	.th-intro { transition: opacity 0.6s var(--ease), filter 0.6s var(--ease); }
+	.th.past-intro .th-intro { opacity: 0; filter: blur(8px); }
+	.th-intro-kicker { color: var(--ink-2); }
+	.th-intro-title {
+		max-width: 19ch;
+		font-size: clamp(26px, 3.3vw, 52px);
+		font-weight: 300;
+		letter-spacing: -0.03em;
+		line-height: 1.08;
+	}
+
+	.th-ch {
+		position: absolute;
+		left: var(--gutter);
+		bottom: calc(var(--gutter) * 1.1);
+		max-width: min(880px, 86vw);
+		pointer-events: none;
+	}
+	.th-ch-meta { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; color: var(--ink-2); opacity: 0; transition: opacity 0.6s var(--ease); }
+	.th-ch-num { color: var(--accent); }
+	.th-ch-rule { position: relative; width: 56px; height: 1px; background: var(--line); overflow: hidden; }
+	.th-ch-rule::after {
+		content: ''; position: absolute; inset: 0;
+		background: var(--accent);
+		transform: scaleX(var(--p, 0)); transform-origin: 0;
+	}
+	.th-ch-title {
+		max-width: 11.5ch;
+		padding: 0.08em 0 0.1em;
+		font-size: clamp(34px, 5vw, 80px);
+		font-weight: 300;
+		letter-spacing: -0.04em;
+		word-spacing: 0.06em;
+		line-height: 0.96;
+	}
+	.th-word { display: inline-flex; white-space: nowrap; }
+	.th-char {
+		display: inline-block;
+		opacity: 0; filter: blur(10px); transform: translateY(0.35em);
+		transition: transform 0.9s var(--ease), opacity 0.7s var(--ease), filter 0.9s var(--ease);
+		transition-delay: calc(var(--i) * 28ms);
+	}
+	.th-ch-line {
+		max-width: 34ch;
+		margin-top: 16px !important;
+		font-size: clamp(18px, 1.55vw, 23px);
+		line-height: 1.3;
+		opacity: 0; filter: blur(8px); transform: translateY(12px);
+		transition: opacity 1s var(--ease) 0.25s, filter 1s var(--ease) 0.25s, transform 1s var(--ease) 0.25s;
+	}
+	.th-ch-stats { display: flex; flex-wrap: wrap; gap: 18px 44px; margin-top: 26px !important; }
+	.th-ch-stats div {
+		display: grid; gap: 8px; max-width: 22ch;
+		opacity: 0; filter: blur(8px); transform: translateY(12px);
+		transition: opacity 1s var(--ease), filter 1s var(--ease), transform 1s var(--ease);
+		transition-delay: calc(0.45s + var(--j) * 0.12s);
+	}
+	.th-ch-stats dt { font-size: clamp(28px, 3vw, 46px); font-weight: 300; letter-spacing: -0.03em; line-height: 1; }
+	.th-ch-stats dd { margin: 0; color: var(--ink-2); font-size: 12px; line-height: 1.5; }
+
+	.th-ch.on .th-ch-meta { opacity: 1; }
+	.th-ch.on .th-char { opacity: 1; filter: none; transform: none; }
+	.th-ch.on .th-ch-line { opacity: 0.92; filter: none; transform: none; }
+	.th-ch.on .th-ch-stats div { opacity: 1; filter: none; transform: none; }
+
+	.th-finale { opacity: 0; transition: opacity 1.2s var(--ease); }
+	.th-finale.on { opacity: 1; }
+	.th-finale-kicker { color: var(--accent); }
+	.th-finale-title { font-size: clamp(38px, 6vw, 96px); font-weight: 400; letter-spacing: -0.01em; line-height: 1; }
+	.th-finale-title em { font-style: normal; color: var(--ink-2); }
+
+	/* labels pinned to the thread ---------------------------------------------- */
+	.th-tags { position: absolute; inset: 0; }
+	.th-tag { position: absolute; top: 0; left: 0; width: 0; height: 0; opacity: 0; transition: opacity 0.35s var(--ease); will-change: transform; }
+	.th-tags.on .th-tag { opacity: 1; }
+	.th-tag-dot {
+		position: absolute; top: -3px; left: -3px; width: 6px; height: 6px; border-radius: 50%;
+		background: var(--ink); box-shadow: 0 0 10px #fff9;
+		transform: scale(0); transition: transform 0.4s var(--ease);
+	}
+	.th-tag-lead {
+		position: absolute; top: 0; width: 56px; height: 1px; background: var(--ink-2);
+		transform: scaleX(0); transition: transform 0.5s var(--ease) 0.1s;
+	}
+	.th-tag.r .th-tag-lead { left: 6px; transform-origin: 0; }
+	.th-tag.l .th-tag-lead { right: 6px; transform-origin: 100%; }
+	.th-tag span {
+		position: absolute; top: -13px;
+		padding: 7px 11px; border-radius: 999px;
+		white-space: nowrap; color: var(--ink);
+		border: 1px solid var(--line); background: #0a08088c;
+		-webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+		opacity: 0; filter: blur(6px); transform: translateY(6px);
+		transition: opacity 0.5s var(--ease) 0.25s, transform 0.6s var(--ease) 0.25s, filter 0.5s var(--ease) 0.25s;
+	}
+	.th-tag.r span { left: 68px; }
+	.th-tag.l span { right: 68px; }
+	.th-tags.on .th-tag-dot { transform: scale(1); transition-delay: calc(var(--i) * 90ms); }
+	.th-tags.on .th-tag-lead { transform: scaleX(1); transition-delay: calc(0.1s + var(--i) * 90ms); }
+	.th-tags.on .th-tag span { opacity: 1; filter: none; transform: none; transition-delay: calc(0.25s + var(--i) * 90ms); }
+
+	/* progress rail, right edge ------------------------------------------------- */
+	.th-rail {
+		position: absolute; top: calc(50% + var(--hh) / 2 + 40px); right: calc(var(--gutter) * 0.55);
+		width: 22px; height: min(34vh, 300px);
+		transform: translateY(-50%);
+	}
+	.th-rail::before { content: ''; position: absolute; top: 0; bottom: 0; right: 10px; width: 1px; background: var(--line); }
+	.th-rail-fill {
+		position: absolute; top: 0; right: 10px; width: 1px; height: 100%;
+		background: var(--accent); box-shadow: 0 0 8px var(--accent);
+		transform: scaleY(0); transform-origin: top;
+	}
+	.th-rail a { position: absolute; right: 0; display: block; width: 22px; height: 14px; transform: translateY(-50%); }
+	.th-rail a::before {
+		content: ''; position: absolute; top: 50%; right: 7px; width: 7px; height: 1px;
+		background: var(--ink-3); transition: width 0.4s var(--ease), background 0.4s;
+	}
+	.th-rail a.on::before { right: 5px; width: 12px; background: var(--accent); }
+	.th-rail a span {
+		position: absolute; top: 50%; right: 28px;
+		white-space: nowrap; font-size: 9.5px; letter-spacing: 0.01em; color: var(--ink-2);
+		opacity: 0; transform: translate(6px, -50%);
+		transition: opacity 0.3s, transform 0.3s var(--ease);
+	}
+	.th-rail a:hover span, .th-rail a.on span { opacity: 1; transform: translateY(-50%); }
+
+	/* scroll cue, bottom centre ------------------------------------------------- */
+	.th-cue {
+		position: absolute; left: 50%; bottom: calc(var(--gutter) * 0.9);
+		display: flex; flex-direction: column; align-items: center; gap: 10px;
+		color: var(--ink-2); transform: translateX(-50%);
+		transition: opacity 0.6s;
+	}
+	.th-cue i { position: relative; width: 1px; height: 38px; background: var(--line); overflow: hidden; }
+	.th-cue i::after {
+		content: ''; position: absolute; left: 0; width: 1px; height: 14px;
+		background: var(--accent); animation: th-cue 1.8s var(--ease) infinite;
+	}
+	@keyframes th-cue { from { top: -14px; } to { top: 38px; } }
+	.th.past-intro .th-cue { opacity: 0; }
+
+	/* glass pills, bottom right ------------------------------------------------- */
+	.th-pills { position: absolute; right: var(--gutter); bottom: calc(var(--gutter) * 0.9); display: flex; gap: 6px; }
+	.th-pill {
+		display: inline-flex; align-items: center; justify-content: center;
+		height: 30px; padding: 0 11px; border-radius: 8px;
+		white-space: nowrap; font-size: 13px; font-weight: 450; text-decoration: none;
+		color: var(--ink) !important;
+		background: color-mix(in srgb, var(--ink) 6%, transparent) !important;
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent);
+		-webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+		transition: background 0.25s var(--ease), transform 0.25s var(--ease);
+	}
+	.th-pill:hover { background: color-mix(in srgb, var(--ink) 13%, transparent) !important; }
+	.th-pill:active { transform: scale(0.96); }
+	.th-pill:focus-visible, .th-ui a:focus-visible, .th-sound:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
+	.th-pill--icon { width: 30px; padding: 0; }
+	.th-pill--go { gap: 7px; padding: 0 9px 0 11px; }
+	.th-pill--go svg { flex: none; transition: transform 0.35s var(--ease); }
+	.th-pill--go:hover svg { transform: translate(1.5px, -1.5px); }
+
+	/* loader, first visit only -------------------------------------------------- */
+	.th-loader {
+		position: absolute; inset: 0; z-index: 10;
+		display: none; place-items: center;
+		background: #000; color: var(--ink);
+		transition: opacity 1.2s var(--ease), visibility 1.2s;
+	}
+	.th.is-loading .th-loader { display: grid; }
+	.th.is-loaded .th-loader { opacity: 0; visibility: hidden; }
+	.th-loader-in { display: grid; justify-items: center; gap: 14px; }
+	.th-loader-k { color: #f2eee799; margin: 0; }
+	.th-loader-p { color: #f2eee7e6; margin: 0; }
+	.th-loader-bar { position: relative; width: 180px; height: 1px; background: #f2eee726; }
+	.th-loader-bar i {
+		position: absolute; inset: 0;
+		background: var(--accent); box-shadow: 0 0 10px var(--accent);
+		transform: scaleX(0); transform-origin: 0; transition: transform 0.4s var(--ease);
+	}
+
+	/* custom cursor, fine pointers only, inside the stage ----------------------- */
+	.th-cursor { position: absolute; inset: 0; pointer-events: none; z-index: 20; opacity: 0; transition: opacity 0.25s; }
+	.th.has-cursor .th-cursor { opacity: 1; }
+	.th-cursor i { position: absolute; top: 0; left: 0; border-radius: 50%; will-change: transform; }
+	.th-c-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: #fff; box-shadow: 0 0 0 1px #0009, 0 0 10px #ffffff59; }
+	.th-c-ring {
+		width: 30px; height: 30px; margin: -15px 0 0 -15px;
+		border: 1px solid #ffffffd9;
+		box-shadow: 0 0 0 1px #00000047, inset 0 0 0 1px #00000047;
+		transition: width 0.35s var(--ease), height 0.35s var(--ease), margin 0.35s var(--ease), background 0.3s;
+	}
+	.th.is-hovering .th-c-ring { width: 48px; height: 48px; margin: -24px 0 0 -24px; background: #ffffff0f; }
+	@media (pointer: fine) {
+		.th.has-cursor .th-stage, .th.has-cursor .th-stage :is(a, button) { cursor: none; }
+	}
+	@media (pointer: coarse) { .th-cursor { display: none; } }
+
+	/* small screens ------------------------------------------------------------- */
+	@media (max-width: 720px) {
+		.th.is-live { height: 320vh; }
+		.th-top { grid-template-columns: 1fr auto; }
+		.th-counter, .th-cue, .th-index { display: none; }
+		.th-rail { right: 6px; height: min(34vh, 300px); }
+		.th-rail a span { display: none; }
+		.th-intro, .th-finale { padding-bottom: calc(var(--gutter) * 1.1 + 48px); }
+		.th-ch { bottom: calc(var(--gutter) * 1.1 + 48px); max-width: calc(100vw - var(--gutter) * 2 - 20px); }
+		.th-pills { left: var(--gutter); right: auto; }
+		.th-tag-lead { width: 14px; }
+		.th-tag.r span { left: 24px; }
+		.th-tag.l span { right: 24px; }
+		.th-tag span { padding: 5px 9px; font-size: 10px; top: -11px; }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.th-char, .th-ch-line, .th-ch-stats div, .th-intro, .th-finale { transition: none; }
+		.th-cue i::after, .th-sound::before { animation: none; }
+	}
+</style>

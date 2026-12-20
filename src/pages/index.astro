@@ -1,9 +1,20 @@
 ---
 import { getCollection } from 'astro:content';
 import PageView from '../components/layout/PageView.astro';
+import ThreadHero from '../components/home/ThreadHero.astro';
 
 const home = (await getCollection('pages')).find((entry) => entry.data.path === '/');
 if (!home) throw new Error('No home page in src/content/pages');
+
+// The migrated hero block is replaced by <ThreadHero />; the rest of the page stays as it is.
+const HERO_START = '<div class="wp-block-group alignfull nw-hp-hero ';
+const NEXT_BLOCK = '<div class="wp-block-group alignfull nw-band nw-hp-intro ';
+const from = home.data.main.indexOf(HERO_START);
+const to = home.data.main.indexOf(NEXT_BLOCK);
+if (from < 0 || to < from) throw new Error('Home hero block not found in src/content/pages/home.json');
+const main = home.data.main.slice(0, from) + home.data.main.slice(to);
 ---
 
-<PageView entry={home} />
+<PageView entry={home} main={main}>
+	<ThreadHero slot="before" />
+</PageView>
