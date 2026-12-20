@@ -48,6 +48,9 @@ const dates = lastmods();
 export default defineConfig({
   site: SITE.url,
   trailingSlash: 'always',
+  redirects: {
+    '/solutions/travel-crm/': '/solutions/',
+  },
   compressHTML: true,
   build: {
     format: 'directory',

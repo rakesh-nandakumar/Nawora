@@ -24,7 +24,7 @@ export const primaryNav: Array<NavGroup | NavLink> = [
   {
     title: 'Solutions',
     blurb:
-      'The Nawora family: ERP, CRM, HRM, POS, logistics, travel and membership platforms, deployed in the cloud or on-premise.',
+      'The Nawora family: ERP, CRM, HRM, POS, logistics and membership platforms, deployed in the cloud or on-premise.',
     links: [
       { label: 'All Solutions', href: '/solutions/' },
       { label: 'Nawora ERP', href: '/solutions/nawora-erp/' },
@@ -32,7 +32,6 @@ export const primaryNav: Array<NavGroup | NavLink> = [
       { label: 'Nawora HRM', href: '/solutions/nawora-hrm/' },
       { label: 'Nawora POS & Inventory', href: '/solutions/pos-inventory/' },
       { label: 'Nawora Logistics Management', href: '/solutions/logistics-management/' },
-      { label: 'Nawora Travel CRM', href: '/solutions/travel-crm/' },
       { label: 'Nawora Membership Management', href: '/solutions/membership-management/' },
       { label: 'Custom enterprise platforms', href: '/services/software-development/' },
     ],
@@ -97,7 +96,6 @@ export const footerNav: Array<{ title: string; links: NavLink[] }> = [
       { label: 'Nawora HRM', href: '/solutions/nawora-hrm/' },
       { label: 'Nawora POS & Inventory', href: '/solutions/pos-inventory/' },
       { label: 'Nawora Logistics Management', href: '/solutions/logistics-management/' },
-      { label: 'Nawora Travel CRM', href: '/solutions/travel-crm/' },
       { label: 'Nawora Membership Management', href: '/solutions/membership-management/' },
       { label: 'Custom enterprise platforms', href: '/services/software-development/' },
     ],
