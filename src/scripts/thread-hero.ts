@@ -1,10 +1,12 @@
 /**
- * Home hero engine (see src/components/home/ThreadHero.astro).
+ * Home hero conductor (see src/components/home/ThreadHero.astro).
  *
- * A single glowing thread winds through 3D space; scrolling the pinned hero
- * moves the camera along it. Drawn with the 2D canvas in additive blending,
- * so there is no WebGL or library to download.
+ * Reads the scroll, moves the words of each beat through depth, pins labels
+ * to things in the 3D scene, and loads the WebGL film (./thread/scene.ts)
+ * after the page has painted, so the 3D code never delays the first view.
  */
+import { BEATS, CALLOUTS } from './thread/world';
+import type { SceneApi } from './thread/scene';
 
 const root = document.querySelector<HTMLElement>('[data-th]');
 if (root) init(root);
@@ -12,285 +14,295 @@ if (root) init(root);
 function init(root: HTMLElement) {
 	const stage = root.querySelector<HTMLElement>('.th-stage')!;
 	const canvas = root.querySelector<HTMLCanvasElement>('.th-gl')!;
-	const ctx = canvas.getContext('2d', { alpha: false });
-	if (!ctx) return;
-
-	const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const header = document.querySelector<HTMLElement>('.nw-header');
-
-	const chapters = [...root.querySelectorAll<HTMLElement>('[data-th-ch]')];
-	const jumps = [...root.querySelectorAll<HTMLAnchorElement>('[data-th-jump]')];
-	const railLinks = [...root.querySelectorAll<HTMLAnchorElement>('.th-rail a')];
-	const fill = root.querySelector<HTMLElement>('[data-th-fill]')!;
-	const now = root.querySelector<HTMLElement>('[data-th-now]')!;
-	const tagsBox = root.querySelector<HTMLElement>('.th-tags')!;
-	const tags = [...root.querySelectorAll<HTMLElement>('[data-th-tag]')];
-
-	/* Where each chapter starts, as a share of the hero's scroll (0..1). */
-	const STARTS = [0.13, 0.35, 0.57, 0.8];
-	const TOTAL = STARTS.length;
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const fine = matchMedia('(pointer: fine)').matches;
 
 	root.classList.add('is-live');
 
-	// The site header slides away on scroll; let the hero's top row move up with it.
+	const beats = BEATS.map((b) => ({ ...b, el: root.querySelector<HTMLElement>(`[data-beat-id="${b.id}"]`)!, shown: false, on: false }));
+	const chapters = beats.filter((b) => b.id !== 'intro');
+	const callouts = CALLOUTS.map((c, i) => ({ ...c, el: root.querySelector<HTMLElement>(`[data-co="${i}"]`)!, x: 0, y: 0, o: 0, side: '' }));
+	const jumps = [...root.querySelectorAll<HTMLAnchorElement>('[data-th-jump]')];
+	const fill = root.querySelector<HTMLElement>('[data-th-fill]')!;
+	const now = root.querySelector<HTMLElement>('[data-th-now]')!;
+
+	/* the site header slides away on scroll; the hero's top row follows it */
 	if (header) {
 		const sync = () => root.classList.toggle('header-off', header.classList.contains('is-hidden'));
 		new MutationObserver(sync).observe(header, { attributes: true, attributeFilter: ['class'] });
 		sync();
 	}
 
-	/* layout ------------------------------------------------------------------- */
-	let W = 0, H = 0, DPR = 1;
-	let trackTop = 0, trackLen = 1;
-
+	/* layout -------------------------------------------------------------------- */
+	let W = 0, H = 0, trackTop = 0, trackLen = 1;
 	function measure() {
 		root.style.setProperty('--hh', `${header ? header.offsetHeight : 0}px`);
-		DPR = Math.min(window.devicePixelRatio || 1, 2);
 		W = stage.clientWidth;
 		H = stage.clientHeight;
-		canvas.width = Math.round(W * DPR);
-		canvas.height = Math.round(H * DPR);
-		const r = root.getBoundingClientRect();
-		trackTop = r.top + window.scrollY;
+		trackTop = root.getBoundingClientRect().top + window.scrollY;
 		trackLen = Math.max(1, root.offsetHeight - H);
-		railLinks.forEach((a) => {
-			const n = Number(a.dataset.thJump) - 1;
-			a.style.top = `${(STARTS[n] ?? 0) * 100}%`;
-		});
-		if (reduced) frame(performance.now());
+		scene?.resize(W, H);
 	}
 
-	/* scroll and chapters ------------------------------------------------------ */
-	let target = 0;   // where the page is
-	let prog = 0;     // eased progress the scene shows
-	let active = -1;
-
-	function readScroll() {
+	/* scroll -------------------------------------------------------------------- */
+	let target = 0, p = 0;
+	const readScroll = () => {
 		target = Math.min(1, Math.max(0, (window.scrollY - trackTop) / trackLen));
-	}
+	};
+	const scrollToP = (q: number) => window.scrollTo({ top: trackTop + q * trackLen, behavior: reduced ? 'auto' : 'smooth' });
 
-	function setChapter(p: number) {
-		let idx = 0;
-		for (let i = 0; i < TOTAL; i++) if (p >= STARTS[i]) idx = i + 1;
-		root.classList.toggle('past-intro', idx > 0);
-		if (idx !== active) {
-			active = idx;
-			chapters.forEach((el) => el.classList.toggle('on', Number(el.dataset.thCh) === idx));
-			jumps.forEach((a) => a.classList.toggle('on', Number(a.dataset.thJump) === idx));
-			now.textContent = String(idx).padStart(2, '0');
-			tagsBox.classList.toggle('on', idx === 3);
-			if (idx > 0) sound.tick();
-		}
-		// fill the little rule beside "Chapter" as the chapter is read
-		if (idx > 0 && idx <= TOTAL) {
-			const a = STARTS[idx - 1], b = STARTS[idx] ?? 1;
-			const el = chapters.find((c) => Number(c.dataset.thCh) === idx);
-			el?.style.setProperty('--p', Math.min(1, (p - a) / (b - a)).toFixed(3));
-		}
-		fill.style.transform = `scaleY(${p.toFixed(4)})`;
-	}
-
-	jumps.forEach((a) =>
-		a.addEventListener('click', (e) => {
-			e.preventDefault();
-			const n = Number(a.dataset.thJump) - 1;
-			const y = trackTop + ((STARTS[n] ?? 0) + 0.04) * trackLen;
-			window.scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
-		})
-	);
-
-	/* the thread --------------------------------------------------------------- */
-	const RUN = 7000;      // world distance travelled over the whole hero
-	const AHEAD = 3400;    // how far ahead the thread is drawn
-	const STEP = 14;       // world units per segment
-	const FOCAL = 0.9;     // focal length as a share of the screen height
-
-	function curve(s: number, t: number, out: { x: number; y: number }) {
-		out.x = 260 * Math.sin(s * 0.0019 + t * 0.12) + 120 * Math.sin(s * 0.0051 + 1.3) + 40 * Math.sin(s * 0.013 + t * 0.4);
-		out.y = 170 * Math.cos(s * 0.0015 + 0.4) + 90 * Math.sin(s * 0.0043 + 0.7 + t * 0.1) + 30 * Math.cos(s * 0.011 + t * 0.3);
-		return out;
-	}
-
-	// dust: points in a tube around the camera path, wrapped in depth
-	const DUST = Math.round(Math.min(520, (innerWidth * innerHeight) / 3200));
-	const dust = Array.from({ length: DUST }, () => ({
-		x: (Math.random() - 0.5) * 2600,
-		y: (Math.random() - 0.5) * 1700,
-		z: Math.random() * AHEAD,
-		r: Math.random() * 1.1 + 0.3,
+	jumps.forEach((a) => a.addEventListener('click', (e) => {
+		e.preventDefault();
+		const b = beats.find((x) => x.id === a.dataset.thJump);
+		if (b) scrollToP(b.start + (b.end - b.start) * 0.3);
 	}));
+	root.querySelector('[data-th-skip]')?.addEventListener('click', (e) => {
+		e.preventDefault();
+		window.scrollTo({ top: trackTop + root.offsetHeight - (header?.offsetHeight ?? 0), behavior: 'auto' });
+		document.getElementById('th-after')?.focus({ preventScroll: true });
+	});
 
-	let mx = 0, my = 0, tmx = 0, tmy = 0; // mouse, -1..1
-	const P = { x: 0, y: 0 };
-	const C = { x: 0, y: 0 };
-	const xs = new Float32Array(Math.ceil(AHEAD / STEP) + 2);
-	const ys = new Float32Array(xs.length);
-	const ws = new Float32Array(xs.length);
-	const as = new Float32Array(xs.length);
+	/* the words ------------------------------------------------------------------- */
+	const smooth = (a: number, b: number, v: number) => {
+		const k = Math.min(1, Math.max(0, (v - a) / (b - a)));
+		return k * k * (3 - 2 * k);
+	};
+	let parX = 0, parY = 0;
+	let active = 'intro';
+
+	function updateBeats(q: number) {
+		// the camera's turn pushes the words the other way, so they feel placed in space
+		const turn = scene?.turn ?? { yaw: 0, pitch: 0 };
+		const lim = W < 720 ? 0.25 : 1;
+		const tx = Math.max(-90 * lim, Math.min(90 * lim, -turn.yaw * 70));
+		const ty = Math.max(-60 * lim, Math.min(60 * lim, turn.pitch * 60));
+		parX += (tx - parX) * 0.12;
+		parY += (ty - parY) * 0.12;
+
+		let current = 'intro';
+		for (const b of beats) {
+			if (q >= b.start) current = b.id;
+			const span = b.end - b.start;
+			const lp = (q - b.start) / span;
+			const first = b.id === 'intro';
+			const last = b.id === 'finale';
+			const eIn = first ? 1 : smooth(0, 0.16, lp);
+			const eOut = last ? 0 : smooth(0.8, 1, lp);
+			const o = (first || lp >= 0) && lp <= 1.02 ? eIn * (1 - eOut) : 0;
+			if (o < 0.003) {
+				if (b.shown) { b.el.classList.remove('vis'); b.shown = false; }
+				if (b.on && (lp < -0.05 || lp > 1.1)) { b.el.classList.remove('on'); b.on = false; }
+				continue;
+			}
+			if (!b.shown) { b.el.classList.add('vis'); b.shown = true; }
+			const dir = b.side === 'r' ? -1 : 1;
+			// slides slowly across as the camera travels; the last beat comes to rest
+			const reach = W < 720 ? 18 : 54;
+			const drift = reduced ? 0 : (last ? Math.max(0, 1 - lp) * 0.6 : 0.45 - lp) * reach * dir;
+			const s = b.el.style;
+			s.setProperty('--o', o.toFixed(3));
+			s.setProperty('--x', `${drift.toFixed(1)}px`);
+			s.setProperty('--y', `${((1 - eIn) * 80 - eOut * 90).toFixed(1)}px`);
+			s.setProperty('--s', (0.9 + 0.1 * eIn + eOut * 0.06).toFixed(4));
+			const blur = (1 - eIn) * 14 + eOut * 14;
+			s.setProperty('--b', `${blur < 0.1 ? 0 : blur.toFixed(1)}px`);
+			s.setProperty('--px', `${parX.toFixed(1)}px`);
+			s.setProperty('--py', `${parY.toFixed(1)}px`);
+			s.setProperty('--lp', Math.min(1, Math.max(0, lp)).toFixed(3));
+			const on = first ? lp < 0.9 : last ? lp > 0.04 : lp > 0.04 && lp < 0.93;
+			if (on !== b.on) {
+				b.on = on;
+				b.el.classList.toggle('on', on);
+				if (on && b.id === 'proof') countUp(b.el);
+			}
+		}
+
+		if (current !== active) {
+			active = current;
+			const idx = chapters.findIndex((c) => c.id === active) + 1;
+			now.textContent = String(idx).padStart(2, '0');
+			jumps.forEach((a) => a.classList.toggle('on', a.dataset.thJump === active));
+			root.classList.toggle('past-intro', active !== 'intro');
+			sound.chapter(Math.max(0, beats.findIndex((b) => b.id === active)));
+		}
+		fill.style.transform = `scaleY(${q.toFixed(4)})`;
+	}
+
+	/** Counts the proof figures up from zero when they appear. */
+	function countUp(el: HTMLElement) {
+		const items = [...el.querySelectorAll<HTMLElement>('[data-count]')];
+		const t0 = performance.now();
+		const tick = (time: number) => {
+			const k = Math.min(1, (time - t0) / 1600);
+			const e = 1 - Math.pow(1 - k, 3);
+			for (const it of items) {
+				const raw = it.dataset.count!;
+				const n = parseFloat(raw);
+				it.textContent = Math.round(n * (reduced ? 1 : e)) + raw.replace(/^[\d.]+/, '');
+			}
+			if (k < 1 && !reduced) requestAnimationFrame(tick);
+		};
+		requestAnimationFrame(tick);
+	}
+
+	/* labels pinned to the scene -------------------------------------------------- */
+	const textRange = document.createRange();
+	function updateCallouts(q: number, dt: number) {
+		const k = 1 - Math.exp(-dt * 10);
+		// keep labels off the words: no label inside the current beat's text box
+		// (measured on the words themselves: the beat's own box is wider than its text)
+		const beatEl = beats.find((b) => b.id === active)?.el;
+		const sr = stage.getBoundingClientRect();
+		let box: { l: number; r: number; t: number; b: number } | null = null;
+		for (const part of beatEl ? beatEl.querySelectorAll<HTMLElement>('.th-word, .th-intro-title, .th-line, .th-stats > div') : []) {
+			textRange.selectNodeContents(part); // the ink, not the block: a title's box is wider than its words
+			const r = textRange.getBoundingClientRect();
+			if (!r.width) continue;
+			const fit = { l: r.left - sr.left - 50, r: r.right - sr.left + 50, t: r.top - sr.top - 64, b: r.bottom - sr.top + 24 };
+			box = box ? { l: Math.min(box.l, fit.l), r: Math.max(box.r, fit.r), t: Math.min(box.t, fit.t), b: Math.max(box.b, fit.b) } : fit;
+		}
+		for (const c of callouts) {
+			let want = 0;
+			if (scene && c.beat === active) {
+				const pr = scene.project(c.at);
+				const far = c.beat === 'finale' ? 400 : 30;
+				const blocked = box && pr.x > box.l && pr.x < box.r && pr.y > box.t && pr.y < box.b;
+				if (pr.visible && pr.depth < far && !blocked) {
+					want = c.beat === 'finale' ? smooth(0.95, 0.99, q) : 1 - smooth(far * 0.6, far, pr.depth);
+					if (c.o < 0.02) { c.x = pr.x; c.y = pr.y; }
+					c.x += (pr.x - c.x) * Math.min(1, k * 2.4);
+					c.y += (pr.y - c.y) * Math.min(1, k * 2.4);
+					const side = c.x > W * 0.58 ? 'l' : 'r';
+					if (side !== c.side) {
+						c.side = side;
+						c.el.classList.toggle('l', side === 'l');
+						c.el.classList.toggle('r', side === 'r');
+					}
+				}
+			}
+			c.o += (want - c.o) * k;
+			if (c.o < 0.01) {
+				if (c.el.classList.contains('vis')) c.el.classList.remove('vis');
+				continue;
+			}
+			c.el.classList.add('vis');
+			c.el.style.opacity = c.o.toFixed(3);
+			c.el.style.setProperty('--o', c.o.toFixed(3));
+			c.el.style.transform = `translate3d(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px, 0)`;
+		}
+	}
+
+	/* the 3D film ------------------------------------------------------------------ */
+	let scene: SceneApi | null = null;
+	const tier: 'high' | 'low' =
+		fine && Math.min(innerWidth, innerHeight) > 640 && ((navigator as any).deviceMemory ?? 8) >= 4 && !(navigator as any).connection?.saveData
+			? 'high'
+			: 'low';
+
+	const loader = root.classList.contains('is-loading');
+	const bar = root.querySelector<HTMLElement>('[data-th-load]')!;
+	const pct = root.querySelector<HTMLElement>('[data-th-loadp]')!;
+	let shownLoad = 0, wantLoad = 0.06;
+	const finishLoader = () => {
+		root.classList.add('is-loaded');
+		try { sessionStorage.setItem('th-seen', '1'); } catch {}
+	};
+	if (loader) setTimeout(finishLoader, 7000); // never hold the page for long
+
+	async function load() {
+		try {
+			const probe = document.createElement('canvas');
+			if (!probe.getContext('webgl2')) throw new Error('WebGL2 unavailable');
+			const [{ createScene }] = await Promise.all([
+				import('./thread/scene'),
+				document.fonts?.load('400 20px Geist').catch(() => {}),
+			]);
+			wantLoad = 0.3;
+			scene = await createScene(canvas, {
+				tier,
+				reduced,
+				onProgress: (k) => (wantLoad = 0.3 + k * 0.7),
+			});
+			measure();
+			root.classList.add('is-ready');
+			wantLoad = 1;
+		} catch (err) {
+			root.classList.add('no-gl');
+			wantLoad = 1;
+			console.warn('[hero] 3D scene unavailable:', err);
+		}
+	}
+
+	/* the loop ---------------------------------------------------------------------- */
+	let raf = 0, last = 0, visible = true, clock = 0;
+	let mx = 0, my = 0, tmx = 0, tmy = 0;
 
 	function frame(time: number) {
-		const t = reduced ? 0 : time / 1000;
-		prog += (target - prog) * (reduced ? 1 : 0.075);
-		if (Math.abs(target - prog) < 0.00005) prog = target;
-		mx += (tmx - mx) * 0.05;
-		my += (tmy - my) * 0.05;
-		setChapter(prog);
+		const dt = Math.min(0.1, last ? (time - last) / 1000 : 0.016);
+		last = time;
+		clock += dt;
 
-		const cz = prog * RUN + t * 18; // the thread drifts toward us slowly even at rest
-		// the camera sits off the thread and follows it loosely
-		curve(cz + 520, t, C);
-		const camX = C.x * 0.82 - 150 * (W < 720 ? 0.2 : 1) + mx * 70;
-		const camY = C.y * 0.82 + 70 + my * 45;
-		const f = FOCAL * H;
-		// on narrow screens the text fills the lower half, so the scene sits higher
-		const cx = W / 2, cy = H * (W < 720 ? 0.3 : 0.46);
+		// ease toward the scroll position: the camera glides rather than jumps
+		const k = reduced ? 1 : 1 - Math.exp(-dt * 3.2);
+		p += (target - p) * k;
+		if (Math.abs(target - p) < 0.00002) p = target;
+		mx += (tmx - mx) * (1 - Math.exp(-dt * 3));
+		my += (tmy - my) * (1 - Math.exp(-dt * 3));
 
-		ctx!.setTransform(DPR, 0, 0, DPR, 0, 0);
-		ctx!.globalCompositeOperation = 'source-over';
-		ctx!.fillStyle = '#000';
-		ctx!.fillRect(0, 0, W, H);
-		ctx!.globalCompositeOperation = 'lighter';
-
-		// dust
-		ctx!.fillStyle = '#f2eee7';
-		for (const d of dust) {
-			let dz = (d.z - cz) % AHEAD;
-			if (dz < 0) dz += AHEAD;
-			if (dz < 30) continue;
-			const k = f / dz;
-			const sx = cx + (d.x - mx * 40) * k;
-			const sy = cy + (d.y - my * 30) * k;
-			if (sx < -4 || sx > W + 4 || sy < -4 || sy > H + 4) continue;
-			const a = Math.min(1, dz / 300) * (1 - dz / AHEAD) * 0.55;
-			const r = Math.max(0.4, d.r * k * 2.2);
-			ctx!.globalAlpha = a;
-			ctx!.fillRect(sx - r / 2, sy - r / 2, r, r);
+		// with reduced motion, hold one still shot per beat instead of flying between them
+		let q = p;
+		if (reduced) {
+			const b = [...beats].reverse().find((x) => p >= x.start) ?? beats[0];
+			q = b.id === 'finale' ? 1 : b.start + (b.end - b.start) * 0.5;
 		}
 
-		// project the thread
-		let n = 0;
-		for (let s = cz + 40; s < cz + AHEAD; s += STEP) {
-			const dz = s - cz;
-			curve(s, t, P);
-			const k = f / dz;
-			xs[n] = cx + (P.x - camX) * k;
-			ys[n] = cy + (P.y - camY) * k;
-			ws[n] = Math.min(2.6, Math.max(0.6, 7 * k));
-			// fade in near the lens and out into the distance
-			const near = Math.min(1, Math.max(0, (dz - 120) / 520));
-			as[n] = near * near * (3 - 2 * near) * Math.pow(1 - dz / AHEAD, 1.2);
-			n++;
-		}
+		scene?.frame(reduced ? q : p, reduced ? 2 : clock, dt, reduced ? 0 : mx, reduced ? 0 : my);
+		updateBeats(reduced ? q : p);
+		updateCallouts(reduced ? q : p, dt);
+		sound.move(scene?.speed ?? 0);
 
-		ctx!.lineCap = 'round';
-		ctx!.lineJoin = 'round';
-		// three passes: wide glow, warm halo, hot core. Segments are stroked in
-		// short runs so round joins don't stack up into beads under 'lighter'.
-		const passes: Array<[string, number, number]> = [
-			['#ff3a26', 10, 0.075],
-			['#ff4a30', 3.4, 0.3],
-			['#ffe4d8', 0.9, 1],
-		];
-		const RUN_LEN = 6;
-		for (const [color, wMul, aMul] of passes) {
-			ctx!.strokeStyle = color;
-			for (let i = 0; i < n - 1; i += RUN_LEN) {
-				const end = Math.min(n - 1, i + RUN_LEN);
-				const m = (i + end) >> 1;
-				const a = as[m] * aMul;
-				if (a < 0.004) continue;
-				ctx!.globalAlpha = a;
-				ctx!.lineWidth = ws[m] * wMul;
-				ctx!.beginPath();
-				ctx!.moveTo(xs[i], ys[i]);
-				for (let j = i + 1; j <= end; j++) ctx!.lineTo(xs[j], ys[j]);
-				ctx!.stroke();
-			}
-		}
-
-		// a spark that runs along the thread
-		if (!reduced) {
-			const sdz = 160 + ((t * 520) % (AHEAD * 0.7));
-			const i = Math.min(n - 1, Math.floor((sdz - 40) / STEP));
-			if (i > 0) {
-				const r = Math.max(5, ws[i] * 7);
-				const g = ctx!.createRadialGradient(xs[i], ys[i], 0, xs[i], ys[i], r);
-				g.addColorStop(0, 'rgba(255,240,230,1)');
-				g.addColorStop(0.25, 'rgba(255,90,60,0.55)');
-				g.addColorStop(1, 'rgba(255,58,38,0)');
-				ctx!.globalAlpha = as[i];
-				ctx!.fillStyle = g;
-				ctx!.fillRect(xs[i] - r, ys[i] - r, r * 2, r * 2);
-			}
-		}
-
-		// vignette
-		ctx!.globalCompositeOperation = 'source-over';
-		ctx!.globalAlpha = 1;
-		const v = ctx!.createRadialGradient(cx, H / 2, Math.min(W, H) * 0.35, cx, H / 2, Math.max(W, H) * 0.8);
-		v.addColorStop(0, 'rgba(0,0,0,0)');
-		v.addColorStop(1, 'rgba(0,0,0,0.65)');
-		ctx!.fillStyle = v;
-		ctx!.fillRect(0, 0, W, H);
-
-		// pin the labels to points on the thread (platforms chapter)
-		if (active === 3) {
-			tags.forEach((el, j) => {
-				const i = Math.min(n - 1, Math.floor((420 + j * 300 - 40) / STEP));
-				const x = xs[i], y = ys[i];
-				el.classList.toggle('r', x < W * 0.62);
-				el.classList.toggle('l', x >= W * 0.62);
-				el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-			});
+		if (loader && shownLoad < 1) {
+			shownLoad += (wantLoad - shownLoad) * Math.min(1, dt * 4);
+			if (wantLoad >= 1 && shownLoad > 0.985) { shownLoad = 1; finishLoader(); }
+			bar.style.transform = `scaleX(${shownLoad.toFixed(3)})`;
+			pct.textContent = String(Math.round(shownLoad * 100)).padStart(2, '0');
 		}
 	}
 
-	/* loop: only while the hero is on screen and the tab is visible ------------- */
-	let raf = 0, visible = true;
 	function loop(time: number) {
 		frame(time);
 		raf = requestAnimationFrame(loop);
 	}
-	function start() {
-		if (!raf && visible && !document.hidden && !reduced) raf = requestAnimationFrame(loop);
-	}
-	function stop() {
-		cancelAnimationFrame(raf);
-		raf = 0;
-	}
+	const start = () => { if (!raf && visible && !document.hidden) { last = 0; raf = requestAnimationFrame(loop); } };
+	const stop = () => { cancelAnimationFrame(raf); raf = 0; };
 	new IntersectionObserver(([e]) => {
 		visible = e.isIntersecting;
 		if (visible) { start(); sound.resume(); } else { stop(); sound.duck(); }
 	}).observe(root);
 	document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
-
-	window.addEventListener('scroll', () => {
-		readScroll();
-		sound.move();
-		if (reduced) frame(performance.now());
-	}, { passive: true });
+	window.addEventListener('scroll', readScroll, { passive: true });
 	window.addEventListener('resize', () => { measure(); readScroll(); });
 
-	/* custom cursor ------------------------------------------------------------- */
-	const fine = matchMedia('(pointer: fine)').matches;
+	/* custom cursor ----------------------------------------------------------------- */
 	const dot = root.querySelector<HTMLElement>('.th-c-dot')!;
 	const ring = root.querySelector<HTMLElement>('.th-c-ring')!;
-	let rx = 0, ry = 0, px = 0, py = 0, cursorRaf = 0;
-	function cursorLoop() {
-		rx += (px - rx) * 0.18;
-		ry += (py - ry) * 0.18;
+	let rx = 0, ry = 0, cx = 0, cy = 0, cursorRaf = 0;
+	const cursorLoop = () => {
+		rx += (cx - rx) * 0.18;
+		ry += (cy - ry) * 0.18;
 		ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
-		cursorRaf = Math.abs(px - rx) + Math.abs(py - ry) > 0.2 ? requestAnimationFrame(cursorLoop) : 0;
-	}
+		cursorRaf = Math.abs(cx - rx) + Math.abs(cy - ry) > 0.2 ? requestAnimationFrame(cursorLoop) : 0;
+	};
 	stage.addEventListener('pointermove', (e) => {
 		const r = stage.getBoundingClientRect();
 		tmx = ((e.clientX - r.left) / r.width) * 2 - 1;
 		tmy = ((e.clientY - r.top) / r.height) * 2 - 1;
 		if (!fine || e.pointerType !== 'mouse') return;
 		root.classList.add('has-cursor');
-		px = e.clientX - r.left;
-		py = e.clientY - r.top;
-		dot.style.transform = `translate3d(${px}px, ${py}px, 0)`;
+		cx = e.clientX - r.left;
+		cy = e.clientY - r.top;
+		dot.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
 		root.classList.toggle('is-hovering', !!(e.target as Element).closest('a, button'));
 		if (!cursorRaf) cursorRaf = requestAnimationFrame(cursorLoop);
 	});
@@ -299,42 +311,43 @@ function init(root: HTMLElement) {
 		tmx = tmy = 0;
 	});
 
-	/* loader --------------------------------------------------------------------- */
-	if (root.classList.contains('is-loading')) {
-		const bar = root.querySelector<HTMLElement>('[data-th-load]')!;
-		const pct = root.querySelector<HTMLElement>('[data-th-loadp]')!;
-		const t0 = performance.now();
-		const DURATION = 1100;
-		const tick = (time: number) => {
-			const k = Math.min(1, (time - t0) / DURATION);
-			const e = 1 - Math.pow(1 - k, 3);
-			bar.style.transform = `scaleX(${e})`;
-			pct.textContent = String(Math.round(e * 100)).padStart(2, '0');
-			if (k < 1) requestAnimationFrame(tick);
-			else {
-				root.classList.add('is-loaded');
-				try { sessionStorage.setItem('th-seen', '1'); } catch {}
-			}
-		};
-		requestAnimationFrame(tick);
-	}
-
-	/* sound: a quiet generated drone, off until the visitor turns it on --------- */
-	const sound = createSound(root.querySelector<HTMLButtonElement>('[data-th-sound]')!);
+	/* sound: off until asked for ----------------------------------------------------- */
+	const sound = createScore(root.querySelector<HTMLButtonElement>('[data-th-sound]')!);
 
 	measure();
 	readScroll();
-	prog = target;
-	frame(performance.now());
+	p = target;
 	start();
-	document.fonts?.ready.then(measure);
+	// start fetching the film once the first frame is on screen
+	requestAnimationFrame(() => setTimeout(load, 0));
 }
 
-function createSound(btn: HTMLButtonElement) {
+/**
+ * A generated score: a warm pad that changes chord with each chapter and
+ * resolves to a major chord at the end, a whoosh on every cut, and a filter
+ * that opens as the camera speeds up. Nothing plays until the visitor asks.
+ */
+function createScore(btn: HTMLButtonElement) {
+	// one chord per beat (Hz): Am · Am · F · C · G · Em · F · C · A
+	const CHORDS = [
+		[110, 164.81, 261.63], [110, 164.81, 261.63], [87.31, 130.81, 220], [130.81, 196, 329.63],
+		[98, 146.83, 246.94], [82.41, 164.81, 246.94], [87.31, 130.81, 220], [130.81, 196, 329.63],
+		[110, 164.81, 277.18],
+	];
 	let ac: AudioContext | null = null;
-	let master: GainNode, filter: BiquadFilterNode;
-	let on = false;
-	let lastY = window.scrollY;
+	let master: GainNode, filter: BiquadFilterNode, verb: ConvolverNode;
+	const voices: OscillatorNode[][] = [];
+	let on = false, chord = 0;
+
+	function impulse(ctx: AudioContext, seconds: number) {
+		const len = ctx.sampleRate * seconds;
+		const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+		for (let ch = 0; ch < 2; ch++) {
+			const d = buf.getChannelData(ch);
+			for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+		}
+		return buf;
+	}
 
 	function build() {
 		ac = new AudioContext();
@@ -342,63 +355,76 @@ function createSound(btn: HTMLButtonElement) {
 		master.gain.value = 0;
 		filter = ac.createBiquadFilter();
 		filter.type = 'lowpass';
-		filter.frequency.value = 420;
-		filter.Q.value = 6;
-		filter.connect(master).connect(ac.destination);
-		for (const [freq, gain] of [[55, 0.5], [82.6, 0.28], [110.3, 0.16]] as const) {
-			const o = ac.createOscillator();
-			o.type = 'sawtooth';
-			o.frequency.value = freq;
-			const g = ac.createGain();
-			g.gain.value = gain;
-			o.connect(g).connect(filter);
-			o.start();
-		}
+		filter.frequency.value = 700;
+		filter.Q.value = 2;
+		verb = ac.createConvolver();
+		verb.buffer = impulse(ac, 3.2);
+		const wet = ac.createGain();
+		wet.gain.value = 0.55;
+		filter.connect(master);
+		filter.connect(verb).connect(wet).connect(master);
+		master.connect(ac.destination);
+		CHORDS[chord].forEach((f, i) => {
+			const pair = [-7, 7].map((cents) => {
+				const o = ac!.createOscillator();
+				o.type = i === 0 ? 'triangle' : 'sawtooth';
+				o.frequency.value = f;
+				o.detune.value = cents;
+				const g = ac!.createGain();
+				g.gain.value = i === 0 ? 0.32 : 0.11;
+				o.connect(g).connect(filter);
+				o.start();
+				return o;
+			});
+			voices.push(pair);
+		});
 	}
 
 	function set(next: boolean) {
 		on = next;
 		if (on && !ac) build();
-		if (!ac) return;
-		if (on) ac.resume();
-		master.gain.setTargetAtTime(on ? 0.05 : 0, ac.currentTime, 0.4);
 		btn.setAttribute('aria-pressed', String(on));
 		btn.querySelector('span')!.textContent = on ? 'on' : 'off';
+		if (!ac) return;
+		if (on) ac.resume();
+		master.gain.setTargetAtTime(on ? 0.09 : 0, ac.currentTime, 0.6);
 	}
-
 	btn.addEventListener('click', () => set(!on));
 
+	function whoosh() {
+		if (!ac || !on) return;
+		const len = ac.sampleRate * 1.2;
+		const buf = ac.createBuffer(1, len, ac.sampleRate);
+		const d = buf.getChannelData(0);
+		for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+		const src = ac.createBufferSource();
+		src.buffer = buf;
+		const bp = ac.createBiquadFilter();
+		bp.type = 'bandpass';
+		bp.Q.value = 1.2;
+		bp.frequency.setValueAtTime(240, ac.currentTime);
+		bp.frequency.exponentialRampToValueAtTime(2600, ac.currentTime + 0.5);
+		bp.frequency.exponentialRampToValueAtTime(400, ac.currentTime + 1.2);
+		const g = ac.createGain();
+		g.gain.setValueAtTime(0.0001, ac.currentTime);
+		g.gain.exponentialRampToValueAtTime(0.22, ac.currentTime + 0.35);
+		g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 1.2);
+		src.connect(bp).connect(g).connect(verb ?? master);
+		src.start();
+	}
+
 	return {
-		/** Opens the filter briefly as the visitor scrolls. */
-		move() {
-			const y = window.scrollY;
-			const v = Math.min(1, Math.abs(y - lastY) / 60);
-			lastY = y;
-			if (!on || !ac) return;
-			filter.frequency.setTargetAtTime(420 + v * 1600, ac.currentTime, 0.08);
-			filter.frequency.setTargetAtTime(420, ac.currentTime + 0.15, 0.5);
+		chapter(i: number) {
+			chord = Math.min(CHORDS.length - 1, i);
+			if (!ac || !on) return;
+			CHORDS[chord].forEach((f, v) => voices[v]?.forEach((o) => o.frequency.setTargetAtTime(f, ac!.currentTime, 0.5)));
+			whoosh();
 		},
-		/** A soft chime when a chapter changes. */
-		tick() {
-			if (!on || !ac) return;
-			const o = ac.createOscillator();
-			const g = ac.createGain();
-			o.type = 'sine';
-			o.frequency.value = 880;
-			g.gain.setValueAtTime(0.0001, ac.currentTime);
-			g.gain.exponentialRampToValueAtTime(0.05, ac.currentTime + 0.02);
-			g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 1.2);
-			o.connect(g).connect(ac.destination);
-			o.start();
-			o.stop(ac.currentTime + 1.3);
+		move(speed: number) {
+			if (!ac || !on) return;
+			filter.frequency.setTargetAtTime(600 + Math.min(1, speed / 25) * 2400, ac.currentTime, 0.25);
 		},
-		/** Fades out while the hero is off screen. */
-		duck() {
-			if (ac && on) master.gain.setTargetAtTime(0, ac.currentTime, 0.3);
-		},
-		/** Fades back in when the hero returns. */
-		resume() {
-			if (ac && on) master.gain.setTargetAtTime(0.05, ac.currentTime, 0.4);
-		},
+		duck() { if (ac && on) master.gain.setTargetAtTime(0, ac.currentTime, 0.3); },
+		resume() { if (ac && on) master.gain.setTargetAtTime(0.09, ac.currentTime, 0.6); },
 	};
 }
