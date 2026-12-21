@@ -26,6 +26,10 @@ const COPY: Record<string, Copy> = {
 		title: 'Then we build it to last.',
 		line: 'Websites, web apps and mobile apps, engineered and tested by our own team in Sri Lanka.',
 	},
+	grow: {
+		title: 'Then we get you noticed.',
+		line: 'Social pages and ads, creator collaborations, Google Ads and SEO, run as one campaign. Every lead lands in your CRM.',
+	},
 	run: {
 		title: 'Every rupee, accounted for.',
 		line: brand('{{PRODUCT_NAME}} POS rings up the sale. {{PRODUCT_NAME}} HRM runs payroll with EPF, ETF and APIT. Nothing is typed in twice.'),
@@ -49,7 +53,7 @@ const COPY: Record<string, Copy> = {
 		line: 'Business cards, packaging, signage and print, designed and produced in-house.',
 	},
 	finale: {
-		kicker: 'Software · Systems · Design · Print',
+		kicker: 'Software · Systems · Design · Marketing · Print',
 		title: 'One team.',
 		dim: 'End to end.',
 		line: 'Every project is one thread. Together, they spell our name.',
@@ -101,7 +105,7 @@ const wa = `https://wa.me/${brand('{{WA_WEB}}')}`;
 			</div>
 
 			<div class="th-beat th-beat--intro" data-beat-id="intro" data-side="l">
-				<p class="th-kicker mono th-layer" style="--k:0.6">Web design &amp; software development · ERP systems · branding · printing</p>
+				<p class="th-kicker mono th-layer" style="--k:0.6">Web design &amp; software development · ERP systems · digital marketing · branding · printing</p>
 				<h1 class="th-intro-title th-layer" id="th-title" style="--k:1">Accelerating your business success: software, systems and design, by one team.</h1>
 			</div>
 
@@ -168,7 +172,7 @@ const wa = `https://wa.me/${brand('{{WA_WEB}}')}`;
 
 		<div class="th-loader" aria-hidden="true">
 			<div class="th-loader-in">
-				<p class="mono th-loader-k">Best with sound on · built in Sri Lanka</p>
+				<p class="mono th-loader-k">Behind every better business · built in Sri Lanka</p>
 				<div class="th-loader-bar"><i data-th-load></i></div>
 				<p class="mono th-loader-p" data-th-loadp>00</p>
 			</div>
@@ -205,7 +209,7 @@ const wa = `https://wa.me/${brand('{{WA_WEB}}')}`;
 		--ink-2: #f2eee79e;
 		--ink-3: #f2eee747;
 		--line: #f2eee72e;
-		--accent: #ff3a26;
+		--accent: #e1251b;
 		--gutter: clamp(16px, 3.2vw, 48px);
 		--ease: cubic-bezier(0.2, 0.7, 0.1, 1);
 		--hh: 0px;
@@ -219,7 +223,7 @@ const wa = `https://wa.me/${brand('{{WA_WEB}}')}`;
 		/* slide up under the sticky site header so the stage fills the first screen */
 		margin-top: calc(var(--hh) * -1);
 	}
-	.th.is-live { height: 1300vh; }
+	.th.is-live { height: 1500vh; }
 	.th.header-off { --top: 0px; }
 	.th-after { height: 0; outline: none; }
 	.th-after + :global(*), .th + .th-after + :global(*) { margin-block-start: 0 !important; }
@@ -292,7 +296,7 @@ const wa = `https://wa.me/${brand('{{WA_WEB}}')}`;
 		max-width: min(820px, 62vw);
 		opacity: var(--o, 0);
 		visibility: hidden;
-		transform: translate3d(var(--x, 0px), var(--y, 0px), 0) scale(var(--s, 1));
+		transform: perspective(1400px) translate3d(var(--x, 0px), var(--y, 0px), 0) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)) scale(var(--s, 1));
 		transform-origin: 0 100%;
 		filter: blur(var(--b, 0px));
 		text-shadow: 0 0 28px #000000b3, 0 0 2px #0008;
@@ -436,7 +440,7 @@ const wa = `https://wa.me/${brand('{{WA_WEB}}')}`;
 
 	/* small screens ------------------------------------------------------------------- */
 	@media (max-width: 720px) {
-		.th.is-live { height: 1080vh; }
+		.th.is-live { height: 1250vh; }
 		.th-top { grid-template-columns: 1fr auto; }
 		.th-counter, .th-cue, .th-index { display: none; }
 		.th-rail { right: 6px; height: min(30vh, 240px); }
@@ -460,8 +464,8 @@ const wa = `https://wa.me/${brand('{{WA_WEB}}')}`;
 		.th-co span { padding: 5px 9px; font-size: 10.5px; top: -12px; }
 		/* the words sit low on a phone: darken what runs behind them */
 		.th-stage::after {
-			content: ''; position: absolute; inset: auto 0 0 0; height: 58%; z-index: 1; pointer-events: none;
-			background: linear-gradient(to top, #000000c7 0%, #00000099 42%, transparent 100%);
+			content: ''; position: absolute; inset: auto 0 0 0; height: 66%; z-index: 1; pointer-events: none;
+			background: linear-gradient(to top, #000000d1 0%, #000000a6 46%, transparent 100%);
 		}
 		.th-intro-title { font-size: clamp(27px, 7.4vw, 36px); }
 	}

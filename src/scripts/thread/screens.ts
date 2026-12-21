@@ -7,11 +7,16 @@
  * receipt totals, the margin and the profit agree.
  */
 
+import {
+	LOGO_RADII, LOGO_RED_INDEX, LOGO_DOT_FILL, LOGO_GHOST, LOGO_RED, LOGO_PAPER, LOGO_INK, LOGO_GOLD,
+	WORDMARK, WORDMARK_TAG, WORDMARK_X0, WORDMARK_X1, LOGO_THREAD_ORDER,
+} from './logo';
+
 const INK = '#f2eee7';
 const INK2 = 'rgba(242,238,231,0.64)';
 const INK3 = 'rgba(242,238,231,0.36)';
 const LINE = 'rgba(242,238,231,0.10)';
-const RED = '#ff3a26';
+const RED = LOGO_RED;
 const GREEN = '#3ddc84';
 const AMBER = '#ffb020';
 const BG = '#08080b';
@@ -74,15 +79,8 @@ function chrome(c: Ctx, w: number, h: number, app: string, title: string, t: num
 	c.fillRect(0, 0, w, 58);
 	c.fillStyle = LINE;
 	c.fillRect(0, 58, w, 1);
-	// app mark: a small dotted N
-	for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) {
-		const on = i === 0 || i === 2 || i === 1 && (j === 1 || j === 2);
-		if (!on) continue;
-		c.fillStyle = i === 1 ? RED : INK;
-		c.beginPath();
-		c.arc(30 + i * 7, 18 + j * 7, 2.2, 0, Math.PI * 2);
-		c.fill();
-	}
+	// app mark: the Nawora mark, small
+	drawMark(c, 22, 12, 4.9, 1, false);
 	text(c, app, 62, 37, 18, INK, 600);
 	font(c, 18, 600);
 	const aw = c.measureText(app).width;
@@ -658,59 +656,734 @@ const phone: Paint = (c, t, w, h) => {
 	text(c, 'Track live', w / 2, h - 66, 20, '#fff', 600, 'center');
 };
 
+/* grow station: social posts, a creator's live, the campaign, search ---------- */
+
+const TEA = '#16392b';
+const TEA_DEEP = '#0f2a1e';
+const GOLD = '#c9a227';
+const CREAM = '#f4ecd8';
+const PINK = '#ff6b8b';
+const LINK = '#8ab4ff';
+
+/** A heart `s` wide, centred on (x, y). */
+function heartPath(c: Ctx, x: number, y: number, s: number) {
+	const h = s * 0.9;
+	c.beginPath();
+	c.moveTo(x, y + h * 0.42);
+	c.bezierCurveTo(x - s * 0.08, y + h * 0.3, x - s * 0.5, y + h * 0.08, x - s * 0.5, y - h * 0.17);
+	c.bezierCurveTo(x - s * 0.5, y - h * 0.42, x - s * 0.22, y - h * 0.5, x, y - h * 0.26);
+	c.bezierCurveTo(x + s * 0.22, y - h * 0.5, x + s * 0.5, y - h * 0.42, x + s * 0.5, y - h * 0.17);
+	c.bezierCurveTo(x + s * 0.5, y + h * 0.08, x + s * 0.08, y + h * 0.3, x, y + h * 0.42);
+	c.closePath();
+}
+function heart(c: Ctx, x: number, y: number, s: number, fill: string | null, stroke = INK) {
+	heartPath(c, x, y, s);
+	if (fill) { c.fillStyle = fill; c.fill(); }
+	else { c.strokeStyle = stroke; c.lineWidth = 2.5; c.stroke(); }
+}
+function bubble(c: Ctx, x: number, y: number, r: number, color = INK) {
+	c.strokeStyle = color;
+	c.lineWidth = 2.5;
+	c.beginPath();
+	c.arc(x, y, r, Math.PI * 0.75, Math.PI * 2.55);
+	c.lineTo(x - r * 1.05, y + r * 1.05);
+	c.closePath();
+	c.stroke();
+}
+function plane(c: Ctx, x: number, y: number, r: number, color = INK) {
+	c.strokeStyle = color;
+	c.lineWidth = 2.5;
+	c.lineJoin = 'round';
+	c.beginPath();
+	c.moveTo(x - r, y - r * 0.2); c.lineTo(x + r, y - r); c.lineTo(x + r * 0.2, y + r); c.lineTo(x - r * 0.05, y + r * 0.1);
+	c.closePath();
+	c.stroke();
+}
+function avatar(c: Ctx, x: number, y: number, r: number, fill: string, letter: string, ring = false) {
+	if (ring) {
+		const g = c.createLinearGradient(x - r, y + r, x + r, y - r);
+		g.addColorStop(0, AMBER);
+		g.addColorStop(0.5, RED);
+		g.addColorStop(1, '#b0309a');
+		c.strokeStyle = g;
+		c.lineWidth = 3.5;
+		c.beginPath(); c.arc(x, y, r + 5, 0, Math.PI * 2); c.stroke();
+	}
+	c.fillStyle = fill;
+	c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+	text(c, letter, x, y + r * 0.36, r, '#fff', 700, 'center');
+}
+function tick(c: Ctx, x: number, y: number, r: number) {
+	c.fillStyle = '#4c9bff';
+	c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+	c.strokeStyle = '#fff';
+	c.lineWidth = r * 0.28;
+	c.beginPath(); c.moveTo(x - r * 0.45, y); c.lineTo(x - r * 0.1, y + r * 0.35); c.lineTo(x + r * 0.5, y - r * 0.35); c.stroke();
+}
+function statusBar(c: Ctx, w: number) {
+	text(c, '9:41', 34, 44, 18, INK, 600);
+	box(c, w / 2 - 56, 16, 112, 32, 16, '#000');
+	box(c, w - 70, 30, 32, 15, 4, undefined, INK2);
+	c.fillStyle = INK;
+	c.fillRect(w - 67, 33, 21, 9);
+}
+/** Ceylon tea hills at dawn, for photos and reels. */
+function hills(c: Ctx, x: number, y: number, w: number, h: number, t: number) {
+	c.save();
+	c.beginPath();
+	c.rect(x, y, w, h);
+	c.clip();
+	const sky = c.createLinearGradient(0, y, 0, y + h);
+	sky.addColorStop(0, '#f5c99b');
+	sky.addColorStop(0.5, '#a9c7b3');
+	sky.addColorStop(1, '#173d2a');
+	c.fillStyle = sky;
+	c.fillRect(x, y, w, h);
+	c.fillStyle = 'rgba(255,243,222,0.95)';
+	c.beginPath(); c.arc(x + w * 0.7, y + h * 0.3, h * 0.08, 0, Math.PI * 2); c.fill();
+	for (let k = 0; k < 4; k++) {
+		c.fillStyle = ['#6aa47c', '#47835f', '#2d6448', '#1b4532'][k];
+		c.beginPath();
+		c.moveTo(x, y + h);
+		for (let px = 0; px <= w + 14; px += 14) c.lineTo(x + px, y + h * (0.4 + k * 0.14) + Math.sin(px * 0.012 + k * 1.9 + t * 0.12) * h * 0.06);
+		c.lineTo(x + w, y + h);
+		c.fill();
+	}
+	// rows of tea bushes on the nearest slope
+	c.strokeStyle = 'rgba(12,40,26,0.55)';
+	c.lineWidth = 3;
+	for (let r = 0; r < 7; r++) {
+		const yy = y + h * (0.8 + r * 0.033);
+		c.beginPath(); c.moveTo(x - 10, yy); c.quadraticCurveTo(x + w / 2, yy - h * 0.05, x + w + 10, yy + h * 0.015); c.stroke();
+	}
+	// morning mist
+	const mist = c.createLinearGradient(0, y + h * 0.45, 0, y + h * 0.65);
+	mist.addColorStop(0, 'rgba(255,255,255,0)');
+	mist.addColorStop(0.5, `rgba(255,255,255,${0.18 + 0.06 * Math.sin(t * 0.5)})`);
+	mist.addColorStop(1, 'rgba(255,255,255,0)');
+	c.fillStyle = mist;
+	c.fillRect(x, y + h * 0.45, w, h * 0.2);
+	c.restore();
+}
+/** The tea box, drawn small inside other pictures. */
+function teaBoxAt(c: Ctx, x: number, y: number, bw: number) {
+	const bh = bw * 1.65;
+	c.save();
+	c.translate(x, y);
+	c.fillStyle = 'rgba(0,0,0,0.35)';
+	c.beginPath(); c.ellipse(bw / 2, bh, bw * 0.62, bw * 0.12, 0, 0, Math.PI * 2); c.fill();
+	c.scale(bw / 400, bh / 660);
+	teaBox(c, 0, 400, 660);
+	c.restore();
+}
+function cup(c: Ctx, x: number, y: number, r: number, t: number, tea = '#8a3b12') {
+	c.fillStyle = 'rgba(0,0,0,0.3)';
+	c.beginPath(); c.ellipse(x, y + r * 0.95, r * 1.3, r * 0.25, 0, 0, Math.PI * 2); c.fill();
+	c.fillStyle = '#f6f1e6';
+	c.beginPath(); c.moveTo(x - r, y); c.quadraticCurveTo(x - r, y + r, x, y + r); c.quadraticCurveTo(x + r, y + r, x + r, y); c.closePath(); c.fill();
+	c.strokeStyle = '#f6f1e6';
+	c.lineWidth = r * 0.14;
+	c.beginPath(); c.arc(x + r * 1.05, y + r * 0.35, r * 0.28, -1.4, 1.6); c.stroke();
+	c.fillStyle = tea;
+	c.beginPath(); c.ellipse(x, y, r * 0.92, r * 0.22, 0, 0, Math.PI * 2); c.fill();
+	// steam
+	c.strokeStyle = 'rgba(255,255,255,0.35)';
+	c.lineWidth = r * 0.08;
+	for (let k = 0; k < 3; k++) {
+		const sx = x - r * 0.4 + k * r * 0.4;
+		c.beginPath();
+		for (let j = 0; j <= 12; j++) {
+			const yy = y - r * 0.2 - j * r * 0.11;
+			const xx = sx + Math.sin(j * 0.6 + t * 2 + k) * r * 0.12;
+			if (j === 0) c.moveTo(xx, yy); else c.lineTo(xx, yy);
+		}
+		c.stroke();
+	}
+}
+
+/** A photo post in a feed, liked as you watch. */
+const post0: Paint = (c, t, w, h) => {
+	c.fillStyle = '#000';
+	c.fillRect(0, 0, w, h);
+	statusBar(c, w);
+	text(c, 'Feed', 28, 106, 28, INK, 700);
+	heart(c, w - 96, 96, 28, null);
+	plane(c, w - 44, 96, 13);
+	avatar(c, 50, 166, 22, TEA, 'K', true);
+	text(c, 'kandyteaco', 86, 162, 18, INK, 600);
+	text(c, 'Kandy, Sri Lanka', 86, 184, 14, INK2);
+	text(c, '•••', w - 28, 168, 18, INK, 700, 'right');
+	const iy = 206, ih = 450;
+	hills(c, 0, iy, w, ih, t);
+	const k = (t % 4) / 4;
+	if (k < 0.32) {
+		c.globalAlpha = 1 - clamp((k - 0.2) / 0.12);
+		heart(c, w / 2, iy + ih / 2, 80 + ease(k / 0.1) * 80, '#fff');
+		c.globalAlpha = 1;
+	}
+	heart(c, 40, 700, 32, k > 0.04 ? RED : null);
+	bubble(c, 96, 700, 14);
+	plane(c, 150, 700, 14);
+	const likes = 12480 + Math.floor((t % 120) * 11);
+	text(c, `${fmt(likes)} likes`, 24, 756, 18, INK, 600);
+	text(c, 'kandyteaco', 24, 788, 17, INK, 600);
+	text(c, 'First flush is in. Picked at dawn', 128, 788, 17, INK);
+	text(c, 'in the hills above Kandy.', 24, 814, 17, INK);
+	text(c, 'View all 318 comments', 24, 848, 16, INK3);
+	text(c, '2 hours ago', 24, 876, 13, INK3);
+};
+
+/** A short video: the tea box, steaming, with the view count climbing. */
+const post1: Paint = (c, t, w, h) => {
+	const g = c.createLinearGradient(0, 0, 0, h);
+	g.addColorStop(0, '#2a4a3a');
+	g.addColorStop(0.6, '#13281e');
+	g.addColorStop(1, '#070d0a');
+	c.fillStyle = g;
+	c.fillRect(0, 0, w, h);
+	// soft light behind the product
+	const r = c.createRadialGradient(w / 2, 420, 10, w / 2, 420, 300);
+	r.addColorStop(0, 'rgba(255,214,160,0.45)');
+	r.addColorStop(1, 'rgba(255,214,160,0)');
+	c.fillStyle = r;
+	c.fillRect(0, 0, w, h);
+	c.fillStyle = '#3b2a1f';
+	c.fillRect(0, 560, w, 380);
+	const bob = Math.sin(t * 1.4) * 6;
+	teaBoxAt(c, 92, 250 + bob, 160);
+	cup(c, 320, 520, 52, t);
+	statusBar(c, w);
+	text(c, 'Reels', 28, 104, 26, INK, 700);
+	// the rail of actions
+	const rx = w - 46;
+	heart(c, rx, 470, 40, RED);
+	text(c, '48.2K', rx, 512, 15, INK, 600, 'center');
+	bubble(c, rx, 572, 17);
+	text(c, '1,204', rx, 612, 15, INK, 600, 'center');
+	plane(c, rx, 664, 17);
+	text(c, '3,310', rx, 704, 15, INK, 600, 'center');
+	avatar(c, 46, 760, 20, TEA, 'K');
+	text(c, 'kandyteaco', 78, 767, 18, INK, 600);
+	box(c, 196, 744, 76, 32, 9, undefined, INK2);
+	text(c, 'Follow', 234, 766, 15, INK, 600, 'center');
+	text(c, 'Avurudu gift box, packed at the estate', 24, 812, 16, INK);
+	// views, counting up
+	const views = 612000 + Math.floor((t % 60) * 340);
+	c.fillStyle = INK;
+	c.beginPath(); c.moveTo(24, 838); c.lineTo(24, 858); c.lineTo(40, 848); c.closePath(); c.fill();
+	text(c, `${fmt(views)} views`, 50, 856, 16, INK, 600);
+	// playback bar
+	c.fillStyle = 'rgba(242,238,231,0.25)';
+	c.fillRect(0, h - 8, w, 4);
+	c.fillStyle = INK;
+	c.fillRect(0, h - 8, w * ((t % 9) / 9), 4);
+};
+
+/** A story with a poll, the votes coming in. */
+const post2: Paint = (c, t, w, h) => {
+	const g = c.createLinearGradient(0, 0, w, h);
+	g.addColorStop(0, '#5b2a1a');
+	g.addColorStop(0.55, '#2b1a14');
+	g.addColorStop(1, '#0d2a1d');
+	c.fillStyle = g;
+	c.fillRect(0, 0, w, h);
+	// progress segments
+	const seg = (t % 15) / 5;
+	for (let i = 0; i < 3; i++) {
+		box(c, 16 + i * ((w - 40) / 3 + 4), 64, (w - 40) / 3, 4, 2, 'rgba(242,238,231,0.3)');
+		const f = clamp(seg - i);
+		if (f > 0) box(c, 16 + i * ((w - 40) / 3 + 4), 64, ((w - 40) / 3) * f, 4, 2, INK);
+	}
+	avatar(c, 44, 108, 18, TEA, 'K');
+	text(c, 'kandyteaco', 72, 114, 17, INK, 600);
+	text(c, '2h', 176, 114, 15, INK2);
+	cup(c, 150, 360, 62, t, '#3a1608');
+	cup(c, 310, 380, 56, t + 1, '#9a8a2a');
+	// the poll sticker
+	const py = 520;
+	box(c, 44, py, w - 88, 250, 22, '#fbf7ee');
+	text(c, 'Black or green?', w / 2, py + 58, 28, '#13201a', 700, 'center');
+	const k = ease(((t % 10) - 1) / 3);
+	const opts: Array<[string, number]> = [['Black', 64], ['Green', 36]];
+	opts.forEach(([label, pct], i) => {
+		const y = py + 94 + i * 70;
+		box(c, 70, y, w - 140, 52, 14, '#ece6d8');
+		box(c, 70, y, Math.max(28, (w - 140) * (pct / 100) * k), 52, 14, i === 0 ? RED : TEA);
+		text(c, label, 90, y + 34, 19, i === 0 || k > 0.5 ? '#fff' : '#13201a', 600);
+		text(c, `${Math.round(pct * k)}%`, w - 90, y + 34, 19, '#13201a', 700, 'right');
+	});
+	text(c, `${fmt(Math.round(1862 * k))} votes`, w / 2, py + 236, 14, '#5b574e', 500, 'center');
+	box(c, 24, h - 86, w - 110, 52, 26, undefined, 'rgba(242,238,231,0.55)');
+	text(c, 'Send message', 48, h - 53, 16, INK2);
+	heart(c, w - 50, h - 60, 30, null);
+};
+
+/** A creator's profile and the post they made with the brand. */
+const post3: Paint = (c, t, w, h) => {
+	c.fillStyle = '#000';
+	c.fillRect(0, 0, w, h);
+	statusBar(c, w);
+	avatar(c, 78, 150, 46, '#c45a3c', 'N', true);
+	text(c, 'nimmi.eats', 146, 134, 22, INK, 700);
+	tick(c, 268, 127, 10);
+	text(c, 'Food & travel · Colombo', 146, 162, 15, INK2);
+	const stats: Array<[string, string]> = [['1,140', 'posts'], ['248K', 'followers'], ['612', 'following']];
+	stats.forEach(([n, l], i) => {
+		text(c, n, 70 + i * 140, 240, 22, INK, 700, 'center');
+		text(c, l, 70 + i * 140, 264, 14, INK2, 400, 'center');
+	});
+	box(c, 24, 290, w - 48, 44, 10, '#1d1d24');
+	text(c, 'Following', w / 2, 319, 16, INK, 600, 'center');
+	text(c, 'Paid partnership with kandyteaco', 24, 372, 15, INK2, 500);
+	// the post: morning tea with the box
+	const iy = 388, ih = 400;
+	const g = c.createLinearGradient(0, iy, 0, iy + ih);
+	g.addColorStop(0, '#e9d6b8');
+	g.addColorStop(1, '#a8805a');
+	c.fillStyle = g;
+	c.fillRect(0, iy, w, ih);
+	c.fillStyle = '#7a5235';
+	c.fillRect(0, iy + ih * 0.66, w, ih * 0.34);
+	teaBoxAt(c, 60, iy + 70, 130);
+	cup(c, 300, iy + 250, 58, t);
+	const liked = (t % 5) > 1.2;
+	heart(c, 40, iy + ih + 42, 32, liked ? RED : null);
+	bubble(c, 96, iy + ih + 42, 14);
+	text(c, `${fmt(24900 + Math.floor((t % 90) * 23))} likes`, 24, iy + ih + 96, 18, INK, 600);
+	text(c, 'Morning ritual, sorted.', 24, iy + ih + 126, 17, INK);
+};
+
+/** A sponsored post that starts a WhatsApp chat, and the lead it brings in. */
+const post4: Paint = (c, t, w, h) => {
+	c.fillStyle = '#000';
+	c.fillRect(0, 0, w, h);
+	statusBar(c, w);
+	avatar(c, 46, 112, 22, TEA, 'K');
+	text(c, 'kandyteaco', 82, 108, 18, INK, 600);
+	text(c, 'Sponsored', 82, 130, 14, INK2);
+	const iy = 154, ih = 470;
+	const g = c.createLinearGradient(0, iy, 0, iy + ih);
+	g.addColorStop(0, TEA);
+	g.addColorStop(1, TEA_DEEP);
+	c.fillStyle = g;
+	c.fillRect(0, iy, w, ih);
+	c.strokeStyle = GOLD;
+	c.lineWidth = 2;
+	c.strokeRect(18, iy + 18, w - 36, ih - 36);
+	text(c, 'AVURUDU OFFER', w / 2, iy + 70, 18, GOLD, 600, 'center');
+	text(c, '20% off', w / 2, iy + 140, 64, CREAM, 700, 'center');
+	text(c, 'gift boxes, this week only', w / 2, iy + 178, 18, CREAM, 400, 'center');
+	teaBoxAt(c, w / 2 - 70, iy + 210, 140);
+	// call to action
+	box(c, 0, iy + ih, w, 64, 0, '#1f2a24');
+	text(c, 'Send WhatsApp message', 24, iy + ih + 40, 18, INK, 600);
+	c.strokeStyle = INK;
+	c.lineWidth = 2.5;
+	c.beginPath(); c.moveTo(w - 38, iy + ih + 24); c.lineTo(w - 26, iy + ih + 33); c.lineTo(w - 38, iy + ih + 42); c.stroke();
+	heart(c, 40, iy + ih + 110, 30, null);
+	bubble(c, 94, iy + ih + 110, 13);
+	text(c, '3,204 likes · 286 comments', 24, iy + ih + 160, 16, INK2);
+	// a new lead slides in
+	const k = (t % 6) / 6;
+	const show = ease(k / 0.1) * (1 - ease((k - 0.75) / 0.1));
+	if (show > 0.01) {
+		const y = 40 + (1 - show) * -90;
+		c.globalAlpha = show;
+		box(c, 16, y, w - 32, 70, 16, 'rgba(30,30,36,0.96)', 'rgba(242,238,231,0.18)');
+		c.fillStyle = GREEN;
+		c.beginPath(); c.arc(50, y + 35, 14, 0, Math.PI * 2); c.fill();
+		text(c, 'New lead · WhatsApp', 76, y + 30, 16, INK, 600);
+		text(c, 'Saved to Nawora CRM', 76, y + 52, 14, INK2);
+		c.globalAlpha = 1;
+	}
+};
+
+const COMMENTS: Array<[string, string, string, boolean]> = [
+	['D', 'dilan.k', 'Do you deliver to Galle?', false],
+	['K', 'kandyteaco', 'Yes, island-wide in 2 days.', true],
+	['S', 'sachi_r', 'Ordered two gift boxes!', false],
+	['A', 'amaya.p', 'Best tea I have had this year', false],
+	['K', 'kasun.w', 'Price for 10 boxes?', false],
+	['K', 'kandyteaco', 'Sent you a WhatsApp message.', true],
+	['M', 'malsha.d', 'That packaging though', false],
+	['R', 'ruwan.b', 'Gifted these to my team', false],
+];
+/** Comments arriving under a post, answered by the brand. */
+const post5: Paint = (c, t, w, h) => {
+	c.fillStyle = '#000';
+	c.fillRect(0, 0, w, h);
+	statusBar(c, w);
+	hills(c, 0, 70, w, 200, t);
+	box(c, 0, 250, w, h - 250, 24, '#121217');
+	box(c, w / 2 - 30, 264, 60, 5, 3, 'rgba(242,238,231,0.3)');
+	text(c, 'Comments', w / 2, 306, 19, INK, 700, 'center');
+	const step = (t % 16) / 2;
+	const n = Math.floor(step);
+	const f = ease((step - n) / 0.4);
+	for (let k = 0; k < 6; k++) {
+		const ci = (n + k) % COMMENTS.length;
+		const [l, name, msg, brandReply] = COMMENTS[ci];
+		const y = 350 + k * 92 - f * 92;
+		if (y < 320 || y > h - 120) continue;
+		c.globalAlpha = Math.min(1, (y - 320) / 40, (h - 120 - y) / 60);
+		avatar(c, 46, y + 10, 20, brandReply ? TEA : ['#5b6cff', '#c45a3c', '#8a5cf0', '#2f8f6a'][ci % 4], l);
+		text(c, name, 80, y + 4, 15, INK, 600);
+		if (brandReply) tick(c, 80 + c.measureText(name).width + 12, y - 1, 7);
+		text(c, msg, 80, y + 28, 16, INK);
+		heart(c, w - 34, y + 12, 16, ci % 3 === 0 ? RED : null, INK3);
+	}
+	c.globalAlpha = 1;
+	box(c, 16, h - 80, w - 32, 52, 26, '#1d1d24');
+	text(c, 'Add a comment', 40, h - 47, 16, INK3);
+};
+
+/** A creator going live with the product: what their phone shows. */
+const creator: Paint = (c, t, w, h) => {
+	const g = c.createLinearGradient(0, 0, 0, h);
+	g.addColorStop(0, '#d8b48a');
+	g.addColorStop(0.55, '#9c6b45');
+	g.addColorStop(1, '#3a2416');
+	c.fillStyle = g;
+	c.fillRect(0, 0, w, h);
+	const glow = c.createRadialGradient(w * 0.3, 260, 20, w * 0.3, 260, 360);
+	glow.addColorStop(0, 'rgba(255,240,220,0.5)');
+	glow.addColorStop(1, 'rgba(255,240,220,0)');
+	c.fillStyle = glow;
+	c.fillRect(0, 0, w, h);
+	c.fillStyle = '#5a3a24';
+	c.fillRect(0, 600, w, h - 600);
+	teaBoxAt(c, 70, 330 + Math.sin(t * 0.8) * 4, 150);
+	cup(c, 320, 590, 58, t);
+	// live badge, viewers, recording time
+	box(c, 20, 60, 64, 30, 6, RED);
+	text(c, 'LIVE', 52, 81, 15, '#fff', 700, 'center');
+	box(c, 92, 60, 92, 30, 6, 'rgba(0,0,0,0.45)');
+	text(c, `${(2.4 + Math.sin(t * 0.3) * 0.05).toFixed(1)}K`, 150, 81, 15, '#fff', 600, 'center');
+	c.strokeStyle = '#fff';
+	c.lineWidth = 2;
+	c.beginPath(); c.ellipse(112, 75, 9, 6, 0, 0, Math.PI * 2); c.stroke();
+	const sec = 14 + Math.floor(t % 46);
+	c.fillStyle = `rgba(225,37,27,${0.5 + 0.5 * Math.sin(t * 6)})`;
+	c.beginPath(); c.arc(w - 128, 75, 6, 0, Math.PI * 2); c.fill();
+	text(c, `REC 00:${String(sec).padStart(2, '0')}`, w - 24, 81, 16, '#fff', 600, 'right');
+	// comments drifting up from the bottom
+	const lines = ['sachi_r  that colour!', 'dilan.k  price?', 'amaya.p  ordering now', 'kasun.w  island-wide?', 'nethmi  so good'];
+	const s = (t % 10) / 2;
+	for (let k = 0; k < 4; k++) {
+		const idx = (Math.floor(s) + k) % lines.length;
+		const y = h - 170 - k * 40 - (s % 1) * 40;
+		c.globalAlpha = clamp(1 - k * 0.28 - (s % 1) * 0.28);
+		box(c, 18, y - 24, 250, 32, 16, 'rgba(0,0,0,0.4)');
+		text(c, lines[idx], 32, y - 2, 15, '#fff', 500);
+	}
+	c.globalAlpha = 1;
+	// hearts floating up the right side
+	for (let k = 0; k < 9; k++) {
+		const f = (t * 0.32 + k / 9) % 1;
+		const x = w - 60 + Math.sin(f * 9 + k) * 22;
+		const y = h - 150 - f * 520;
+		c.globalAlpha = Math.sin(f * Math.PI);
+		heart(c, x, y, 26 + (k % 3) * 6, [RED, PINK, '#fff'][k % 3]);
+	}
+	c.globalAlpha = 1;
+	c.strokeStyle = '#fff';
+	c.lineWidth = 5;
+	c.beginPath(); c.arc(w / 2, h - 70, 32, 0, Math.PI * 2); c.stroke();
+	c.fillStyle = RED;
+	box(c, w / 2 - 13, h - 83, 26, 26, 6, RED);
+};
+
+const CHANNELS: Array<[string, number, string]> = [
+	['Instagram', 712, PINK], ['Facebook', 538, '#5b8def'], ['TikTok', 296, INK], ['Google Ads', 248, AMBER], ['Creators', 126, GOLD],
+];
+const DAY_LEADS = [62, 78, 85, 96, 110, 104, 126, 138, 150, 158, 166, 182, 228, 237]; // sums to 1,920
+/** The campaign dashboard: one launch across every channel, and what it earned. */
+const campaign: Paint = (c, t, w, h) => {
+	chrome(c, w, h, 'Campaigns', 'Avurudu launch · Kandy Tea Co.', t);
+	const loop = t % 12;
+	const kpis: Array<[string, string, string]> = [
+		['Reach', '1.24M', '+38%'], ['Engagement', '6.8%', '+2.1 pts'], ['Leads', fmt(Math.round(1920 * ease(loop / 2.5))), '+64%'],
+		['Cost per lead', 'LKR 142', '-22%'], ['ROAS', '4.6×', 'LKR 1.25M'],
+	];
+	const tw = (w - 60 - 4 * 12) / 5;
+	kpis.forEach(([l, v, d], i) => {
+		const x = 30 + i * (tw + 12);
+		box(c, x, 76, tw, 96, 12, i === 4 ? 'rgba(225,37,27,0.14)' : PANEL, i === 4 ? 'rgba(225,37,27,0.5)' : undefined);
+		text(c, l, x + 16, 102, 14, INK2);
+		text(c, v, x + 16, 140, 28, INK, 600);
+		text(c, d, x + 16, 162, 13, i === 4 ? INK2 : GREEN, 500);
+	});
+	// leads per day
+	box(c, 30, 188, 560, 382, 12, PANEL);
+	text(c, 'Leads per day', 50, 220, 16, INK, 600);
+	text(c, 'Spend LKR 272,640', 570, 220, 14, INK3, 400, 'right');
+	const max = 240, bx = 56, by = 540, bw = 30, gap = 6.5;
+	DAY_LEADS.forEach((v, i) => {
+		const k = ease((loop - 0.2 - i * 0.08) / 0.8);
+		const bh = (v / max) * 270 * k;
+		box(c, bx + i * (bw + gap), by - bh, bw, bh, 5, i >= 12 ? RED : 'rgba(242,238,231,0.32)');
+	});
+	// running total
+	c.strokeStyle = GREEN;
+	c.lineWidth = 2.5;
+	c.beginPath();
+	let sum = 0;
+	DAY_LEADS.forEach((v, i) => {
+		sum += v;
+		const x = bx + i * (bw + gap) + bw / 2, y = by - (sum / 1920) * 270;
+		const k = clamp((loop - 1.2) / 1.6) * DAY_LEADS.length;
+		if (i > k) return;
+		if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+	});
+	c.stroke();
+	text(c, 'Day 1', bx, by + 22, 12, INK3);
+	text(c, 'Day 14', bx + 13 * (bw + gap) + bw, by + 22, 12, INK3, 400, 'right');
+	// leads by channel
+	box(c, 606, 188, 324, 382, 12, PANEL);
+	text(c, 'Leads by channel', 626, 220, 16, INK, 600);
+	CHANNELS.forEach(([n, v, col], i) => {
+		const y = 262 + i * 50;
+		const k = ease((loop - 0.6 - i * 0.12) / 1);
+		text(c, n, 626, y, 15, INK2);
+		text(c, fmt(Math.round(v * k)), 910, y, 15, INK, 600, 'right');
+		box(c, 626, y + 10, 284, 8, 4, 'rgba(242,238,231,0.08)');
+		box(c, 626, y + 10, Math.max(8, 284 * (v / 712) * k), 8, 4, col);
+	});
+	// every lead goes to the CRM
+	const f = (t % 3) / 3;
+	box(c, 626, 516, 284, 38, 19, 'rgba(61,220,132,0.12)', 'rgba(61,220,132,0.45)');
+	c.fillStyle = GREEN;
+	c.beginPath(); c.arc(646 + f * 244, 535, 5, 0, Math.PI * 2); c.fill();
+	text(c, 'Every lead → Nawora CRM', 768, 541, 14, GREEN, 600, 'center');
+};
+
+/** A search for the client's product: an AI answer that cites them, and the top result. */
+const search: Paint = (c, t, w, h) => {
+	c.fillStyle = '#0e0f13';
+	c.fillRect(0, 0, w, h);
+	const loop = t % 12;
+	const q = 'ceylon tea gift box';
+	const typed = q.slice(0, Math.floor(clamp(loop / 1.6) * q.length));
+	box(c, 30, 24, w - 60, 52, 26, '#1b1c22', 'rgba(242,238,231,0.12)');
+	c.strokeStyle = INK2;
+	c.lineWidth = 2.5;
+	c.beginPath(); c.arc(62, 48, 9, 0, Math.PI * 2); c.moveTo(69, 55); c.lineTo(76, 62); c.stroke();
+	text(c, typed, 92, 57, 19, INK);
+	if (loop < 1.8 && Math.sin(t * 10) > 0) { c.fillStyle = INK; font(c, 19); c.fillRect(92 + c.measureText(typed).width + 3, 38, 2, 24); }
+	['All', 'Images', 'Shopping', 'Maps'].forEach((s, i) => text(c, s, 60 + i * 96, 108, 15, i === 0 ? INK : INK3, i === 0 ? 600 : 400));
+	c.fillStyle = INK;
+	c.fillRect(48, 118, 46, 2);
+	const show = ease((loop - 1.9) / 0.8);
+	c.globalAlpha = show;
+	// the AI answer
+	box(c, 30, 136, 620, 200, 16, 'rgba(138,180,255,0.07)', 'rgba(138,180,255,0.25)');
+	c.fillStyle = LINK;
+	c.beginPath();
+	const sx = 58, sy = 166;
+	c.moveTo(sx, sy - 12); c.quadraticCurveTo(sx + 2, sy - 2, sx + 12, sy); c.quadraticCurveTo(sx + 2, sy + 2, sx, sy + 12);
+	c.quadraticCurveTo(sx - 2, sy + 2, sx - 12, sy); c.quadraticCurveTo(sx - 2, sy - 2, sx, sy - 12);
+	c.fill();
+	text(c, 'AI overview', 80, 172, 16, INK, 600);
+	const lines = [
+		'For a Ceylon tea gift box, Kandy Tea Co. packs single-estate',
+		'teas at source, with island-wide delivery in two days. Their',
+		'Avurudu gift box is a popular choice for corporate gifting.',
+	];
+	lines.forEach((s, i) => text(c, s, 52, 210 + i * 28, 16, i === 0 ? INK : INK2));
+	box(c, 52, 288, 150, 30, 15, 'rgba(138,180,255,0.16)');
+	text(c, 'kandyteaco.lk', 127, 308, 14, LINK, 600, 'center');
+	box(c, 212, 288, 120, 30, 15, 'rgba(242,238,231,0.06)');
+	text(c, '+2 sources', 272, 308, 14, INK3, 500, 'center');
+	// the first result, and its climb
+	const ry = 360;
+	box(c, 30, ry, 620, 118, 14, 'rgba(242,238,231,0.03)');
+	avatar(c, 60, ry + 34, 14, TEA, 'K');
+	text(c, 'Kandy Tea Co.', 86, ry + 30, 15, INK, 600);
+	text(c, 'kandyteaco.lk › gift-boxes', 86, ry + 50, 13, INK3);
+	text(c, 'Ceylon Tea Gift Boxes · Packed at the Estate', 46, ry + 84, 20, LINK, 500);
+	text(c, 'Single-estate black and green teas in a gift box. Island-wide delivery.', 46, ry + 108, 14, INK2);
+	box(c, 560, ry + 16, 76, 30, 15, 'rgba(61,220,132,0.14)');
+	text(c, '#1 ↑4', 598, ry + 36, 14, GREEN, 700, 'center');
+	for (let i = 0; i < 2; i++) {
+		const y = ry + 140 + i * 46;
+		box(c, 46, y, 220 - i * 40, 10, 5, 'rgba(242,238,231,0.12)');
+		box(c, 46, y + 18, 480 - i * 60, 8, 4, 'rgba(242,238,231,0.06)');
+	}
+	// what it brings in
+	box(c, 670, 136, 260, 196, 16, PANEL);
+	text(c, 'Organic clicks', 690, 168, 15, INK2);
+	text(c, '+218%', 690, 212, 34, GREEN, 600);
+	c.strokeStyle = GREEN;
+	c.lineWidth = 2.5;
+	c.beginPath();
+	for (let i = 0; i <= 20; i++) {
+		const x = 690 + i * 11, y = 310 - Math.pow(i / 20, 1.7) * 70 - Math.sin(i * 1.3) * 4;
+		if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+	}
+	c.stroke();
+	box(c, 670, 348, 260, 130, 16, PANEL);
+	text(c, 'Business profile', 690, 380, 15, INK2);
+	text(c, '4.9', 690, 428, 34, INK, 600);
+	for (let i = 0; i < 5; i++) {
+		const cx = 760 + i * 30, cy = 416;
+		c.fillStyle = AMBER;
+		c.beginPath();
+		for (let k = 0; k < 10; k++) {
+			const a = -Math.PI / 2 + (k * Math.PI) / 5, r = k % 2 ? 5 : 12;
+			c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+		}
+		c.closePath();
+		c.fill();
+	}
+	text(c, '312 reviews', 690, 458, 14, INK3);
+	c.globalAlpha = 1;
+};
+
 /* design station -------------------------------------------------------------- */
 
-/** The Nawora initial as a dot grid: 5 columns × 7 rows. */
-const N_DOTS = (() => {
-	const out: Array<[number, number]> = [];
-	for (let r = 0; r < 7; r++) for (let col = 0; col < 5; col++) {
-		const diag = Math.abs(col - (r * 4) / 6) < 0.55;
-		if (col === 0 || col === 4 || diag) out.push([col, r]);
+/* the brand artboard: the real mark, built dot by dot, and the identity around it */
+
+let wordPaths: [Path2D, Path2D] | null = null;
+const words = () => (wordPaths ??= [new Path2D(WORDMARK), new Path2D(WORDMARK_TAG)]);
+
+const THREAD_ORDER = LOGO_THREAD_ORDER;
+
+/** Draws the mark at (x, y), cell size `cell`; `k` (0..1) builds it dot by dot in thread order. */
+export function drawMark(c: Ctx, x: number, y: number, cell: number, k = 1, ghosts = true) {
+	const full = cell * LOGO_DOT_FILL;
+	if (ghosts) {
+		c.fillStyle = 'rgba(250,248,245,0.16)';
+		LOGO_RADII.forEach((r, i) => {
+			if (r > 0) return;
+			c.beginPath();
+			c.arc(x + (i % 7 + 0.5) * cell, y + (Math.floor(i / 7) + 0.5) * cell, full * LOGO_GHOST, 0, Math.PI * 2);
+			c.fill();
+		});
 	}
-	return out;
-})();
+	const n = THREAD_ORDER.length;
+	THREAD_ORDER.forEach((i, j) => {
+		const grow = clamp(k * (n + 4) - j, 0, 1);
+		if (grow <= 0) return;
+		const pop = grow < 1 ? ease(grow) * (1 + 0.25 * Math.sin(grow * Math.PI)) : 1;
+		c.fillStyle = i === LOGO_RED_INDEX ? LOGO_RED : LOGO_PAPER;
+		c.beginPath();
+		c.arc(x + (i % 7 + 0.5) * cell, y + (Math.floor(i / 7) + 0.5) * cell, Math.max(0.1, full * LOGO_RADII[i] * pop), 0, Math.PI * 2);
+		c.fill();
+	});
+}
+
+/** Draws the wordmark with its left edge at x, baseline at y, `width` wide. */
+export function drawWordmark(c: Ctx, x: number, y: number, width: number, color = LOGO_PAPER, tag = true) {
+	const k = width / (WORDMARK_X1 - WORDMARK_X0);
+	const [word, sub] = words();
+	c.save();
+	c.translate(x - WORDMARK_X0 * k, y);
+	c.scale(k, k);
+	c.fillStyle = color;
+	c.fill(word);
+	if (tag) {
+		c.globalAlpha *= 0.74;
+		c.fill(sub);
+	}
+	c.restore();
+}
+
+const ARCHIVO = 'Archivo, "Helvetica Neue", Arial, sans-serif';
+const PLEX = '"IBM Plex Mono", ui-monospace, monospace';
 
 const brand: Paint = (c, t, w, h) => {
-	c.fillStyle = '#0c0c10';
+	c.fillStyle = LOGO_INK;
 	c.fillRect(0, 0, w, h);
-	// artboard grid
-	c.strokeStyle = 'rgba(242,238,231,0.05)';
+	c.strokeStyle = 'rgba(250,248,245,0.045)';
 	c.lineWidth = 1;
 	for (let x = 0; x < w; x += 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
 	for (let y = 0; y < h; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
-	text(c, 'Brand identity · Artboard 01', 34, 46, 16, INK3, 500);
-	// construction circles and the dotted N, dot by dot
-	const ox = 120, oy = 150, step = 62;
-	c.strokeStyle = 'rgba(255,58,38,0.35)';
-	c.setLineDash([6, 6]);
-	c.beginPath(); c.arc(ox + 2 * step, oy + 3 * step, 3.6 * step, 0, Math.PI * 2); c.stroke();
-	c.beginPath(); c.rect(ox - 30, oy - 30, 4 * step + 60, 6 * step + 60); c.stroke();
+	c.font = `500 15px ${PLEX}`;
+	c.fillStyle = 'rgba(250,248,245,0.45)';
+	c.textAlign = 'left';
+	c.fillText('BRAND IDENTITY · NAWORA INNOVATIONS', 40, 48);
+	c.textAlign = 'right';
+	c.fillText('ARTBOARD 01 · MARK', w - 40, 48);
+
+	// the mark on its construction grid, built in the order the thread runs
+	const loop = t % 14;
+	const build = clamp(loop / 5);
+	const cell = 64, ox = 70, oy = 110;
+	c.strokeStyle = 'rgba(250,248,245,0.1)';
+	for (let i = 0; i <= 7; i++) {
+		c.beginPath(); c.moveTo(ox + i * cell, oy); c.lineTo(ox + i * cell, oy + 7 * cell); c.stroke();
+		c.beginPath(); c.moveTo(ox, oy + i * cell); c.lineTo(ox + 7 * cell, oy + i * cell); c.stroke();
+	}
+	// the diagonal's guide and two construction circles
+	c.strokeStyle = 'rgba(225,37,27,0.55)';
+	c.setLineDash([7, 7]);
+	c.beginPath(); c.moveTo(ox + 2.5 * cell, oy + 0.5 * cell); c.lineTo(ox + 4.5 * cell, oy + 6.5 * cell); c.stroke();
+	c.beginPath(); c.arc(ox + 3.5 * cell, oy + 3.5 * cell, cell * 3.5, 0, Math.PI * 2); c.stroke();
 	c.setLineDash([]);
-	const shown = Math.floor(((t % 10) / 5) * N_DOTS.length);
-	N_DOTS.forEach(([col, r], i) => {
-		const on = i < shown;
-		c.fillStyle = on ? (col > 0 && col < 4 ? RED : INK) : 'rgba(242,238,231,0.08)';
-		c.beginPath();
-		c.arc(ox + col * step, oy + r * step, on ? 20 : 18, 0, Math.PI * 2);
-		c.fill();
+	drawMark(c, ox, oy, cell, build);
+	if (build >= 1) {
+		// the halftone: dots shrink toward the ends of the diagonal
+		const show = clamp((loop - 5.4) / 0.6);
+		c.globalAlpha = show;
+		const notes: Array<[number, string]> = [[3 * 7 + 3, 'r 1.00'], [1 * 7 + 3, 'r 0.36'], [6 * 7 + 4, 'r 0.64']];
+		notes.forEach(([i, label]) => {
+			const cx = ox + (i % 7 + 0.5) * cell, cy = oy + (Math.floor(i / 7) + 0.5) * cell;
+			c.strokeStyle = 'rgba(225,37,27,0.9)';
+			c.beginPath(); c.arc(cx, cy, cell * LOGO_DOT_FILL * LOGO_RADII[i] + 5, 0, Math.PI * 2); c.stroke();
+			c.beginPath(); c.moveTo(cx + cell * 0.45, cy); c.lineTo(ox + 7 * cell + 22, cy); c.stroke();
+			c.font = `500 15px ${PLEX}`;
+			c.fillStyle = LOGO_PAPER;
+			c.textAlign = 'left';
+			c.fillText(label, ox + 7 * cell + 28, cy + 5);
+		});
+		// the red dot: where every project starts
+		const red = ox + 6.5 * cell, ry = oy + 0.5 * cell;
+		const pulse = (t * 1.2) % 1;
+		c.strokeStyle = `rgba(225,37,27,${0.8 * (1 - pulse)})`;
+		c.lineWidth = 2;
+		c.beginPath(); c.arc(red, ry, cell * 0.5 + pulse * cell * 0.8, 0, Math.PI * 2); c.stroke();
+		c.lineWidth = 1;
+		c.globalAlpha = 1;
+	}
+	c.font = `500 14px ${PLEX}`;
+	c.fillStyle = 'rgba(250,248,245,0.45)';
+	c.textAlign = 'left';
+	c.fillText('7 × 7 GRID · 14.29 UNIT · HALFTONE DIAGONAL', ox, oy + 7 * cell + 40);
+
+	// the wordmark, its colours as dots, and the typefaces
+	const rx = 690;
+	drawWordmark(c, rx, 190, 450);
+	c.font = `500 14px ${PLEX}`;
+	c.fillStyle = 'rgba(250,248,245,0.45)';
+	c.fillText('COLOUR', rx, 300);
+	const sw: Array<[string, string, string]> = [['Red', LOGO_RED, '#E1251B'], ['Ink', '#13203a', '#081120'], ['Paper', LOGO_PAPER, '#FAF8F5'], ['Gold', LOGO_GOLD, '#C9A227']];
+	sw.forEach(([name, col, hex], i) => {
+		const x = rx + 22 + i * 118, y = 352;
+		c.fillStyle = col;
+		c.beginPath(); c.arc(x, y, 24, 0, Math.PI * 2); c.fill();
+		c.strokeStyle = 'rgba(250,248,245,0.25)';
+		c.beginPath(); c.arc(x, y, 24, 0, Math.PI * 2); c.stroke();
+		c.font = `600 16px ${ARCHIVO}`;
+		c.fillStyle = LOGO_PAPER;
+		c.fillText(name, x - 22, y + 52);
+		c.font = `400 13px ${PLEX}`;
+		c.fillStyle = 'rgba(250,248,245,0.5)';
+		c.fillText(hex, x - 22, y + 72);
 	});
-	text(c, 'Nawora', ox - 20, oy + 6 * step + 110, 64, INK, 700);
-	text(c, 'I N N O V A T I O N S', ox - 16, oy + 6 * step + 146, 18, INK2, 500);
-	// swatches
-	const sx = 640;
-	text(c, 'Colour', sx, 120, 15, INK3, 500);
-	[['Signal red', '#FF3A26', RED], ['Paper', '#F2EEE7', INK], ['Night', '#08080B', '#08080b'], ['Leaf', '#3DDC84', GREEN]].forEach(([n, hex, col], i) => {
-		const x = sx + (i % 2) * 260, y = 140 + Math.floor(i / 2) * 140;
-		box(c, x, y, 110, 110, 14, col, LINE);
-		text(c, n, x + 126, y + 44, 20, INK, 500);
-		text(c, hex, x + 126, y + 72, 16, INK3);
-	});
-	// type specimen
-	text(c, 'Type', sx, 470, 15, INK3, 500);
-	text(c, 'Aa', sx, 600, 130, INK, 300);
-	text(c, 'Geist Light 300', sx + 200, 540, 22, INK, 300);
-	text(c, 'Geist Regular 400', sx + 200, 574, 22, INK, 400);
-	text(c, 'Geist Semibold 600', sx + 200, 608, 22, INK, 600);
+	c.font = `500 14px ${PLEX}`;
+	c.fillStyle = 'rgba(250,248,245,0.45)';
+	c.fillText('TYPE', rx, 486);
+	c.font = `600 104px ${ARCHIVO}`;
+	c.fillStyle = LOGO_PAPER;
+	c.fillText('Aa', rx - 4, 600);
+	c.font = `600 24px ${ARCHIVO}`;
+	c.fillText('Archivo', rx + 160, 548);
+	c.font = `400 17px ${ARCHIVO}`;
+	c.fillStyle = 'rgba(250,248,245,0.7)';
+	c.fillText('Headlines and body', rx + 160, 576);
+	c.font = `400 16px ${PLEX}`;
+	c.fillStyle = 'rgba(250,248,245,0.7)';
+	c.fillText('IBM Plex Mono · labels', rx + 160, 604);
 };
 
 const wire: Paint = (c, t, w, h) => {
@@ -831,10 +1504,22 @@ const teaBox: Paint = (c, _t, w, h) => {
 /* small floating chips -------------------------------------------------------- */
 
 export const CHIPS: Array<[string, string]> = [
-	['+18.6%', GREEN], ['EPF 8%', INK], ['ETF 3%', INK], ['VAT 18%', INK], ['✓ Paid', GREEN],
-	['LKR 4.81M', INK], ['PO-20481', AMBER], ['Low stock', RED], ['Won ✓', GREEN], ['200 OK', GREEN],
-	['APIT', INK], ['Loyalty 5%', INK], ['GRN #3317', INK], ['Quote sent', AMBER],
+	// in the order of the spots they float at: design, build, the ring, proof and print
+	['Brand kit ✓', GREEN], ['24 frames · Figma', INK],
+	['VAT 18%', INK], ['200 OK', GREEN], ['✓ Paid', GREEN],
+	['EPF 8%', INK], ['ETF 3%', INK], ['LKR 4.81M', INK], ['Low stock', RED], ['PO-20481', AMBER], ['+18.6%', GREEN],
+	['Won ✓', GREEN], ['Loyalty 5%', INK], ['Quote sent', AMBER],
+	// marketing, at the grow station
+	['+1,240 followers', GREEN], ['New lead · FB form', AMBER], ['Reel · 612K views', INK],
+	['Rank #1 · Google', GREEN], ['ROAS 4.6×', GREEN], ['WhatsApp enquiry', GREEN],
 ];
+
+/** Width of a chip's canvas for its label, so long labels fit. */
+function chipWidth(label: string) {
+	const c = document.createElement('canvas').getContext('2d')!;
+	font(c, 36, 500);
+	return Math.ceil(c.measureText(label).width + 84 / 2 + 22 + 34);
+}
 
 function chip(label: string, color: string): Paint {
 	return (c, _t, w, h) => {
@@ -863,6 +1548,15 @@ const LIVE: Record<string, [Paint, number, number]> = {
 	phone: [phone, 450, 940],
 	brand: [brand, 1200, 720],
 	wire: [wire, 960, 600],
+	post0: [post0, 450, 940],
+	post1: [post1, 450, 940],
+	post2: [post2, 450, 940],
+	post3: [post3, 450, 940],
+	post4: [post4, 450, 940],
+	post5: [post5, 450, 940],
+	creator: [creator, 450, 940],
+	campaign: [campaign, 960, 600],
+	search: [search, 960, 600],
 };
 const STATIC: Record<string, [Paint, number, number]> = {
 	card: [card, 700, 400],
@@ -878,7 +1572,7 @@ export function painter(kind: string, scale = 1): Painter {
 	let live = kind in LIVE;
 	if (!entry && kind.startsWith('chip:')) {
 		const [label, color] = CHIPS[Number(kind.slice(5))];
-		entry = [chip(label, color), 300, 84];
+		entry = [chip(label, color), chipWidth(label), 84];
 		live = false;
 	}
 	const [paint, w, h] = entry;

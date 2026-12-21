@@ -3,9 +3,10 @@
  * (ThreadHero.astro), the DOM choreography (thread-hero.ts) and the WebGL
  * scene (scene.ts). Pure data: no three.js here, so the page can import it.
  *
- * Seen from above, the thread runs up the left stroke, down the diagonal and
- * up the right stroke of a capital N, the Nawora initial. The camera rides it
- * past five stations and rises at the end to reveal the letter.
+ * The story opens on the Nawora mark, whose red dot becomes the spark. Seen
+ * from above, the thread then runs up the left stroke, down the diagonal and
+ * up the right stroke of a capital N. The camera rides it past six stations,
+ * and at the end the letter it wrote condenses back into the mark.
  *
  *   x: left/right   y: up   z: toward the viewer (the story runs toward -z)
  */
@@ -23,20 +24,40 @@ export interface Beat {
 }
 
 export const BEATS: Beat[] = [
-	{ id: 'intro', short: 'Start', start: 0, end: 0.06, side: 'l' },
-	{ id: 'idea', short: 'The idea', start: 0.065, end: 0.15, side: 'l' },
-	{ id: 'design', short: 'Design', start: 0.155, end: 0.29, side: 'l' },
-	{ id: 'build', short: 'Build', start: 0.3, end: 0.435, side: 'r' },
-	{ id: 'run', short: 'Run', start: 0.47, end: 0.585, side: 'l' },
-	{ id: 'decide', short: 'Decide', start: 0.59, end: 0.68, side: 'r' },
-	{ id: 'proof', short: 'Proof', start: 0.69, end: 0.795, side: 'l' },
-	{ id: 'print', short: 'Print', start: 0.805, end: 0.9, side: 'r' },
-	{ id: 'finale', short: 'One team', start: 0.915, end: 1, side: 'l' },
+	{ id: 'intro', short: 'Start', start: 0, end: 0.045, side: 'l' },
+	{ id: 'idea', short: 'The idea', start: 0.05, end: 0.115, side: 'l' },
+	{ id: 'design', short: 'Design', start: 0.12, end: 0.225, side: 'l' },
+	{ id: 'build', short: 'Build', start: 0.23, end: 0.33, side: 'r' },
+	{ id: 'grow', short: 'Grow', start: 0.335, end: 0.455, side: 'l' },
+	{ id: 'run', short: 'Run', start: 0.465, end: 0.57, side: 'l' },
+	{ id: 'decide', short: 'Decide', start: 0.575, end: 0.665, side: 'r' },
+	{ id: 'proof', short: 'Proof', start: 0.675, end: 0.765, side: 'l' },
+	{ id: 'print', short: 'Print', start: 0.775, end: 0.86, side: 'r' },
+	{ id: 'finale', short: 'One team', start: 0.875, end: 1, side: 'l' },
 ];
+
+/* the mark ------------------------------------------------------------------- */
+
+const SPARK_X = -24;
+/** Size of one cell of the mark in the cold open; its red dot sits on the spark. */
+export const LOGO_CELL = 0.46;
+/** Where cell i (0..48, row by row) of the opening mark sits: upright, facing the camera. */
+export function logoCell(i: number): V3 {
+	return [SPARK_X - (6 - (i % 7)) * LOGO_CELL, -Math.floor(i / 7) * LOGO_CELL, 0];
+}
+/**
+ * In the finale the mark is laid out on the floor under the whole letter. At
+ * this size the thread's two upright strokes run in the gaps between the
+ * mark's paired columns, and the ring sits on its centre dot.
+ */
+export const FINALE_CELL = 9.6;
+export function finaleCell(i: number): V3 {
+	return [-28.8 + (i % 7) * FINALE_CELL, 0, -58.8 + Math.floor(i / 7) * FINALE_CELL];
+}
 
 /* stations ------------------------------------------------------------------- */
 
-export const SPARK: V3 = [-24, 0, 0];
+export const SPARK: V3 = [SPARK_X, 0, 0];
 export const DESIGN: V3 = [-24, 0, -21];
 export const BUILD: V3 = [-24, 0, -45];
 export const RING: V3 = [0, 1.6, -30];
@@ -122,6 +143,19 @@ export const BUILD_SCREENS: Array<{ kind: string; pos: V3; face: V3 }> = [
 ];
 export const PHONE: V3 = [-19.9, 0.8, -44.4];
 
+/* grow station: social, creators, ads and search, at the top of the letter ------- */
+
+/** A ring light standing on the thread where it turns: the camera flies through it. */
+export const PORTAL: V3 = [-17.5, 0.5, -55];
+export const PORTAL_RADIUS = 2.1;
+export const GROW: V3 = [-21, 0.8, -55];
+/** The campaign dashboard, on the outside of the bend, facing the way the camera comes. */
+export const CAMPAIGN: { pos: V3; face: V3 } = { pos: [-26.6, 2.3, -61.2], face: [-22.6, 1.8, -52.6] };
+/** A creator's phone in its own small ring light, on a tripod left of the thread. */
+export const CREATOR: { pos: V3; face: V3 } = { pos: [-28.4, 1.2, -56.4], face: [-23.4, 1.6, -50.2] };
+/** Search results, beside the diagonal just past the ring light. */
+export const SEARCH: { pos: V3; face: V3 } = { pos: [-8.6, 2.3, -49.6], face: [-14.2, 1.7, -53.2] };
+
 /* print station --------------------------------------------------------------- */
 
 /** The press: a glowing slot across the thread from the table it prints onto. */
@@ -142,11 +176,15 @@ const ringLabel = (i: number, label: string): Callout => {
 
 export const CALLOUTS: Callout[] = [
 	{ beat: 'design', at: [ARTBOARD[0] - 0.1, ARTBOARD[1] + 1.5, ARTBOARD[2] + 2.2], label: 'Logo construction grid' },
-	{ beat: 'design', at: [ARTBOARD[0] - 0.1, ARTBOARD[1] - 0.7, ARTBOARD[2] - 2.4], label: 'Signal red · #FF3A26' },
+	{ beat: 'design', at: [ARTBOARD[0] - 0.1, ARTBOARD[1] - 0.7, ARTBOARD[2] - 2.4], label: 'Nawora red · #E1251B' },
 	{ beat: 'design', at: [WIREFRAME[0], WIREFRAME[1] + 1.3, WIREFRAME[2]], label: 'Wireframes first' },
 	{ beat: 'build', at: [-28.1, 3.9, -46.2], label: 'invoice.ts · VAT 18%' },
 	{ beat: 'build', at: [-19.9, 3.9, -46.2], label: '128 tests passed' },
 	{ beat: 'build', at: [PHONE[0], PHONE[1] + 1.15, PHONE[2]], label: 'iOS & Android' },
+	{ beat: 'grow', at: [CAMPAIGN.pos[0], CAMPAIGN.pos[1] + 1.5, CAMPAIGN.pos[2]], label: 'ROAS 4.6× · 1,920 leads' },
+	{ beat: 'grow', at: [CREATOR.pos[0], CREATOR.pos[1] + 0.95, CREATOR.pos[2]], label: 'Creator collab · 248K followers' },
+	{ beat: 'grow', at: [PORTAL[0], PORTAL[1] + PORTAL_RADIUS + 0.35, PORTAL[2]], label: 'Video & content, shot in-house' },
+	{ beat: 'grow', at: [SEARCH.pos[0], SEARCH.pos[1] + 1.5, SEARCH.pos[2]], label: 'Rank #1 · Google & AI search' },
 	ringLabel(0, 'Net pay · LKR 160,150'),
 	ringLabel(1, 'Total · LKR 6,821.00'),
 	ringLabel(2, '1,284 orders today'),
@@ -160,6 +198,7 @@ export const CALLOUTS: Callout[] = [
 	// the finale recap, read from high above
 	{ beat: 'finale', at: [DESIGN[0], 0.5, DESIGN[2]], label: 'Design' },
 	{ beat: 'finale', at: [BUILD[0], 0.5, BUILD[2]], label: 'Build' },
+	{ beat: 'finale', at: [GROW[0], 0.5, GROW[2]], label: 'Grow' },
 	{ beat: 'finale', at: [RING[0], 0.5, RING[2]], label: 'Run' },
 	{ beat: 'finale', at: [PROOF[0], 0.5, PROOF[2]], label: 'Proof' },
 	{ beat: 'finale', at: [PRINT[0], 0.5, PRINT[2]], label: 'Print' },

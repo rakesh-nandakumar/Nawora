@@ -6,7 +6,8 @@
  * after the page has painted, so the 3D code never delays the first view.
  */
 import { BEATS, CALLOUTS } from './thread/world';
-import type { SceneApi } from './thread/scene';
+import type { SceneApi, Cue } from './thread/scene';
+import type { Score } from './thread/score';
 
 const root = document.querySelector<HTMLElement>('[data-th]');
 if (root) init(root);
@@ -22,7 +23,7 @@ function init(root: HTMLElement) {
 
 	const beats = BEATS.map((b) => ({ ...b, el: root.querySelector<HTMLElement>(`[data-beat-id="${b.id}"]`)!, shown: false, on: false }));
 	const chapters = beats.filter((b) => b.id !== 'intro');
-	const callouts = CALLOUTS.map((c, i) => ({ ...c, el: root.querySelector<HTMLElement>(`[data-co="${i}"]`)!, x: 0, y: 0, o: 0, side: '' }));
+	const callouts = CALLOUTS.map((c, i) => ({ ...c, el: root.querySelector<HTMLElement>(`[data-co="${i}"]`)!, x: 0, y: 0, o: 0, side: '', w: 0, h: 0 }));
 	const jumps = [...root.querySelectorAll<HTMLAnchorElement>('[data-th-jump]')];
 	const fill = root.querySelector<HTMLElement>('[data-th-fill]')!;
 	const now = root.querySelector<HTMLElement>('[data-th-now]')!;
@@ -109,6 +110,9 @@ function init(root: HTMLElement) {
 			s.setProperty('--b', `${blur < 0.1 ? 0 : blur.toFixed(1)}px`);
 			s.setProperty('--px', `${parX.toFixed(1)}px`);
 			s.setProperty('--py', `${parY.toFixed(1)}px`);
+			// and tilt them a little, as if the words hung in the scene
+			s.setProperty('--ry', `${(parX * 0.035).toFixed(2)}deg`);
+			s.setProperty('--rx', `${(-parY * 0.04).toFixed(2)}deg`);
 			s.setProperty('--lp', Math.min(1, Math.max(0, lp)).toFixed(3));
 			const on = first ? lp < 0.9 : last ? lp > 0.04 : lp > 0.04 && lp < 0.93;
 			if (on !== b.on) {
@@ -162,23 +166,55 @@ function init(root: HTMLElement) {
 			const fit = { l: r.left - sr.left - 50, r: r.right - sr.left + 50, t: r.top - sr.top - 64, b: r.bottom - sr.top + 24 };
 			box = box ? { l: Math.min(box.l, fit.l), r: Math.max(box.r, fit.r), t: Math.min(box.t, fit.t), b: Math.max(box.b, fit.b) } : fit;
 		}
+		// which labels could show: on screen, near enough, clear of the words
+		const lead = innerWidth <= 720 ? 26 : 56;
+		const placed: Array<{ l: number; r: number; t: number; b: number }> = [];
+		const wanted: Array<{ c: (typeof callouts)[number]; x: number; y: number; depth: number; want: number }> = [];
+		for (const c of callouts) {
+			if (!scene || c.beat !== active) continue;
+			const pr = scene.project(c.at);
+			const far = c.beat === 'finale' ? 400 : 30;
+			const blocked = box && pr.x > box.l && pr.x < box.r && pr.y > box.t && pr.y < box.b;
+			if (!pr.visible || pr.depth >= far || blocked) continue;
+			wanted.push({ c, x: pr.x, y: pr.y, depth: pr.depth, want: c.beat === 'finale' ? smooth(0.95, 0.99, q) : 1 - smooth(far * 0.6, far, pr.depth) });
+		}
+		// no two labels on top of each other: the ones already up keep their place, then the nearest
+		wanted.sort((a, b) => (b.c.o > 0.3 ? 1 : 0) - (a.c.o > 0.3 ? 1 : 0) || a.depth - b.depth);
+		const shown = new Map<(typeof callouts)[number], { x: number; y: number; want: number; side: string }>();
+		for (const w of wanted) {
+			const c = w.c;
+			if (!c.w) {
+				const span = c.el.querySelector<HTMLElement>('span');
+				c.w = span?.offsetWidth ?? 160;
+				c.h = span?.offsetHeight ?? 28;
+			}
+			// the side it reads best on, unless it would run off the screen there; never cut off
+			const fitsR = w.x + lead + c.w + 10 < W, fitsL = w.x - lead - c.w - 10 > 0;
+			const side = w.x > W * 0.58 ? (fitsL ? 'l' : fitsR ? 'r' : '') : fitsR ? 'r' : fitsL ? 'l' : '';
+			if (!side || w.y < 64 || w.y > H - 40) continue;
+			const l = side === 'r' ? w.x + lead : w.x - lead - c.w;
+			const r2 = { l: l - 6, r: l + c.w + 6, t: w.y - c.h / 2 - 6, b: w.y + c.h / 2 + 6 };
+			if (placed.some((o) => r2.l < o.r && r2.r > o.l && r2.t < o.b && r2.b > o.t)) continue;
+			placed.push(r2);
+			shown.set(c, { ...w, side });
+		}
 		for (const c of callouts) {
 			let want = 0;
-			if (scene && c.beat === active) {
-				const pr = scene.project(c.at);
-				const far = c.beat === 'finale' ? 400 : 30;
-				const blocked = box && pr.x > box.l && pr.x < box.r && pr.y > box.t && pr.y < box.b;
-				if (pr.visible && pr.depth < far && !blocked) {
-					want = c.beat === 'finale' ? smooth(0.95, 0.99, q) : 1 - smooth(far * 0.6, far, pr.depth);
-					if (c.o < 0.02) { c.x = pr.x; c.y = pr.y; }
-					c.x += (pr.x - c.x) * Math.min(1, k * 2.4);
-					c.y += (pr.y - c.y) * Math.min(1, k * 2.4);
-					const side = c.x > W * 0.58 ? 'l' : 'r';
-					if (side !== c.side) {
-						c.side = side;
-						c.el.classList.toggle('l', side === 'l');
-						c.el.classList.toggle('r', side === 'r');
-					}
+			const w = shown.get(c);
+			if (w) {
+				want = w.want;
+				if (c.o < 0.02) {
+					c.x = w.x;
+					c.y = w.y;
+					if (want > 0.3) sound.cue('pop');
+				}
+				c.x += (w.x - c.x) * Math.min(1, k * 2.4);
+				c.y += (w.y - c.y) * Math.min(1, k * 2.4);
+				const side = w.side;
+				if (side !== c.side) {
+					c.side = side;
+					c.el.classList.toggle('l', side === 'l');
+					c.el.classList.toggle('r', side === 'r');
 				}
 			}
 			c.o += (want - c.o) * k;
@@ -204,8 +240,15 @@ function init(root: HTMLElement) {
 	const bar = root.querySelector<HTMLElement>('[data-th-load]')!;
 	const pct = root.querySelector<HTMLElement>('[data-th-loadp]')!;
 	let shownLoad = 0, wantLoad = 0.06;
+	/** The opening plays once the film is on screen: as the loader lifts, or as soon as it is ready. */
+	let begun = false;
+	const begin = () => {
+		if (scene && !begun) { begun = true; scene.start(); }
+	};
 	const finishLoader = () => {
+		if (root.classList.contains('is-loaded')) return;
 		root.classList.add('is-loaded');
+		setTimeout(begin, 200);
 		try { sessionStorage.setItem('th-seen', '1'); } catch {}
 	};
 	if (loader) setTimeout(finishLoader, 7000); // never hold the page for long
@@ -214,19 +257,23 @@ function init(root: HTMLElement) {
 		try {
 			const probe = document.createElement('canvas');
 			if (!probe.getContext('webgl2')) throw new Error('WebGL2 unavailable');
-			const [{ createScene }] = await Promise.all([
-				import('./thread/scene'),
-				document.fonts?.load('400 20px Geist').catch(() => {}),
-			]);
+			// the screens are painted with the site's own type, so it must be loaded first
+			const fonts = document.fonts
+				? Promise.all(['400 20px Geist', '600 24px Archivo', '500 15px "IBM Plex Mono"'].map((f) => document.fonts.load(f))).catch(() => {})
+				: null;
+			const [{ createScene }] = await Promise.all([import('./thread/scene'), fonts]);
 			wantLoad = 0.3;
 			scene = await createScene(canvas, {
 				tier,
 				reduced,
 				onProgress: (k) => (wantLoad = 0.3 + k * 0.7),
+				onCue: (c: Cue) => sound.cue(c),
 			});
 			measure();
 			root.classList.add('is-ready');
 			wantLoad = 1;
+			if (!loader || root.classList.contains('is-loaded')) begin();
+			if (import.meta.env.DEV) (window as any).__th = { scene, get p() { return p; }, get target() { return target; } };
 		} catch (err) {
 			root.classList.add('no-gl');
 			wantLoad = 1;
@@ -257,10 +304,12 @@ function init(root: HTMLElement) {
 			q = b.id === 'finale' ? 1 : b.start + (b.end - b.start) * 0.5;
 		}
 
+		if (scene) scene.beat = sound.beats(clock);
 		scene?.frame(reduced ? q : p, reduced ? 2 : clock, dt, reduced ? 0 : mx, reduced ? 0 : my);
 		updateBeats(reduced ? q : p);
 		updateCallouts(reduced ? q : p, dt);
 		sound.move(scene?.speed ?? 0);
+		sound.tension(q > 0.88 && q < 0.975 ? smooth(0.885, 0.97, q) : 0);
 
 		if (loader && shownLoad < 1) {
 			shownLoad += (wantLoad - shownLoad) * Math.min(1, dt * 4);
@@ -280,7 +329,10 @@ function init(root: HTMLElement) {
 		visible = e.isIntersecting;
 		if (visible) { start(); sound.resume(); } else { stop(); sound.duck(); }
 	}).observe(root);
-	document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+	document.addEventListener('visibilitychange', () => {
+		if (document.hidden) { stop(); sound.duck(); }
+		else { start(); if (visible) sound.resume(); }
+	});
 	window.addEventListener('scroll', readScroll, { passive: true });
 	window.addEventListener('resize', () => { measure(); readScroll(); });
 
@@ -312,7 +364,7 @@ function init(root: HTMLElement) {
 	});
 
 	/* sound: off until asked for ----------------------------------------------------- */
-	const sound = createScore(root.querySelector<HTMLButtonElement>('[data-th-sound]')!);
+	const sound = soundControl(root.querySelector<HTMLButtonElement>('[data-th-sound]')!, () => visible && !document.hidden);
 
 	measure();
 	readScroll();
@@ -323,108 +375,48 @@ function init(root: HTMLElement) {
 }
 
 /**
- * A generated score: a warm pad that changes chord with each chapter and
- * resolves to a major chord at the end, a whoosh on every cut, and a filter
- * that opens as the camera speeds up. Nothing plays until the visitor asks.
+ * The sound button and a stand-in for the score (./thread/score.ts), which is
+ * only downloaded when the visitor first turns the sound on.
  */
-function createScore(btn: HTMLButtonElement) {
-	// one chord per beat (Hz): Am · Am · F · C · G · Em · F · C · A
-	const CHORDS = [
-		[110, 164.81, 261.63], [110, 164.81, 261.63], [87.31, 130.81, 220], [130.81, 196, 329.63],
-		[98, 146.83, 246.94], [82.41, 164.81, 246.94], [87.31, 130.81, 220], [130.81, 196, 329.63],
-		[110, 164.81, 277.18],
-	];
-	let ac: AudioContext | null = null;
-	let master: GainNode, filter: BiquadFilterNode, verb: ConvolverNode;
-	const voices: OscillatorNode[][] = [];
-	let on = false, chord = 0;
-
-	function impulse(ctx: AudioContext, seconds: number) {
-		const len = ctx.sampleRate * seconds;
-		const buf = ctx.createBuffer(2, len, ctx.sampleRate);
-		for (let ch = 0; ch < 2; ch++) {
-			const d = buf.getChannelData(ch);
-			for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
-		}
-		return buf;
-	}
-
-	function build() {
-		ac = new AudioContext();
-		master = ac.createGain();
-		master.gain.value = 0;
-		filter = ac.createBiquadFilter();
-		filter.type = 'lowpass';
-		filter.frequency.value = 700;
-		filter.Q.value = 2;
-		verb = ac.createConvolver();
-		verb.buffer = impulse(ac, 3.2);
-		const wet = ac.createGain();
-		wet.gain.value = 0.55;
-		filter.connect(master);
-		filter.connect(verb).connect(wet).connect(master);
-		master.connect(ac.destination);
-		CHORDS[chord].forEach((f, i) => {
-			const pair = [-7, 7].map((cents) => {
-				const o = ac!.createOscillator();
-				o.type = i === 0 ? 'triangle' : 'sawtooth';
-				o.frequency.value = f;
-				o.detune.value = cents;
-				const g = ac!.createGain();
-				g.gain.value = i === 0 ? 0.32 : 0.11;
-				o.connect(g).connect(filter);
-				o.start();
-				return o;
-			});
-			voices.push(pair);
-		});
-	}
-
-	function set(next: boolean) {
-		on = next;
-		if (on && !ac) build();
+function soundControl(btn: HTMLButtonElement, inView: () => boolean) {
+	let score: Score | null = null;
+	let loading: Promise<void> | null = null;
+	let on = false, chapter = 0;
+	const label = btn.querySelector('span')!;
+	const show = () => {
 		btn.setAttribute('aria-pressed', String(on));
-		btn.querySelector('span')!.textContent = on ? 'on' : 'off';
-		if (!ac) return;
-		if (on) ac.resume();
-		master.gain.setTargetAtTime(on ? 0.09 : 0, ac.currentTime, 0.6);
-	}
-	btn.addEventListener('click', () => set(!on));
-
-	function whoosh() {
-		if (!ac || !on) return;
-		const len = ac.sampleRate * 1.2;
-		const buf = ac.createBuffer(1, len, ac.sampleRate);
-		const d = buf.getChannelData(0);
-		for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-		const src = ac.createBufferSource();
-		src.buffer = buf;
-		const bp = ac.createBiquadFilter();
-		bp.type = 'bandpass';
-		bp.Q.value = 1.2;
-		bp.frequency.setValueAtTime(240, ac.currentTime);
-		bp.frequency.exponentialRampToValueAtTime(2600, ac.currentTime + 0.5);
-		bp.frequency.exponentialRampToValueAtTime(400, ac.currentTime + 1.2);
-		const g = ac.createGain();
-		g.gain.setValueAtTime(0.0001, ac.currentTime);
-		g.gain.exponentialRampToValueAtTime(0.22, ac.currentTime + 0.35);
-		g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 1.2);
-		src.connect(bp).connect(g).connect(verb ?? master);
-		src.start();
-	}
-
+		label.textContent = on ? 'on' : 'off';
+	};
+	btn.addEventListener('click', async () => {
+		on = !on;
+		show();
+		if (on && !score && !loading) {
+			// made inside the click: some browsers only allow sound that starts from a gesture
+			const ac = new AudioContext();
+			ac.resume().catch(() => {});
+			loading = import('./thread/score')
+				.then(({ createScore }) => {
+					score = createScore(ac);
+					score.chapter(chapter);
+					if (!inView()) score.duck();
+				})
+				.catch((err) => {
+					console.warn('[hero] sound unavailable:', err);
+					on = false;
+					show();
+				});
+		}
+		if (loading) await loading;
+		score?.setOn(on);
+	});
 	return {
-		chapter(i: number) {
-			chord = Math.min(CHORDS.length - 1, i);
-			if (!ac || !on) return;
-			CHORDS[chord].forEach((f, v) => voices[v]?.forEach((o) => o.frequency.setTargetAtTime(f, ac!.currentTime, 0.5)));
-			whoosh();
-		},
-		move(speed: number) {
-			if (!ac || !on) return;
-			filter.frequency.setTargetAtTime(600 + Math.min(1, speed / 25) * 2400, ac.currentTime, 0.25);
-		},
-		duck() { if (ac && on) master.gain.setTargetAtTime(0, ac.currentTime, 0.3); },
-		resume() { if (ac && on) master.gain.setTargetAtTime(0.09, ac.currentTime, 0.6); },
+		chapter(i: number) { chapter = i; score?.chapter(i); },
+		move(speed: number) { score?.move(speed); },
+		tension(k: number) { score?.tension(k); },
+		cue(c: Cue | 'pop') { score?.cue(c); },
+		/** Beats as heard while the score plays; the same tempo from the page clock otherwise. */
+		beats(clock: number) { return score?.playing ? score.beats() : clock * (84 / 60); },
+		duck() { score?.duck(); },
+		resume() { score?.resume(); },
 	};
 }
