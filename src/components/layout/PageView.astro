@@ -5,9 +5,11 @@ import { brand } from '../../lib/brand';
 
 export interface Props {
   entry: CollectionEntry<'pages'> | CollectionEntry<'posts'> | CollectionEntry<'solutions'>;
+  /** Replaces the entry's own HTML, e.g. with a section taken out. */
+  main?: string;
 }
 
-const { entry } = Astro.props;
+const { entry, main } = Astro.props;
 const d = entry.data;
 ---
 
@@ -25,5 +27,6 @@ const d = entry.data;
 	breadcrumbs={d.breadcrumbs}
 	extraLd={d.jsonLd}
 >
-	<Fragment set:html={brand(d.main)} />
+	<slot name="before" />
+	<Fragment set:html={brand(main ?? d.main)} />
 </BaseLayout>
