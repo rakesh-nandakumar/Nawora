@@ -35,6 +35,12 @@
 	border-left-color: #1f7a3d;
 }
 
+/* The header sits in a template-part wrapper only as tall as itself, and a sticky element only sticks
+   inside its parent: let the wrapper step aside so the header sticks to the top of the whole page. */
+.wp-block-template-part:has(> .nw-header) {
+	display: contents;
+}
+
 /* Header: hides while scrolling down, returns as soon as you scroll up. */
 .nw-header {
 	transition: transform 240ms ease;

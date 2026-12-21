@@ -21,6 +21,23 @@ const STORY_KEY = 'nw-story';
 /** localStorage: 'off' if the visitor turned the sound off. */
 const SOUND_KEY = 'nw-sound';
 
+/**
+ * Once the story has been watched, coming back to the home page from another page of the site (a link,
+ * or back and forward) shows its last frame, still. Opening the home page directly (a typed or saved
+ * link, a new tab, a reload) plays it again. The same rule runs before first paint in ThreadHero.astro.
+ */
+function stillOnArrival() {
+	try {
+		if (localStorage.getItem(STORY_KEY) !== 'done') return false;
+		const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+		if (nav?.type === 'back_forward') return true;
+		if (nav && nav.type !== 'navigate') return false;
+		return !!document.referrer && new URL(document.referrer).origin === location.origin;
+	} catch {
+		return false;
+	}
+}
+
 const root = document.querySelector<HTMLElement>('[data-th]');
 if (root) init(root);
 
@@ -43,10 +60,8 @@ function init(root: HTMLElement) {
 	const nudge = root.querySelector<HTMLElement>('[data-th-nudge]')!;
 
 	/* the story plays once ----------------------------------------------------------- */
-	let seen = false;
-	try { seen = localStorage.getItem(STORY_KEY) === 'done'; } catch {}
 	/** 'story' while it plays and holds the screen; 'done' once it has been watched (or skipped): the last frame, still. */
-	let mode: 'story' | 'done' = seen || reduced ? 'done' : 'story';
+	let mode: 'story' | 'done' = stillOnArrival() || reduced ? 'done' : 'story';
 	root.classList.toggle('is-done', mode === 'done');
 
 	/* layout -------------------------------------------------------------------- */
@@ -69,11 +84,15 @@ function init(root: HTMLElement) {
 		return { from: b.start + span(b) * 0.16, at: b.start + span(b) * 0.34, hold: Math.min(2.1, Math.max(1.1, 0.5 + words * 0.05)) };
 	}));
 	/** Progress shown, 0..1. */
-	let p = mode === 'done' ? (reduced ? 1 : 0.958) : 0;
+	let p = mode === 'done' ? 1 : 0;
+	/** The last frame is up and nothing moves any more: the film stops rendering and stays as an image. */
+	let frozen = false, stillSince = -1;
 	/** Clock time of the last input, and of the moment the story reached its end. */
 	let lastInput = -99, endSince = -1, beganAt = -1;
 	/** In 'done' after a visit's own ending: when to stop showing the "scroll on" nudge. */
 	let exploreUntil = -1;
+	/** The story was just watched to its end on this visit (rather than arrived at already over). */
+	let watchedNow = false;
 
 	/** True while the story holds the screen: the page sits at the top and the input drives the slider. */
 	const holdsScreen = () => mode === 'story' && window.scrollY <= 2;
@@ -97,8 +116,9 @@ function init(root: HTMLElement) {
 		push(Math.max(-240, Math.min(240, dy)) / (11 * Math.max(480, H)));
 	}, { passive: false });
 
-	// a finger: the story follows the drag, and a flick carries it on a little
+	// a finger: the story moves with the drag, and a flick sends it gliding on
 	let ty = 0, tAt = 0, tVel = 0, touching = false;
+	const touchScale = () => 1 / (9 * Math.max(480, H)); // progress per pixel dragged
 	window.addEventListener('touchstart', (e) => {
 		touching = e.touches.length === 1;
 		if (!touching) return;
@@ -111,16 +131,21 @@ function init(root: HTMLElement) {
 		e.preventDefault();
 		const y = e.touches[0].clientY, t = performance.now();
 		const dy = ty - y;
-		tVel = tVel * 0.3 + ((dy / Math.max(8, t - tAt)) * 1000) * 0.7;
+		tVel = tVel * 0.35 + ((dy / Math.max(8, t - tAt)) * 1000) * 0.65; // pixels per second, smoothed
 		ty = y;
 		tAt = t;
-		push(dy / (9 * Math.max(480, H)));
+		lastInput = clock;
+		if (begun) driver.follow(tVel * touchScale());
 	}, { passive: false });
-	window.addEventListener('touchend', () => {
+	const release = () => {
 		if (!touching) return;
 		touching = false;
-		if (holdsScreen() && performance.now() - tAt < 90) push((Math.max(-2600, Math.min(2600, tVel)) * 0.2) / (9 * Math.max(480, H)));
-	}, { passive: true });
+		// a finger that stopped before lifting leaves the story at rest; a flick leaves it gliding
+		if (performance.now() - tAt > 90) driver.follow(0);
+		driver.follow(null);
+	};
+	window.addEventListener('touchend', release, { passive: true });
+	window.addEventListener('touchcancel', release, { passive: true });
 
 	// the keys
 	window.addEventListener('keydown', (e) => {
@@ -150,10 +175,11 @@ function init(root: HTMLElement) {
 		root.classList.add('is-done');
 		driver.set(1);
 		p = 1;
+		watchedNow = watched;
 		if (watched) {
 			try { localStorage.setItem(STORY_KEY, 'done'); } catch {}
 			exploreUntil = clock + 7;
-		}
+		} else scene?.land();
 	}
 	/** Plays the story again from the top. */
 	function replay() {
@@ -166,6 +192,9 @@ function init(root: HTMLElement) {
 		lastInput = clock;
 		beganAt = clock;
 		scene?.restart();
+		frozen = false;
+		stillSince = -1;
+		start();
 		sound.start();
 		if (window.scrollY > 2) window.scrollTo({ top: 0, behavior: 'smooth' });
 	}
@@ -412,6 +441,7 @@ function init(root: HTMLElement) {
 		beganAt = clock;
 		scene.start();
 		if (mode === 'story') sound.start();
+		else scene.land(); // arriving at the still last frame: the mark has already landed
 	};
 	const finishLoader = () => {
 		if (root.classList.contains('is-loaded')) return;
@@ -446,6 +476,7 @@ function init(root: HTMLElement) {
 					scene, driver,
 					get p() { return p; },
 					get mode() { return mode; },
+					get frozen() { return frozen; },
 					/** Jumps the story to q, as if it had been watched up to there (for captures). */
 					seek(q: number) { if (mode !== 'story') replay(); driver.set(q); p = q; },
 					finish,
@@ -470,15 +501,14 @@ function init(root: HTMLElement) {
 		clock += dt;
 
 		if (mode === 'story') {
-			p = begun ? driver.update(dt, clock) : 0;
-			// at the end, once the last pause is over and the input has gone quiet, the page is let go
-			if (begun && p >= 0.999 && !driver.holding) {
+			// a finger held still on the screen holds the story still
+			if (touching && performance.now() - tAt > 70) driver.follow(0);
+			p = begun ? driver.update(dt) : 0;
+			// at the end: the mark lands, a moment to take it in, and once the input is quiet the page is let go
+			if (begun && p >= 0.999) {
 				if (endSince < 0) endSince = clock;
-				if (clock - lastInput > 0.35 || clock - endSince > 1.6) finish(true);
+				if (clock - endSince > 1.4 && (clock - lastInput > 0.35 || clock - endSince > 3)) finish(true);
 			} else endSince = -1;
-		} else if (p < 1) {
-			// the last frame settles in: the red dot drops onto the mark, then all is still
-			p = beganAt < 0 ? 0.958 : 0.958 + 0.042 * smooth(0, 2.8, clock - beganAt - 0.5);
 		}
 		mx += (tmx - mx) * (1 - Math.exp(-dt * 3));
 		my += (tmy - my) * (1 - Math.exp(-dt * 3));
@@ -494,6 +524,15 @@ function init(root: HTMLElement) {
 		if (mode === 'done' && window.scrollY > H * 0.35) sound.stop();
 		syncHeader();
 		syncHints();
+		// once the ending has landed and settled, stop: the hero holds its last frame like a picture
+		if (mode === 'done' && begun && p >= 1) {
+			if (stillSince < 0) stillSince = clock;
+			if (!frozen && clock - stillSince > (watchedNow ? 7 : 1.2)) {
+				frozen = true;
+				stop();
+				setClass(nudge, 'show', false);
+			}
+		} else stillSince = -1;
 
 		if (loader && shownLoad < 1) {
 			// the bar keeps up with the real progress, and once all is ready it does not linger
@@ -508,7 +547,7 @@ function init(root: HTMLElement) {
 		frame(time);
 		raf = requestAnimationFrame(loop);
 	}
-	const start = () => { if (!raf && visible && !document.hidden) { last = 0; raf = requestAnimationFrame(loop); } };
+	const start = () => { if (!raf && !frozen && visible && !document.hidden) { last = 0; raf = requestAnimationFrame(loop); } };
 	const stop = () => { cancelAnimationFrame(raf); raf = 0; };
 	new IntersectionObserver(([e]) => {
 		visible = e.isIntersecting;
@@ -518,7 +557,11 @@ function init(root: HTMLElement) {
 		if (document.hidden) { stop(); sound.duck(); }
 		else { start(); if (visible) sound.resume(); }
 	});
-	window.addEventListener('resize', measure);
+	window.addEventListener('resize', () => {
+		measure();
+		// a still image is drawn again at the new size
+		if (frozen) requestAnimationFrame((t) => frame(t));
+	});
 	// the header and the page lock follow the page's own scroll even while the film is paused
 	window.addEventListener('scroll', () => { if (!raf) syncHeader(); }, { passive: true });
 

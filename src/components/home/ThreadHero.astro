@@ -187,11 +187,15 @@ const wa = `https://wa.me/${brand('{{WA_WEB}}')}`;
 			</div>
 		</div>
 		<script is:inline>
-			// Set before first paint. Once the story has been watched (or with reduced motion) the hero is its
-			// last frame; otherwise the loader shows on the first visit of a session.
+			// Set before first paint. Once the story has been watched, arriving from another page of the site
+			// shows its last frame, still (as does reduced motion); opening the home page directly plays it
+			// again. Otherwise the loader shows on the first visit of a session. (Same rule: thread-hero.ts.)
 			try {
 				var th = document.getElementById('th');
-				if (localStorage.getItem('nw-story') === 'done' || matchMedia('(prefers-reduced-motion: reduce)').matches) th.classList.add('is-done');
+				var nav = performance.getEntriesByType('navigation')[0];
+				var fromSite = !!document.referrer && new URL(document.referrer).origin === location.origin;
+				var still = localStorage.getItem('nw-story') === 'done' && (nav && nav.type === 'back_forward' || (!nav || nav.type === 'navigate') && fromSite);
+				if (still || matchMedia('(prefers-reduced-motion: reduce)').matches) th.classList.add('is-done');
 				else if (!sessionStorage.getItem('th-seen')) th.classList.add('is-loading');
 			} catch (e) {}
 		</script>
