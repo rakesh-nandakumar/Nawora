@@ -527,7 +527,7 @@ const PAGE_RULES = {
           '/images/uploads/2026/10/client-project-planning-meeting-768x512.webp 768w, /images/uploads/2026/10/client-project-planning-meeting-300x200.webp 300w, /images/uploads/2026/10/client-project-planning-meeting-1024x683.webp 1024w, /images/uploads/2026/10/client-project-planning-meeting-400x267.webp 400w, /images/uploads/2026/10/client-project-planning-meeting-800x533.webp 800w, /images/uploads/2026/10/client-project-planning-meeting-1200x800.webp 1200w, /images/uploads/2026/10/client-project-planning-meeting-900x600.webp 900w, /images/uploads/2026/10/client-project-planning-meeting.webp 1536w',
       });
     }
-    $('.nw-hp-intro__badge').html('<strong>Happy</strong><span>customers</span>');
+    $('.nw-hp-intro__badge').html('<strong>20+</strong><span>industries served</span>');
 
     // Who we are.
     $('.nw-hp-intro__copy p.nw-lead').text(
