@@ -1,13 +1,25 @@
 /**
  * Home hero conductor (see src/components/home/ThreadHero.astro).
  *
- * Reads the scroll, moves the words of each beat through depth, pins labels
- * to things in the 3D scene, and loads the WebGL film (./thread/scene.ts)
- * after the page has painted, so the 3D code never delays the first view.
+ * The story plays once. While it plays, the hero holds the screen and the
+ * wheel, a finger or the keys drive a smooth, speed-capped slider
+ * (./thread/driver.ts) that pauses at each chapter's words. At the end the
+ * page scrolls on as usual, and from then on (this visit and later ones) the
+ * hero is the story's last frame, the N, with a button to play it again.
+ *
+ * It also moves the words of each beat through depth, pins labels to things
+ * in the 3D scene, and loads the WebGL film (./thread/scene.ts) after the
+ * page has painted, so the 3D code never delays the first view.
  */
 import { BEATS, CALLOUTS } from './thread/world';
 import type { SceneApi, Cue } from './thread/scene';
 import type { Score } from './thread/score';
+import { createDriver } from './thread/driver';
+
+/** localStorage: 'done' once the story has been watched to the end; from then on the hero is its last frame. */
+const STORY_KEY = 'nw-story';
+/** localStorage: 'off' if the visitor turned the sound off. */
+const SOUND_KEY = 'nw-sound';
 
 const root = document.querySelector<HTMLElement>('[data-th]');
 if (root) init(root);
@@ -27,42 +39,187 @@ function init(root: HTMLElement) {
 	const jumps = [...root.querySelectorAll<HTMLAnchorElement>('[data-th-jump]')];
 	const fill = root.querySelector<HTMLElement>('[data-th-fill]')!;
 	const now = root.querySelector<HTMLElement>('[data-th-now]')!;
+	const hint = root.querySelector<HTMLElement>('[data-th-hint]')!;
+	const nudge = root.querySelector<HTMLElement>('[data-th-nudge]')!;
 
-	/* the site header slides away on scroll; the hero's top row follows it */
-	if (header) {
-		const sync = () => root.classList.toggle('header-off', header.classList.contains('is-hidden'));
-		new MutationObserver(sync).observe(header, { attributes: true, attributeFilter: ['class'] });
-		sync();
-	}
+	/* the story plays once ----------------------------------------------------------- */
+	let seen = false;
+	try { seen = localStorage.getItem(STORY_KEY) === 'done'; } catch {}
+	/** 'story' while it plays and holds the screen; 'done' once it has been watched (or skipped): the last frame, still. */
+	let mode: 'story' | 'done' = seen || reduced ? 'done' : 'story';
+	root.classList.toggle('is-done', mode === 'done');
 
 	/* layout -------------------------------------------------------------------- */
-	let W = 0, H = 0, trackTop = 0, trackLen = 1;
+	let W = 0, H = 0, headerH = 0, heroH = 0;
 	function measure() {
-		root.style.setProperty('--hh', `${header ? header.offsetHeight : 0}px`);
+		headerH = header ? header.offsetHeight : 0;
+		heroH = root.offsetHeight;
+		root.style.setProperty('--hh', `${headerH}px`);
 		W = stage.clientWidth;
 		H = stage.clientHeight;
-		trackTop = root.getBoundingClientRect().top + window.scrollY;
-		trackLen = Math.max(1, root.offsetHeight - H);
 		scene?.resize(W, H);
 	}
 
-	/* scroll -------------------------------------------------------------------- */
-	let target = 0, p = 0;
-	const readScroll = () => {
-		target = Math.min(1, Math.max(0, (window.scrollY - trackTop) / trackLen));
-	};
-	const scrollToP = (q: number) => window.scrollTo({ top: trackTop + q * trackLen, behavior: reduced ? 'auto' : 'smooth' });
+	/* the slider: each chapter pauses where its words are up, longer for more words --- */
+	const span = (b: (typeof beats)[number]) => b.end - b.start;
+	const driver = createDriver(chapters.map((b) => {
+		if (b.id === 'finale') return { from: 0.972, at: 1, hold: 2.6 }; // the red dot lands, the beam stands
+		const text = `${b.el.querySelector('.th-sr')?.textContent ?? ''} ${b.el.querySelector('.th-line')?.textContent ?? ''}`;
+		const words = text.trim().split(/\s+/).length + (b.el.querySelector('.th-stats') ? 8 : 0);
+		return { from: b.start + span(b) * 0.16, at: b.start + span(b) * 0.34, hold: Math.min(2.1, Math.max(1.1, 0.5 + words * 0.05)) };
+	}));
+	/** Progress shown, 0..1. */
+	let p = mode === 'done' ? (reduced ? 1 : 0.958) : 0;
+	/** Clock time of the last input, and of the moment the story reached its end. */
+	let lastInput = -99, endSince = -1, beganAt = -1;
+	/** In 'done' after a visit's own ending: when to stop showing the "scroll on" nudge. */
+	let exploreUntil = -1;
+
+	/** True while the story holds the screen: the page sits at the top and the input drives the slider. */
+	const holdsScreen = () => mode === 'story' && window.scrollY <= 2;
+	/** Menus, the drawer and the consent banner keep their own scrolling. */
+	const elsewhere = (t: EventTarget | null) => t instanceof Element && !!t.closest('.nw-consent, .nw-nav.is-open, .nw-nav__panel.is-open');
+	const menuOpen = () => !!document.querySelector('.nw-nav.is-open, .nw-nav__panel.is-open');
+
+	function push(dp: number) {
+		lastInput = clock;
+		if (!begun || !dp) return;
+		driver.push(dp);
+	}
+
+	// the wheel and the trackpad: about eleven screens of scrolling, end to end, before the pace cap
+	window.addEventListener('wheel', (e) => {
+		if (!holdsScreen() || elsewhere(e.target) || e.ctrlKey) return;
+		e.preventDefault();
+		let dy = e.deltaY;
+		if (e.deltaMode === 1) dy *= 16;
+		else if (e.deltaMode === 2) dy *= H;
+		push(Math.max(-240, Math.min(240, dy)) / (11 * Math.max(480, H)));
+	}, { passive: false });
+
+	// a finger: the story follows the drag, and a flick carries it on a little
+	let ty = 0, tAt = 0, tVel = 0, touching = false;
+	window.addEventListener('touchstart', (e) => {
+		touching = e.touches.length === 1;
+		if (!touching) return;
+		ty = e.touches[0].clientY;
+		tAt = performance.now();
+		tVel = 0;
+	}, { passive: true });
+	window.addEventListener('touchmove', (e) => {
+		if (!touching || e.touches.length !== 1 || !holdsScreen() || elsewhere(e.target)) return;
+		e.preventDefault();
+		const y = e.touches[0].clientY, t = performance.now();
+		const dy = ty - y;
+		tVel = tVel * 0.3 + ((dy / Math.max(8, t - tAt)) * 1000) * 0.7;
+		ty = y;
+		tAt = t;
+		push(dy / (9 * Math.max(480, H)));
+	}, { passive: false });
+	window.addEventListener('touchend', () => {
+		if (!touching) return;
+		touching = false;
+		if (holdsScreen() && performance.now() - tAt < 90) push((Math.max(-2600, Math.min(2600, tVel)) * 0.2) / (9 * Math.max(480, H)));
+	}, { passive: true });
+
+	// the keys
+	window.addEventListener('keydown', (e) => {
+		if (!holdsScreen() || e.altKey || e.ctrlKey || e.metaKey || menuOpen()) return;
+		const el = e.target as Element | null;
+		if (el?.closest?.('input, textarea, select, [contenteditable]')) return;
+		let dp = 0;
+		if (e.key === 'ArrowDown') dp = 0.014;
+		else if (e.key === 'ArrowUp') dp = -0.014;
+		else if (e.key === 'PageDown') dp = 0.05;
+		else if (e.key === 'PageUp') dp = -0.05;
+		else if (e.key === ' ' && !el?.closest?.('a, button')) dp = e.shiftKey ? -0.05 : 0.05;
+		else if (e.key === 'Home' || e.key === 'End') {
+			e.preventDefault();
+			lastInput = clock;
+			if (begun) driver.seekTo(e.key === 'Home' ? 0 : 1);
+			return;
+		} else return;
+		e.preventDefault();
+		push(dp);
+	});
+
+	/** The story has been watched (or skipped): the hero becomes its last frame and the page scrolls on. */
+	function finish(watched: boolean) {
+		if (mode === 'done') return;
+		mode = 'done';
+		root.classList.add('is-done');
+		driver.set(1);
+		p = 1;
+		if (watched) {
+			try { localStorage.setItem(STORY_KEY, 'done'); } catch {}
+			exploreUntil = clock + 7;
+		}
+	}
+	/** Plays the story again from the top. */
+	function replay() {
+		mode = 'story';
+		root.classList.remove('is-done');
+		driver.set(0);
+		p = 0;
+		endSince = -1;
+		exploreUntil = -1;
+		lastInput = clock;
+		beganAt = clock;
+		scene?.restart();
+		sound.start();
+		if (window.scrollY > 2) window.scrollTo({ top: 0, behavior: 'smooth' });
+	}
 
 	jumps.forEach((a) => a.addEventListener('click', (e) => {
 		e.preventDefault();
 		const b = beats.find((x) => x.id === a.dataset.thJump);
-		if (b) scrollToP(b.start + (b.end - b.start) * 0.3);
+		if (!b || mode !== 'story' || !begun) return;
+		lastInput = clock;
+		driver.seekTo(b.id === 'finale' ? 1 : b.start + span(b) * 0.34);
 	}));
 	root.querySelector('[data-th-skip]')?.addEventListener('click', (e) => {
 		e.preventDefault();
-		window.scrollTo({ top: trackTop + root.offsetHeight - (header?.offsetHeight ?? 0), behavior: 'auto' });
-		document.getElementById('th-after')?.focus({ preventScroll: true });
+		finish(false);
+		const after = document.getElementById('th-after');
+		window.scrollTo({ top: heroH - headerH, behavior: reduced ? 'auto' : 'smooth' });
+		after?.focus({ preventScroll: true });
 	});
+	root.querySelector('[data-th-replay]')?.addEventListener('click', (e) => {
+		e.preventDefault();
+		replay();
+	});
+
+	/* the site header: up at the start and the end, out of the way while the story plays -- */
+	let pointerTop = false;
+	if (fine) window.addEventListener('pointermove', (e) => { pointerTop = e.clientY < (pointerTop ? 160 : 72); }, { passive: true });
+	const setClass = (el: Element, name: string, on: boolean) => { if (el.classList.contains(name) !== on) el.classList.toggle(name, on); };
+	function syncHeader() {
+		if (!header) return;
+		const tuck = mode === 'story' && begun && p > 0.012 && p < 0.985 && window.scrollY <= 2 && !pointerTop && !menuOpen();
+		setClass(header, 'is-tucked', tuck);
+		setClass(header, 'th-over', window.scrollY < heroH - headerH);
+		setClass(root, 'header-off', tuck || header.classList.contains('is-hidden'));
+		setClass(document.documentElement, 'th-lock', holdsScreen());
+	}
+
+	/* hints: how to begin, how to go on, and that the page goes on after the end ------- */
+	const hintText = hint.querySelector<HTMLElement>('[data-th-hint-sound]');
+	const nudgeText = nudge.querySelector<HTMLElement>('[data-th-nudge-t]')!;
+	const verb = fine ? 'Scroll' : 'Swipe up';
+	let nudgeSays = '';
+	function syncHints() {
+		const opened = beganAt >= 0 && clock - beganAt > 2.8;
+		setClass(hint, 'show', mode === 'story' && opened && p < 0.004 && window.scrollY <= 2);
+		if (hintText) setClass(hintText, 'show', fine && sound.waiting);
+		if (mode === 'done' && window.scrollY > 40) exploreUntil = -1; // seen: they have scrolled on
+		let say = '';
+		if (mode === 'story' && begun && p > 0.03 && p < 0.99 && clock - lastInput > 6 && Math.abs(driver.vel) < 0.0005 && !driver.holding) say = `${verb} to continue`;
+		else if (mode === 'done' && clock < exploreUntil && window.scrollY < 40) say = `${verb} to explore`;
+		if (say && say !== nudgeSays) nudgeText.textContent = say;
+		if (say) nudgeSays = say;
+		setClass(nudge, 'show', !!say);
+		setClass(nudge, 'is-end', say.endsWith('explore'));
+	}
 
 	/* the words ------------------------------------------------------------------- */
 	const smooth = (a: number, b: number, v: number) => {
@@ -152,20 +309,27 @@ function init(root: HTMLElement) {
 
 	/* labels pinned to the scene -------------------------------------------------- */
 	const textRange = document.createRange();
-	function updateCallouts(q: number, dt: number) {
-		const k = 1 - Math.exp(-dt * 10);
-		// keep labels off the words: no label inside the current beat's text box
-		// (measured on the words themselves: the beat's own box is wider than its text)
+	/** The current words' box on the stage, measured a few times a second and before anything moves in the frame, so it never forces a layout. */
+	let box: { l: number; r: number; t: number; b: number } | null = null;
+	let boxAt = -1, boxFor = '';
+	function measureWords() {
+		if (boxFor === active && clock - boxAt < 0.3) return;
+		boxFor = active;
+		boxAt = clock;
+		// keep labels off the words: measured on the ink, not the block (a title's box is wider than its words)
 		const beatEl = beats.find((b) => b.id === active)?.el;
 		const sr = stage.getBoundingClientRect();
-		let box: { l: number; r: number; t: number; b: number } | null = null;
+		box = null;
 		for (const part of beatEl ? beatEl.querySelectorAll<HTMLElement>('.th-word, .th-intro-title, .th-line, .th-stats > div') : []) {
-			textRange.selectNodeContents(part); // the ink, not the block: a title's box is wider than its words
+			textRange.selectNodeContents(part);
 			const r = textRange.getBoundingClientRect();
 			if (!r.width) continue;
 			const fit = { l: r.left - sr.left - 50, r: r.right - sr.left + 50, t: r.top - sr.top - 64, b: r.bottom - sr.top + 24 };
 			box = box ? { l: Math.min(box.l, fit.l), r: Math.max(box.r, fit.r), t: Math.min(box.t, fit.t), b: Math.max(box.b, fit.b) } : fit;
 		}
+	}
+	function updateCallouts(q: number, dt: number) {
+		const k = 1 - Math.exp(-dt * 10);
 		// which labels could show: on screen, near enough, clear of the words
 		const lead = innerWidth <= 720 ? 26 : 56;
 		const placed: Array<{ l: number; r: number; t: number; b: number }> = [];
@@ -243,12 +407,16 @@ function init(root: HTMLElement) {
 	/** The opening plays once the film is on screen: as the loader lifts, or as soon as it is ready. */
 	let begun = false;
 	const begin = () => {
-		if (scene && !begun) { begun = true; scene.start(); }
+		if (!scene || begun) return;
+		begun = true;
+		beganAt = clock;
+		scene.start();
+		if (mode === 'story') sound.start();
 	};
 	const finishLoader = () => {
 		if (root.classList.contains('is-loaded')) return;
 		root.classList.add('is-loaded');
-		setTimeout(begin, 200);
+		setTimeout(begin, 60);
 		try { sessionStorage.setItem('th-seen', '1'); } catch {}
 	};
 	if (loader) setTimeout(finishLoader, 7000); // never hold the page for long
@@ -261,7 +429,7 @@ function init(root: HTMLElement) {
 			const fonts = document.fonts
 				? Promise.all(['400 20px Geist', '600 24px Archivo', '500 15px "IBM Plex Mono"'].map((f) => document.fonts.load(f))).catch(() => {})
 				: null;
-			const [{ createScene }] = await Promise.all([import('./thread/scene'), fonts]);
+			const [{ createScene }] = await Promise.all([sceneModule, fonts]);
 			wantLoad = 0.3;
 			scene = await createScene(canvas, {
 				tier,
@@ -273,10 +441,21 @@ function init(root: HTMLElement) {
 			root.classList.add('is-ready');
 			wantLoad = 1;
 			if (!loader || root.classList.contains('is-loaded')) begin();
-			if (import.meta.env.DEV) (window as any).__th = { scene, get p() { return p; }, get target() { return target; } };
+			if (import.meta.env.DEV) {
+				(window as any).__th = {
+					scene, driver,
+					get p() { return p; },
+					get mode() { return mode; },
+					/** Jumps the story to q, as if it had been watched up to there (for captures). */
+					seek(q: number) { if (mode !== 'story') replay(); driver.set(q); p = q; },
+					finish,
+				};
+			}
 		} catch (err) {
+			// no 3D: the words alone, at the end of the story, and the page scrolls as usual
 			root.classList.add('no-gl');
 			wantLoad = 1;
+			finish(false);
 			console.warn('[hero] 3D scene unavailable:', err);
 		}
 	}
@@ -290,30 +469,36 @@ function init(root: HTMLElement) {
 		last = time;
 		clock += dt;
 
-		// ease toward the scroll position: the camera glides rather than jumps
-		const k = reduced ? 1 : 1 - Math.exp(-dt * 3.2);
-		p += (target - p) * k;
-		if (Math.abs(target - p) < 0.00002) p = target;
+		if (mode === 'story') {
+			p = begun ? driver.update(dt, clock) : 0;
+			// at the end, once the last pause is over and the input has gone quiet, the page is let go
+			if (begun && p >= 0.999 && !driver.holding) {
+				if (endSince < 0) endSince = clock;
+				if (clock - lastInput > 0.35 || clock - endSince > 1.6) finish(true);
+			} else endSince = -1;
+		} else if (p < 1) {
+			// the last frame settles in: the red dot drops onto the mark, then all is still
+			p = beganAt < 0 ? 0.958 : 0.958 + 0.042 * smooth(0, 2.8, clock - beganAt - 0.5);
+		}
 		mx += (tmx - mx) * (1 - Math.exp(-dt * 3));
 		my += (tmy - my) * (1 - Math.exp(-dt * 3));
 
-		// with reduced motion, hold one still shot per beat instead of flying between them
-		let q = p;
-		if (reduced) {
-			const b = [...beats].reverse().find((x) => p >= x.start) ?? beats[0];
-			q = b.id === 'finale' ? 1 : b.start + (b.end - b.start) * 0.5;
-		}
-
+		measureWords(); // layout reads first, before this frame writes any styles
 		if (scene) scene.beat = sound.beats(clock);
-		scene?.frame(reduced ? q : p, reduced ? 2 : clock, dt, reduced ? 0 : mx, reduced ? 0 : my);
-		updateBeats(reduced ? q : p);
-		updateCallouts(reduced ? q : p, dt);
+		scene?.frame(p, reduced ? 2 : clock, dt, reduced ? 0 : mx, reduced ? 0 : my);
+		updateBeats(p);
+		updateCallouts(p, dt);
 		sound.move(scene?.speed ?? 0);
-		sound.tension(q > 0.88 && q < 0.975 ? smooth(0.885, 0.97, q) : 0);
+		sound.tension(p > 0.88 && p < 0.975 ? smooth(0.885, 0.97, p) : 0);
+		// once the story is over and the visitor has moved on down the page, its music ends
+		if (mode === 'done' && window.scrollY > H * 0.35) sound.stop();
+		syncHeader();
+		syncHints();
 
 		if (loader && shownLoad < 1) {
-			shownLoad += (wantLoad - shownLoad) * Math.min(1, dt * 4);
-			if (wantLoad >= 1 && shownLoad > 0.985) { shownLoad = 1; finishLoader(); }
+			// the bar keeps up with the real progress, and once all is ready it does not linger
+			shownLoad += (wantLoad - shownLoad) * Math.min(1, dt * (wantLoad >= 1 ? 14 : 9));
+			if (wantLoad >= 1 && shownLoad > 0.95) { shownLoad = 1; finishLoader(); }
 			bar.style.transform = `scaleX(${shownLoad.toFixed(3)})`;
 			pct.textContent = String(Math.round(shownLoad * 100)).padStart(2, '0');
 		}
@@ -333,89 +518,93 @@ function init(root: HTMLElement) {
 		if (document.hidden) { stop(); sound.duck(); }
 		else { start(); if (visible) sound.resume(); }
 	});
-	window.addEventListener('scroll', readScroll, { passive: true });
-	window.addEventListener('resize', () => { measure(); readScroll(); });
+	window.addEventListener('resize', measure);
+	// the header and the page lock follow the page's own scroll even while the film is paused
+	window.addEventListener('scroll', () => { if (!raf) syncHeader(); }, { passive: true });
 
-	/* custom cursor ----------------------------------------------------------------- */
-	const dot = root.querySelector<HTMLElement>('.th-c-dot')!;
-	const ring = root.querySelector<HTMLElement>('.th-c-ring')!;
-	let rx = 0, ry = 0, cx = 0, cy = 0, cursorRaf = 0;
-	const cursorLoop = () => {
-		rx += (cx - rx) * 0.18;
-		ry += (cy - ry) * 0.18;
-		ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
-		cursorRaf = Math.abs(cx - rx) + Math.abs(cy - ry) > 0.2 ? requestAnimationFrame(cursorLoop) : 0;
-	};
+	/* the mouse turns the camera a little (the cursor itself is the system's, styled in CSS, so it never lags) */
 	stage.addEventListener('pointermove', (e) => {
+		if (e.pointerType !== 'mouse') return;
 		const r = stage.getBoundingClientRect();
 		tmx = ((e.clientX - r.left) / r.width) * 2 - 1;
 		tmy = ((e.clientY - r.top) / r.height) * 2 - 1;
-		if (!fine || e.pointerType !== 'mouse') return;
-		root.classList.add('has-cursor');
-		cx = e.clientX - r.left;
-		cy = e.clientY - r.top;
-		dot.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-		root.classList.toggle('is-hovering', !!(e.target as Element).closest('a, button'));
-		if (!cursorRaf) cursorRaf = requestAnimationFrame(cursorLoop);
-	});
-	stage.addEventListener('pointerleave', () => {
-		root.classList.remove('has-cursor', 'is-hovering');
-		tmx = tmy = 0;
-	});
+	}, { passive: true });
+	stage.addEventListener('pointerleave', () => { tmx = tmy = 0; });
 
-	/* sound: off until asked for ----------------------------------------------------- */
+	/* sound: on from the start (once the browser allows it), the button mutes and unmutes - */
 	const sound = soundControl(root.querySelector<HTMLButtonElement>('[data-th-sound]')!, () => visible && !document.hidden);
 
 	measure();
-	readScroll();
-	p = target;
 	start();
-	// start fetching the film once the first frame is on screen
+	// fetch the film's code at once, in parallel with the page; build it once the first frame is on screen
+	const sceneModule = import('./thread/scene');
 	requestAnimationFrame(() => setTimeout(load, 0));
 }
 
 /**
- * The sound button and a stand-in for the score (./thread/score.ts), which is
- * only downloaded when the visitor first turns the sound on.
+ * The sound: on by default, so the score (./thread/score.ts) starts with the
+ * story. Browsers only let sound start after the visitor's first tap, click
+ * or key press, so until then it waits, and starts on that first gesture.
+ * The button turns it off, and on again; the choice is remembered.
  */
 function soundControl(btn: HTMLButtonElement, inView: () => boolean) {
 	let score: Score | null = null;
+	let ac: AudioContext | null = null;
 	let loading: Promise<void> | null = null;
-	let on = false, chapter = 0;
+	let pref = true;
+	try { pref = localStorage.getItem(SOUND_KEY) !== 'off'; } catch {}
+	/** The story is playing and wants its music. */
+	let active = false;
+	let chapter = 0;
 	const label = btn.querySelector('span')!;
+	const running = () => !!ac && ac.state === 'running';
 	const show = () => {
-		btn.setAttribute('aria-pressed', String(on));
-		label.textContent = on ? 'on' : 'off';
+		btn.setAttribute('aria-pressed', String(pref));
+		label.textContent = pref ? 'on' : 'off';
+		btn.classList.toggle('is-waiting', pref && active && !running());
 	};
-	btn.addEventListener('click', async () => {
-		on = !on;
-		show();
-		if (on && !score && !loading) {
-			// made inside the click: some browsers only allow sound that starts from a gesture
-			const ac = new AudioContext();
-			ac.resume().catch(() => {});
+	const apply = () => { score?.setOn(pref && active); show(); };
+	function ensure() {
+		if (!ac) {
+			try { ac = new AudioContext(); } catch { return; }
+			ac.addEventListener('statechange', show);
+		}
+		if (!score && !loading) {
+			const ctx = ac;
 			loading = import('./thread/score')
 				.then(({ createScore }) => {
-					score = createScore(ac);
+					score = createScore(ctx);
 					score.chapter(chapter);
 					if (!inView()) score.duck();
+					apply();
 				})
-				.catch((err) => {
-					console.warn('[hero] sound unavailable:', err);
-					on = false;
-					show();
-				});
+				.catch((err) => console.warn('[hero] sound unavailable:', err));
 		}
-		if (loading) await loading;
-		score?.setOn(on);
+		if (ac.state !== 'running') ac.resume().catch(() => {});
+	}
+	// the first gesture anywhere lets the browser start it
+	const unlock = () => { if (pref && active && ac && ac.state !== 'running') ac.resume().catch(() => {}); };
+	for (const ev of ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click']) window.addEventListener(ev, unlock, { capture: true, passive: true });
+	btn.addEventListener('click', () => {
+		pref = !pref;
+		try { localStorage.setItem(SOUND_KEY, pref ? 'on' : 'off'); } catch {}
+		if (pref && active) ensure();
+		apply();
 	});
+	show();
 	return {
+		/** The story starts: its music starts too, if it is wanted. */
+		start() { active = true; if (pref) ensure(); apply(); },
+		/** The story is over. */
+		stop() { if (!active) return; active = false; apply(); },
+		/** Sound is wanted but the browser is still waiting for a first gesture. */
+		get waiting() { return pref && active && !running(); },
 		chapter(i: number) { chapter = i; score?.chapter(i); },
 		move(speed: number) { score?.move(speed); },
 		tension(k: number) { score?.tension(k); },
 		cue(c: Cue | 'pop') { score?.cue(c); },
 		/** Beats as heard while the score plays; the same tempo from the page clock otherwise. */
-		beats(clock: number) { return score?.playing ? score.beats() : clock * (84 / 60); },
+		beats(clock: number) { return score && score.playing && running() ? score.beats() : clock * (84 / 60); },
 		duck() { score?.duck(); },
 		resume() { score?.resume(); },
 	};

@@ -47,6 +47,8 @@ export interface SceneApi {
 	project(at: V3): Projected;
 	/** Starts the opening: the mark assembles and its red dot ignites. */
 	start(): void;
+	/** Plays the opening again from the start (the story's replay). */
+	restart(): void;
 	/** Musical time in beats, set by the conductor; the red dot's heartbeat follows it. */
 	beat: number;
 	/** Camera turn rate (radians per second), smoothed, for the text's parallax. */
@@ -412,7 +414,13 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 	renderer.toneMapping = THREE.NeutralToneMapping;
 	renderer.toneMappingExposure = 1.05;
 	renderer.outputColorSpace = THREE.SRGBColorSpace;
-	let pixelRatio = Math.min(window.devicePixelRatio || 1, high ? 1.75 : 1.25);
+	// sharp on every screen: phones and tablets have few CSS pixels, so they can afford their density
+	// (up to 2x); big desktop screens stop at 1.5x. If frames run long it steps down, but a small
+	// screen never drops below 1x, where it would turn soft and blocky.
+	const smallScreen = window.innerWidth * window.innerHeight < 1_000_000;
+	const maxRatio = Math.min(window.devicePixelRatio || 1, smallScreen ? 2 : high ? 1.5 : 1.25);
+	const minRatio = smallScreen ? Math.min(1, maxRatio) : 0.6;
+	let pixelRatio = maxRatio;
 	renderer.setPixelRatio(pixelRatio);
 
 	const scene = new THREE.Scene();
@@ -653,7 +661,7 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 	/** Light screens are held down a little so their whites don't bloom. */
 	const GAIN: Record<string, number> = { brand: 0.72, wire: 0.8, web: 0.76, pos: 0.9, phone: 0.88, post0: 0.86, post1: 0.9, post2: 0.86, post3: 0.84, post4: 0.88, post5: 0.88, creator: 0.84 };
 	const screens: Screen[] = [];
-	const texScale = high ? 1 : 0.6;
+	const texScale = high ? 1 : 0.85;
 	const bezelMat = new THREE.MeshStandardMaterial({ color: 0x0c0c10, metalness: 0.55, roughness: 0.38 });
 	const ledMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 0.26, 0.16), toneMapped: false });
 
@@ -1188,9 +1196,13 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 	];
 	const nShots = shots.length;
 
-	/** Tangent of half the vertical field of view: wider on tall screens, so a phone still sees the set. */
+	/**
+	 * Tangent of half the vertical field of view: a little wider on tall screens, so a phone keeps
+	 * the context, but not so wide that the subject turns small and far away. On a phone the words
+	 * sit below the subject rather than beside it, so it can fill the width.
+	 */
 	const lensTan = (fov: number, aspect: number) =>
-		Math.tan(THREE.MathUtils.degToRad(fov / 2)) * Math.min(2.1, Math.max(1, 0.98 / aspect));
+		Math.tan(THREE.MathUtils.degToRad(fov / 2)) * Math.min(1.75, Math.max(1, 0.74 / aspect));
 	/** On tall screens the words sit at the bottom, so subjects move up instead of sideways. */
 	const PORTRAIT_SHIFT = 0.26;
 
@@ -1260,7 +1272,7 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 		renderer.setSize(W, H, false);
 		composer.setPixelRatio(pixelRatio);
 		composer.setSize(W, H);
-		const bloomScale = high ? 0.5 : 0.35;
+		const bloomScale = high ? 0.5 : 0.4;
 		bloom.resolution.set(W * bloomScale, H * bloomScale);
 		finish.uniforms.uRes.value.set(W * pixelRatio, H * pixelRatio);
 		buildCurves(W / H);
@@ -1272,7 +1284,7 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 
 	/* frame -------------------------------------------------------------------- */
 	const tmp = new THREE.Vector3();
-	let frameTimes = 0, frameCount = 0;
+	let frameTimes = 0, frameCount = 0, fastRuns = 0;
 
 	function frame(p: number, t: number, dt: number, mx: number, my: number) {
 		time.value = t;
@@ -1296,7 +1308,7 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 
 		if (aspect < 0.9) {
 			// on a phone the mark and its stitch are small things: come closer for the opening
-			const k = 1 - 0.12 * (1 - smooth(0.03, 0.058, p));
+			const k = 1 + (H < 640 ? 0.2 : 0.06) * (1 - smooth(0.03, 0.058, p)); // short phones see the whole mark above the words
 			if (k < 1) camPos.sub(camAt).multiplyScalar(k).add(camAt);
 		}
 
@@ -1578,8 +1590,11 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 			leads.geo.attributes.position.needsUpdate = leads.geo.attributes.aAlpha.needsUpdate = true;
 		}
 
-		// screens boot as the camera arrives; repaint the ones in view, the far ones less often
+		// screens boot as the camera arrives; repaint the ones in view, the far ones less often, and
+		// only a few a frame (each repaint is a texture upload), the longest-waiting first
 		const repaint = high ? 1 / 30 : 1 / 15;
+		let budget = high ? 3 : 2;
+		screens.sort((a, b) => a.last - b.last);
 		for (const s of screens) {
 			const target = Math.max(near(s.station, 30, 12), finale * 0.85);
 			s.on += (target - s.on) * (opts.reduced ? 1 : Math.min(1, dt * 3));
@@ -1592,7 +1607,8 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 			}
 			s.mat.color.setScalar(s.on * boot * focusK * s.gain);
 			const every = d > 40 ? 0.25 : d > 20 ? Math.max(repaint, 1 / 15) : repaint;
-			if (s.on > 0.02 && t - s.last >= every && frustum.intersectsSphere(bounds.set(s.world, 2.6))) {
+			if (budget > 0 && s.on > 0.02 && t - s.last >= every && frustum.intersectsSphere(bounds.set(s.world, 2.6))) {
+				budget--;
 				s.painter.draw(opts.reduced ? 3 : t);
 				s.tex.needsUpdate = true;
 				s.last = t;
@@ -1720,17 +1736,25 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 		finish.uniforms.uFlash.value = opts.reduced ? 0 : igK * 0.16 + portalFlash * 0.15 + (wave < 2 ? Math.exp(-wave * 7) * 0.24 : 0);
 		composer.render(dt);
 
-		// keep the frame rate: lower the resolution if frames run long
-		frameTimes += dt;
-		frameCount++;
-		if (frameCount === 60) {
-			const avg = frameTimes / frameCount;
-			if (avg > 0.034 && pixelRatio > 0.75) {
-				pixelRatio = Math.max(0.75, pixelRatio - 0.25);
-				resize(W, H);
+		// keep the frame rate: lower the resolution as soon as frames run long, and raise it again
+		// when there is room. The first second is skipped: shaders and textures are still warming up.
+		if (t > 1.2 && dt > 0) {
+			frameTimes += dt;
+			frameCount++;
+			if (frameCount === 40) {
+				const avg = frameTimes / frameCount;
+				if (avg > 0.021 && pixelRatio > minRatio) {
+					pixelRatio = Math.max(minRatio, pixelRatio - (avg > 0.03 ? 0.25 : 0.15));
+					resize(W, H);
+					fastRuns = 0;
+				} else if (avg < 0.0135 && pixelRatio < maxRatio && ++fastRuns >= 4) {
+					pixelRatio = Math.min(maxRatio, pixelRatio + 0.1);
+					resize(W, H);
+					fastRuns = 0;
+				}
+				frameTimes = 0;
+				frameCount = 0;
 			}
-			frameTimes = 0;
-			frameCount = 0;
 		}
 	}
 
@@ -1747,8 +1771,7 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 		};
 	}
 
-	// paint every screen once and compile shaders before the first frame is due
-	for (const s of screens) s.painter.draw(2);
+	// (every screen was painted once as it was made) compile the shaders before the first frame is due
 	progress(0.9);
 	resize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight);
 	frame(0, 0, 0, 0, 0);
@@ -1761,6 +1784,11 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 		project,
 		start() {
 			if (startAt === Infinity) startAt = opts.reduced ? -100 : time.value + 0.05;
+		},
+		restart() {
+			startAt = opts.reduced ? -100 : time.value + 0.05;
+			openT = -99;
+			ignited = false;
 		},
 		get beat() { return beat; },
 		set beat(v: number) { beat = v; },

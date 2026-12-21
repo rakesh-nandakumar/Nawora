@@ -79,12 +79,12 @@ const wa = `https://wa.me/${brand('{{WA_WEB}}')}`;
 
 		<div class="th-ui">
 			<div class="th-top">
-				<span class="th-mark mono"><i class="th-mark-line" aria-hidden="true"></i>Nawora Innovations · Sri Lanka</span>
+				<span class="th-mark mono"><i class="th-mark-line" aria-hidden="true"></i>Nawora Innovations<span class="th-mark-place"> · Sri Lanka</span></span>
 				<div class="th-counter mono" aria-hidden="true">
 					<span data-th-now>00</span><span class="th-sep">/</span><span>{pad(chapters.length)}</span>
 				</div>
 				<div class="th-top-r">
-					<button class="th-sound mono" type="button" aria-pressed="false" data-th-sound>Sound <span>off</span></button>
+					<button class="th-sound mono" type="button" aria-pressed="true" data-th-sound>Sound <span>on</span></button>
 				</div>
 			</div>
 
@@ -107,6 +107,11 @@ const wa = `https://wa.me/${brand('{{WA_WEB}}')}`;
 			<div class="th-beat th-beat--intro" data-beat-id="intro" data-side="l">
 				<p class="th-kicker mono th-layer" style="--k:0.6">Web design &amp; software development · ERP systems · digital marketing · branding · printing</p>
 				<h1 class="th-intro-title th-layer" id="th-title" style="--k:1">Accelerating your business success: software, systems and design, by one team.</h1>
+				<p class="th-hint mono" data-th-hint aria-hidden="true">
+					<span class="th-hint-ico"><i></i></span>
+					<span class="th-hint-fine">Scroll to begin</span><span class="th-hint-touch">Swipe up to begin</span>
+					<span class="th-hint-sound" data-th-hint-sound>· click anywhere for sound</span>
+				</p>
 			</div>
 
 			{chapters.map((c, n) => {
@@ -157,13 +162,17 @@ const wa = `https://wa.me/${brand('{{WA_WEB}}')}`;
 				))}
 			</nav>
 
-			<div class="th-cue mono" aria-hidden="true"><span>Scroll to begin</span><i></i></div>
+			<div class="th-nudge mono" data-th-nudge aria-hidden="true"><i></i><span data-th-nudge-t>Scroll to continue</span></div>
 
 			<div class="th-pills">
 				<a class="th-pill th-pill--icon" href={wa} rel="noopener" aria-label="WhatsApp us">
 					<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
 				</a>
 				<a class="th-pill" href="/contacts/">Discuss your project</a>
+				<button class="th-pill th-pill--replay" type="button" data-th-replay>
+					<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5M3.2 2.6v2.6h2.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+					Replay the story
+				</button>
 				<a class="th-pill th-pill--go" href="#th-after" data-th-skip>Skip the story
 					<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
 				</a>
@@ -178,15 +187,15 @@ const wa = `https://wa.me/${brand('{{WA_WEB}}')}`;
 			</div>
 		</div>
 		<script is:inline>
-			// The loader shows on the first visit of a session only, set before first paint.
+			// Set before first paint. Once the story has been watched (or with reduced motion) the hero is its
+			// last frame; otherwise the loader shows on the first visit of a session.
 			try {
-				if (!sessionStorage.getItem('th-seen') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-					document.getElementById('th').classList.add('is-loading');
-				}
+				var th = document.getElementById('th');
+				if (localStorage.getItem('nw-story') === 'done' || matchMedia('(prefers-reduced-motion: reduce)').matches) th.classList.add('is-done');
+				else if (!sessionStorage.getItem('th-seen')) th.classList.add('is-loading');
 			} catch (e) {}
 		</script>
 
-		<div class="th-cursor" aria-hidden="true"><i class="th-c-dot"></i><i class="th-c-ring"></i></div>
 	</div>
 </section>
 <div id="th-after" class="th-after" tabindex="-1"></div>
@@ -223,13 +232,11 @@ const wa = `https://wa.me/${brand('{{WA_WEB}}')}`;
 		/* slide up under the sticky site header so the stage fills the first screen */
 		margin-top: calc(var(--hh) * -1);
 	}
-	.th.is-live { height: 1500vh; }
 	.th.header-off { --top: 0px; }
 	.th-after { height: 0; outline: none; }
 	.th-after + :global(*), .th + .th-after + :global(*) { margin-block-start: 0 !important; }
 
 	.th-stage { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
-	.th.is-live .th-stage { position: sticky; top: 0; }
 
 	/* before the 3D is ready: a warm point of light where the story starts */
 	.th-poster {
@@ -238,9 +245,9 @@ const wa = `https://wa.me/${brand('{{WA_WEB}}')}`;
 			radial-gradient(circle at 62% 46%, #fff6 0, #ff6a4a55 0.6%, #ff3a2622 3%, transparent 18%),
 			radial-gradient(ellipse 60% 3% at 62% 46%, #ff3a2633, transparent 70%),
 			#000;
-		transition: opacity 1.6s var(--ease);
+		transition: opacity 1s var(--ease);
 	}
-	.th-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.6s var(--ease); }
+	.th-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1s var(--ease); }
 	.th.is-ready .th-gl { opacity: 1; }
 	.th.is-ready .th-poster { opacity: 0; }
 
@@ -390,11 +397,61 @@ const wa = `https://wa.me/${brand('{{WA_WEB}}')}`;
 	.th-rail a span { position: absolute; top: 50%; right: 28px; white-space: nowrap; font-size: 9.5px; letter-spacing: 0.01em; color: var(--ink-2); opacity: 0; transform: translate(6px, -50%); transition: opacity 0.3s, transform 0.3s var(--ease); }
 	.th-rail a:hover span { opacity: 1; transform: translateY(-50%); }
 
-	.th-cue { position: absolute; left: 50%; bottom: calc(var(--gutter) * 0.9); display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--ink-2); transform: translateX(-50%); transition: opacity 0.6s; }
-	.th-cue i { position: relative; width: 1px; height: 38px; background: var(--line); overflow: hidden; }
-	.th-cue i::after { content: ''; position: absolute; left: 0; width: 1px; height: 14px; background: var(--accent); animation: th-cue 1.8s var(--ease) infinite; }
-	@keyframes th-cue { from { top: -14px; } to { top: 38px; } }
-	.th.past-intro .th-cue { opacity: 0; }
+	/* how to begin: under the opening words, once the mark has lit */
+	.th-hint { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin-top: 22px !important; color: var(--ink-2); opacity: 0; transform: translateY(8px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }
+	.th-hint.show { opacity: 1; transform: none; }
+	.th-hint-touch { display: none; }
+	.th-hint-sound { color: var(--ink-3); opacity: 0; transition: opacity 0.6s; }
+	.th-hint-sound.show { opacity: 1; }
+	.th-hint-ico { position: relative; flex: none; width: 15px; height: 23px; border: 1.2px solid var(--ink-2); border-radius: 8px; }
+	.th-hint-ico i { position: absolute; left: 50%; top: 5px; width: 2px; height: 5px; margin-left: -1px; border-radius: 1px; background: var(--accent); box-shadow: 0 0 6px var(--accent); animation: th-wheel 1.8s var(--ease) infinite; }
+	@keyframes th-wheel { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 70% { transform: translateY(8px); opacity: 0; } 100% { opacity: 0; } }
+	@media (pointer: coarse) {
+		.th-hint-fine { display: none; }
+		.th-hint-touch { display: inline; }
+		.th-hint-ico { width: 2px; height: 26px; border: 0; border-radius: 1px; background: var(--line); }
+		.th-hint-ico i { top: auto; bottom: 0; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 10px #fff8; animation: th-swipe 1.9s var(--ease) infinite; }
+		@keyframes th-swipe { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 75% { transform: translateY(-20px); opacity: 0; } 100% { opacity: 0; } }
+	}
+
+	/* how to go on, after a long still moment; and, at the end, that the page goes on */
+	.th-nudge {
+		position: absolute; left: 50%; bottom: calc(var(--gutter) * 0.9 + 2px);
+		display: inline-flex; align-items: center; gap: 10px; height: 30px; padding: 0 14px 0 12px; border-radius: 999px;
+		color: var(--ink); background: #0a0808a6; box-shadow: inset 0 0 0 1px var(--line);
+		-webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+		opacity: 0; visibility: hidden; transform: translate(-50%, 8px);
+		transition: opacity 0.7s var(--ease), transform 0.7s var(--ease), visibility 0.7s;
+	}
+	.th-nudge.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+	.th-nudge i { position: relative; width: 1px; height: 14px; background: var(--line); overflow: hidden; }
+	.th-nudge i::after { content: ''; position: absolute; left: 0; top: -6px; width: 1px; height: 6px; background: var(--accent); animation: th-drip 1.5s var(--ease) infinite; }
+	@keyframes th-drip { to { top: 14px; } }
+
+	/* the story has been watched: its last frame, still, with a way to play it again */
+	.th-top, .th-rail, .th-index { transition: opacity 0.8s var(--ease), visibility 0.8s, top 240ms ease; }
+	.th.is-done :is(.th-top, .th-rail, .th-index) { opacity: 0; visibility: hidden; }
+	.th:not(.is-done) .th-pill--replay { display: none; }
+	.th-pill--replay { gap: 7px; cursor: pointer; }
+	.th.is-done .th-pill--replay { display: inline-flex; }
+	.th.is-done .th-pill--go { display: none; }
+	.th.is-done .th-beat--intro { display: none; }
+	.th-sound.is-waiting::before { animation: none; opacity: 0.45; }
+
+	/* while the story holds the screen, the page does not bounce or pull to refresh */
+	:global(html.th-lock), :global(html.th-lock body) { overscroll-behavior: none; }
+
+	/* the site header over the hero: dark glass, like the hero's own surfaces; it slips away while the story plays */
+	:global(.nw-header) { transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.1, 1), background-color 0.5s ease, border-color 0.5s ease; }
+	:global(.nw-header.th-over) {
+		background: rgba(8, 5, 5, 0.42);
+		-webkit-backdrop-filter: blur(18px) saturate(1.4);
+		backdrop-filter: blur(18px) saturate(1.4);
+		border-bottom-color: rgba(242, 238, 231, 0.08);
+	}
+	:global(.nw-header.th-over .nw-header__utility) { background: transparent; border-bottom-color: rgba(242, 238, 231, 0.06); }
+	:global(.nw-header.is-tucked) { transform: translateY(-100%); }
+	@media (prefers-reduced-motion: reduce) { :global(.nw-header) { transition: none; } }
 
 	/* glass pills ------------------------------------------------------------------- */
 	.th-pills { position: absolute; right: var(--gutter); bottom: calc(var(--gutter) * 0.9); display: flex; gap: 6px; }
@@ -417,7 +474,7 @@ const wa = `https://wa.me/${brand('{{WA_WEB}}')}`;
 	.th-pill--go:hover svg { transform: translateY(2px); }
 
 	/* loader ------------------------------------------------------------------------ */
-	.th-loader { position: absolute; inset: 0; z-index: 10; display: none; place-items: center; background: #000; color: var(--ink); transition: opacity 1.2s var(--ease), visibility 1.2s; }
+	.th-loader { position: absolute; inset: 0; z-index: 10; display: none; place-items: center; background: #000; color: var(--ink); transition: opacity 0.7s var(--ease), visibility 0.7s; }
 	.th.is-loading .th-loader { display: grid; }
 	.th.is-loaded .th-loader { opacity: 0; visibility: hidden; }
 	.th-loader-in { display: grid; justify-items: center; gap: 14px; }
@@ -426,23 +483,17 @@ const wa = `https://wa.me/${brand('{{WA_WEB}}')}`;
 	.th-loader-bar { position: relative; width: 180px; height: 1px; background: #f2eee726; }
 	.th-loader-bar i { position: absolute; inset: 0; background: var(--accent); box-shadow: 0 0 10px var(--accent); transform: scaleX(0); transform-origin: 0; transition: transform 0.4s var(--ease); }
 
-	/* custom cursor ------------------------------------------------------------------ */
-	.th-cursor { position: absolute; inset: 0; pointer-events: none; z-index: 20; opacity: 0; transition: opacity 0.25s; }
-	.th.has-cursor .th-cursor { opacity: 1; }
-	.th-cursor i { position: absolute; top: 0; left: 0; border-radius: 50%; will-change: transform; }
-	.th-c-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: #fff; box-shadow: 0 0 0 1px #0009, 0 0 10px #ffffff59; }
-	.th-c-ring { width: 30px; height: 30px; margin: -15px 0 0 -15px; border: 1px solid #ffffffd9; box-shadow: 0 0 0 1px #00000047, inset 0 0 0 1px #00000047; transition: width 0.35s var(--ease), height 0.35s var(--ease), margin 0.35s var(--ease), background 0.3s; }
-	.th.is-hovering .th-c-ring { width: 48px; height: 48px; margin: -24px 0 0 -24px; background: #ffffff0f; }
+	/* the cursor: a ring and a dot, drawn by the system so it moves with no lag at all */
 	@media (pointer: fine) {
-		.th.has-cursor .th-stage, .th.has-cursor .th-stage :is(a, button) { cursor: none; }
+		.th-stage { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%23000' stroke-opacity='.35' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%23fff' stroke-opacity='.9' stroke-width='1.2'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23fff' stroke='%23000' stroke-opacity='.4'/%3E%3C/svg%3E") 16 16, default; }
+		.th-stage :is(a, button) { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Ccircle cx='24' cy='24' r='19' fill='%23fff' fill-opacity='.08' stroke='%23000' stroke-opacity='.3' stroke-width='3'/%3E%3Ccircle cx='24' cy='24' r='19' fill='none' stroke='%23fff' stroke-opacity='.95' stroke-width='1.2'/%3E%3Ccircle cx='24' cy='24' r='2.6' fill='%23e1251b'/%3E%3C/svg%3E") 24 24, pointer; }
 	}
-	@media (pointer: coarse) { .th-cursor { display: none; } }
 
 	/* small screens ------------------------------------------------------------------- */
 	@media (max-width: 720px) {
-		.th.is-live { height: 1250vh; }
 		.th-top { grid-template-columns: 1fr auto; }
-		.th-counter, .th-cue, .th-index { display: none; }
+		.th-counter, .th-index { display: none; }
+		.th-nudge { left: 50%; bottom: auto; top: calc(var(--top) + 58px); }
 		.th-rail { right: 6px; height: min(30vh, 240px); }
 		.th-rail a span { display: none; }
 		.th-beat, .th-beat[data-side='r'], .th-beat[data-side='c'] {
@@ -468,6 +519,14 @@ const wa = `https://wa.me/${brand('{{WA_WEB}}')}`;
 			background: linear-gradient(to top, #000000d1 0%, #000000a6 46%, transparent 100%);
 		}
 		.th-intro-title { font-size: clamp(27px, 7.4vw, 36px); }
+		.th-mark { white-space: nowrap; }
+	}
+	@media (max-width: 380px) {
+		.th-mark-place { display: none; }
+		.th-mark-line { width: 16px; }
+		.th-title { font-size: clamp(32px, 10vw, 40px); }
+		.th-line { font-size: 15.5px; }
+		.th-kicker { font-size: 11px !important; }
 	}
 
 	@media (prefers-reduced-motion: reduce) {
