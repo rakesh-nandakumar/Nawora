@@ -59,9 +59,8 @@ export const primaryNav: Array<NavGroup | NavLink> = [
     ],
   },
   { label: 'Careers', href: '/careers/' },
-  { label: 'Blogs', href: '/blog/' }
-  { label: 'Contact', href: '/contacts/' }
-  ,
+  { label: 'Blogs', href: '/blog/' },
+  { label: 'Contact', href: '/contacts/' },
 ];
 
 /** Footer link columns. */

@@ -19,7 +19,7 @@ function lastmods() {
         e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]
       );
     for (const file of walk(dir).filter((f) => f.endsWith('.json'))) {
-      const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+      const data = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
       const date = data.modified ?? data.published;
       if (data.path && date) map.set(data.path, date);
     }
@@ -29,7 +29,7 @@ function lastmods() {
   if (fs.existsSync(jobs)) {
     let newest = '';
     for (const file of fs.readdirSync(jobs).filter((f) => f.endsWith('.json'))) {
-      const data = JSON.parse(fs.readFileSync(path.join(jobs, file), 'utf8'));
+      const data = JSON.parse(fs.readFileSync(path.join(jobs, file), 'utf8').replace(/^\uFEFF/, ''));
       if (!data.posted) continue;
       map.set(`/careers/vacancies/${file.replace(/\.json$/, '')}/`, data.posted);
       if (data.posted > newest) newest = data.posted;
