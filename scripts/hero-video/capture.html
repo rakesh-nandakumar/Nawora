@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hero film capture</title>
+<style>
+	/* the screens in the film are painted with the site's own type */
+	@font-face { font-family: Geist; src: url('/fonts/geist-variable.woff2') format('woff2'); font-weight: 100 900; }
+	@font-face { font-family: Archivo; src: url('/fonts/archivo-latin.woff2') format('woff2'); font-weight: 400 700; }
+	@font-face { font-family: 'IBM Plex Mono'; src: url('/fonts/plex-mono-latin.woff2') format('woff2'); font-weight: 400 500; }
+	html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+	canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+</style>
+</head>
+<body>
+<canvas></canvas>
+<script type="module" src="./capture.ts"></script>
+</body>
+</html>

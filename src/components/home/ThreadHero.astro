@@ -1,15 +1,16 @@
 ---
 /**
- * Home page hero: a narrated 3D film. One scroll (or a tap, click or key)
- * plays it like a video, with a narrator and a score (public/audio, made by
- * scripts/pitch); src/scripts/thread-hero.ts runs it, moves the words and
- * loads the WebGL scene (src/scripts/thread/scene.ts) once the page has painted.
+ * Home page hero: a narrated film. The 3D scene (src/scripts/thread/scene.ts)
+ * is rendered offline into a video with its narrator and score (scripts/hero-video,
+ * scripts/pitch), so the page just plays a video: it starts by itself, and
+ * src/scripts/thread-hero.ts lays the words and labels over it on its clock.
  *
  * Every word is in the HTML, so search engines and screen readers get the
  * whole story without the script. Without JavaScript only the intro shows.
  */
 import { brand } from '../../lib/brand';
 import { BEATS, CALLOUTS } from '../../scripts/thread/world';
+import VIDEO from '../../scripts/thread/video.json';
 
 interface Stat { value: string; label: string }
 interface Copy { kicker?: string; title: string; dim?: string; line: string; stats?: Stat[] }
@@ -71,12 +72,14 @@ function words(text: string, from = 0) {
 }
 
 const wa = `https://wa.me/${brand('{{WA}}')}`;
+/** The film's last frame, for the hero once the story has been watched (loaded only then). */
+const stills = `--th-end-l:url(${VIDEO.landscape.end});--th-end-p:url(${VIDEO.portrait.end})`;
 ---
 
-<section class="th" id="th" aria-labelledby="th-title" data-th>
+<section class="th" id="th" aria-labelledby="th-title" data-th style={stills}>
 	<div class="th-stage">
-		<div class="th-poster" aria-hidden="true"></div>
-		<canvas class="th-gl" aria-hidden="true"></canvas>
+		<div class="th-still" aria-hidden="true"></div>
+		<video class="th-video" muted playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video>
 
 		<div class="th-ui">
 			<div class="th-top">
@@ -110,7 +113,7 @@ const wa = `https://wa.me/${brand('{{WA}}')}`;
 				<h1 class="th-intro-title th-layer" id="th-title" style="--k:1">Accelerating your business success: software, systems and design, by one team.</h1>
 				<p class="th-hint mono" data-th-hint aria-hidden="true">
 					<span class="th-hint-ico"><i></i></span>
-					<span class="th-hint-fine">Scroll or click to play the story</span><span class="th-hint-touch">Swipe up or tap to play the story</span>
+					<span class="th-hint-fine">Click to play the story</span><span class="th-hint-touch">Tap to play the story</span>
 					<span class="th-hint-sound" data-th-hint-sound></span>
 				</p>
 			</div>
@@ -184,24 +187,16 @@ const wa = `https://wa.me/${brand('{{WA}}')}`;
 			</div>
 		</div>
 
-		<div class="th-loader" aria-hidden="true">
-			<div class="th-loader-in">
-				<p class="mono th-loader-k">Behind every better business · built in Sri Lanka</p>
-				<div class="th-loader-bar"><i data-th-load></i></div>
-				<p class="mono th-loader-p" data-th-loadp>00</p>
-			</div>
-		</div>
 		<script is:inline>
 			// Set before first paint. Once the story has been watched, arriving from another page of the site
 			// shows its last frame, still (as does reduced motion); opening the home page directly plays it
-			// again. Otherwise the loader shows on the first visit of a session. (Same rule: thread-hero.ts.)
+			// again. (Same rule: thread-hero.ts.)
 			try {
 				var th = document.getElementById('th');
 				var nav = performance.getEntriesByType('navigation')[0];
 				var fromSite = !!document.referrer && new URL(document.referrer).origin === location.origin;
 				var still = localStorage.getItem('nw-story') === 'done' && (nav && nav.type === 'back_forward' || (!nav || nav.type === 'navigate') && fromSite);
 				if (still || matchMedia('(prefers-reduced-motion: reduce)').matches) th.classList.add('is-done');
-				else if (!sessionStorage.getItem('th-seen')) th.classList.add('is-loading');
 			} catch (e) {}
 		</script>
 
@@ -247,18 +242,18 @@ const wa = `https://wa.me/${brand('{{WA}}')}`;
 
 	.th-stage { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
 
-	/* before the 3D is ready: a warm point of light where the story starts */
-	.th-poster {
-		position: absolute; inset: 0;
-		background:
-			radial-gradient(circle at 62% 46%, #fff6 0, #ff6a4a55 0.6%, #ff3a2622 3%, transparent 18%),
-			radial-gradient(ellipse 60% 3% at 62% 46%, #ff3a2633, transparent 70%),
-			#000;
-		transition: opacity 1s var(--ease);
+	/* the film: it fills the stage, cropped to fit, and fades in with its first frames */
+	.th-video {
+		position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+		object-fit: cover; background: #000;
+		opacity: 0; transition: opacity 0.9s var(--ease);
 	}
-	.th-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1s var(--ease); }
-	.th.is-ready .th-gl { opacity: 1; }
-	.th.is-ready .th-poster { opacity: 0; }
+	.th:is(.is-ready, .is-waiting) .th-video { opacity: 1; }
+	/* its last frame, still: once watched (arriving from another page, or skipped), or with reduced motion */
+	.th-still { position: absolute; inset: 0; display: none; background: #000 var(--th-end-l) 50% 50% / cover no-repeat; }
+	@media (max-aspect-ratio: 9/10) { .th-still { background-image: var(--th-end-p); } }
+	.th.is-done:not(.is-ended) .th-still { display: block; }
+	.th.is-done:not(.is-ended) .th-video { opacity: 0; }
 
 	.th .mono { font-family: inherit; letter-spacing: 0.01em; font-size: 12px; font-weight: 400; text-transform: none; }
 	.th-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
@@ -478,9 +473,6 @@ const wa = `https://wa.me/${brand('{{WA}}')}`;
 		100% { filter: brightness(1); }
 	}
 
-	/* while the story holds the screen, the page does not bounce or pull to refresh */
-	:global(html.th-lock), :global(html.th-lock body) { overscroll-behavior: none; }
-
 	/* the site header over the hero: dark glass, like the hero's own surfaces; it slips away while the story plays */
 	:global(.nw-header) { transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.1, 1), background-color 0.5s ease, border-color 0.5s ease; }
 	:global(.nw-header.th-over) {
@@ -512,16 +504,6 @@ const wa = `https://wa.me/${brand('{{WA}}')}`;
 	.th-pill--go { gap: 7px; padding: 0 9px 0 11px; }
 	.th-pill--go svg { flex: none; transition: transform 0.35s var(--ease); }
 	.th-pill--go:hover svg { transform: translateY(2px); }
-
-	/* loader ------------------------------------------------------------------------ */
-	.th-loader { position: absolute; inset: 0; z-index: 10; display: none; place-items: center; background: #000; color: var(--ink); transition: opacity 0.7s var(--ease), visibility 0.7s; }
-	.th.is-loading .th-loader { display: grid; }
-	.th.is-loaded .th-loader { opacity: 0; visibility: hidden; }
-	.th-loader-in { display: grid; justify-items: center; gap: 14px; }
-	.th-loader-k { color: #f2eee799; margin: 0; }
-	.th-loader-p { color: #f2eee7e6; margin: 0; font-variant-numeric: tabular-nums; }
-	.th-loader-bar { position: relative; width: 180px; height: 1px; background: #f2eee726; }
-	.th-loader-bar i { position: absolute; inset: 0; background: var(--accent); box-shadow: 0 0 10px var(--accent); transform: scaleX(0); transform-origin: 0; transition: transform 0.4s var(--ease); }
 
 	/* the cursor: a ring and a dot, drawn by the system so it moves with no lag at all */
 	@media (pointer: fine) {
@@ -572,6 +554,6 @@ const wa = `https://wa.me/${brand('{{WA}}')}`;
 
 	@media (prefers-reduced-motion: reduce) {
 		.th-char, .th-line, .th-stats div { transition: none; }
-		.th-cue i::after, .th-sound::before { animation: none; }
+		.th-sound::before { animation: none; }
 	}
 </style>

@@ -1,5 +1,7 @@
 /**
- * The home hero's WebGL film. Loaded on demand by thread-hero.ts.
+ * The home hero's 3D film. The site no longer runs it live: scripts/hero-video
+ * renders it frame by frame into the hero's video (public/video/hero), with
+ * the `capture` option below. Change the film here, then render it again.
  *
  * It opens on the Nawora mark: a spark stitches it out of the dark, dot by
  * dot, in the order the thread will later run, and ignites the red dot. As
@@ -36,6 +38,12 @@ export interface SceneOptions {
 	onProgress?: (k: number) => void;
 	/** Moments the sound can follow: the red dot igniting, the ring light passed, the mark formed. */
 	onCue?: (cue: Cue) => void;
+	/**
+	 * Offline rendering for the video (scripts/hero-video): a fixed pixel ratio (rendered large, then
+	 * scaled down, for clean edges), every screen repainted on every frame from sharper canvases, the
+	 * glow sized as at `bloomRatio` on a live page, and grain at `grain` (0.045 live).
+	 */
+	capture?: { pixelRatio: number; bloomRatio: number; grain: number; texScale: number };
 }
 
 export interface Projected { x: number; y: number; visible: boolean; depth: number }
@@ -57,6 +65,8 @@ export interface SceneApi {
 	turn: { yaw: number; pitch: number };
 	/** Camera speed in world units per second, smoothed, for the sound. */
 	speed: number;
+	/** Capture only: steps the story (its state moves on) without drawing it, to reach a frame quickly. */
+	dry: boolean;
 }
 
 const v3 = (a: V3) => new THREE.Vector3(a[0], a[1], a[2]);
@@ -290,6 +300,7 @@ const FinishShader = {
 		uAberr: { value: 0.006 },
 		uBlur: { value: 0 },
 		uFlash: { value: 0 },
+		uGrain: { value: 0.045 },
 		uRes: { value: new THREE.Vector2(1, 1) },
 	},
 	vertexShader: /* glsl */ `
@@ -302,6 +313,7 @@ const FinishShader = {
 		uniform float uAberr;
 		uniform float uBlur;
 		uniform float uFlash;
+		uniform float uGrain;
 		uniform vec2 uRes;
 		varying vec2 vUv;
 		float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -328,7 +340,7 @@ const FinishShader = {
 			#endif
 			col *= 1.0 - smoothstep(0.12, 0.62, d) * 0.7;
 			col += uFlash * vec3(1.0, 0.9, 0.84) * (1.0 - d * 1.6);
-			col += (hash(vUv * uRes + fract(uTime) * 91.0) - 0.5) * 0.045;
+			col += (hash(vUv * uRes + fract(uTime) * 91.0) - 0.5) * uGrain;
 			gl_FragColor = vec4(col, 1.0);
 		}
 	`,
@@ -419,9 +431,10 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 	// sharp on every screen: phones and tablets have few CSS pixels, so they can afford their density
 	// (up to 2x); big desktop screens stop at 1.5x. If frames run long it steps down, but a small
 	// screen never drops below 1x, where it would turn soft and blocky.
+	const capture = opts.capture;
 	const smallScreen = window.innerWidth * window.innerHeight < 1_000_000;
-	const maxRatio = Math.min(window.devicePixelRatio || 1, smallScreen ? 2 : high ? 1.5 : 1.25);
-	const minRatio = smallScreen ? Math.min(1, maxRatio) : 0.6;
+	const maxRatio = capture ? capture.pixelRatio : Math.min(window.devicePixelRatio || 1, smallScreen ? 2 : high ? 1.5 : 1.25);
+	const minRatio = capture ? maxRatio : smallScreen ? Math.min(1, maxRatio) : 0.6;
 	let pixelRatio = maxRatio;
 	renderer.setPixelRatio(pixelRatio);
 
@@ -433,7 +446,7 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 	const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 600);
 	/** Objects that bob gently in place. */
 	const floating: THREE.Object3D[] = [];
-	const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+	const anisotropy = Math.min(capture ? 16 : 8, renderer.capabilities.getMaxAnisotropy());
 	const glow = glowTexture();
 	const ringTex = ringTexture();
 	const time = { value: 0 };
@@ -663,7 +676,7 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 	/** Light screens are held down a little so their whites don't bloom. */
 	const GAIN: Record<string, number> = { brand: 0.72, wire: 0.8, web: 0.76, pos: 0.9, phone: 0.88, post0: 0.86, post1: 0.9, post2: 0.86, post3: 0.84, post4: 0.88, post5: 0.88, creator: 0.84 };
 	const screens: Screen[] = [];
-	const texScale = high ? 1 : 0.85;
+	const texScale = capture ? capture.texScale : high ? 1 : 0.85;
 	const bezelMat = new THREE.MeshStandardMaterial({ color: 0x0c0c10, metalness: 0.55, roughness: 0.38 });
 	const ledMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 0.26, 0.16), toneMapped: false });
 
@@ -1262,6 +1275,7 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 	composer.addPass(bloom);
 	composer.addPass(new OutputPass());
 	const finish = new ShaderPass({ ...FinishShader, defines: { TAPS: high ? 6 : 1 } });
+	if (capture) finish.uniforms.uGrain.value = capture.grain;
 	composer.addPass(finish);
 
 	let W = 1, H = 1;
@@ -1276,6 +1290,8 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 		composer.setSize(W, H);
 		const bloomScale = high ? 0.5 : 0.4;
 		bloom.resolution.set(W * bloomScale, H * bloomScale);
+		// the glow's blur is a fixed number of pixels per level: rendered large, it is sized as on a live page
+		if (capture) bloom.setSize(Math.round(W * capture.bloomRatio), Math.round(H * capture.bloomRatio));
 		finish.uniforms.uRes.value.set(W * pixelRatio, H * pixelRatio);
 		buildCurves(W / H);
 	}
@@ -1289,6 +1305,8 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 	let frameTimes = 0, frameCount = 0, fastRuns = 0;
 	/** True while the story is being run through unseen at load. */
 	let prerolling = false;
+	/** Capture only: the story moves on but nothing is drawn or painted (see SceneApi.dry). */
+	let dry = false;
 
 	function frame(p: number, t: number, dt: number, mx: number, my: number) {
 		time.value = t;
@@ -1596,8 +1614,8 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 
 		// screens boot as the camera arrives; repaint the ones in view, the far ones less often, and
 		// only a few a frame (each repaint is a texture upload), the longest-waiting first
-		const repaint = high ? 1 / 24 : 1 / 12;
-		let budget = high ? 2 : 1;
+		const repaint = capture ? 0 : high ? 1 / 24 : 1 / 12;
+		let budget = capture ? Infinity : high ? 2 : 1;
 		screens.sort((a, b) => a.last - b.last);
 		for (const s of screens) {
 			const target = Math.max(near(s.station, 30, 12), finale * 0.85);
@@ -1610,8 +1628,8 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 				focusK = 1 - smooth(9, 5, d) * (1 - smooth(0.5, 0.9, facing)) * 0.62;
 			}
 			s.mat.color.setScalar(s.on * boot * focusK * s.gain);
-			const every = d > 40 ? 0.25 : d > 20 ? Math.max(repaint, 1 / 15) : repaint;
-			if (budget > 0 && s.on > 0.02 && t - s.last >= every && frustum.intersectsSphere(bounds.set(s.world, 2.6))) {
+			const every = capture ? 0 : d > 40 ? 0.25 : d > 20 ? Math.max(repaint, 1 / 15) : repaint;
+			if (!dry && budget > 0 && s.on > 0.02 && t - s.last >= every && frustum.intersectsSphere(bounds.set(s.world, 2.6))) {
 				budget--;
 				s.painter.draw(opts.reduced ? 3 : t);
 				s.tex.needsUpdate = true;
@@ -1739,11 +1757,11 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 		finish.uniforms.uAberr.value = 0.004 + Math.min(0.006, speed * 0.0006) + igK * 0.01;
 		finish.uniforms.uBlur.value = opts.reduced ? 0 : Math.min(0.07, Math.max(0, speed - 7) * 0.0026) * (1 - finale);
 		finish.uniforms.uFlash.value = opts.reduced ? 0 : igK * 0.16 + portalFlash * 0.15 + (wave < 2 ? Math.exp(-wave * 7) * 0.24 : 0);
-		if (!prerolling) composer.render(dt);
+		if (!prerolling && !dry) composer.render(dt);
 
 		// keep the frame rate: lower the resolution as soon as frames run long, and raise it again
 		// when there is room. The first second is skipped: shaders and textures are still warming up.
-		if (t > 1.2 && dt > 0) {
+		if (!capture && t > 1.2 && dt > 0) {
 			frameTimes += dt;
 			frameCount++;
 			if (frameCount === 40) {
@@ -1850,6 +1868,8 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 		set beat(v: number) { beat = v; },
 		turn,
 		get speed() { return speed; },
+		get dry() { return dry; },
+		set dry(v: boolean) { dry = v && !!capture; },
 		...(import.meta.env.DEV ? { debug: { camera, renderer, composer, shots, replay(t0: number) { startAt = t0; openT = -99; ignited = false; } } } : {}),
 	};
 }

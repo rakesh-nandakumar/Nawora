@@ -25,3 +25,6 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 scripts/pitch/.build/
+
+# hero video render cache (scripts/hero-video)
+scripts/hero-video/.build/
