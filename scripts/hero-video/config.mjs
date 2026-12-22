@@ -26,13 +26,15 @@ export const FRAMES = Math.round(DURATION * FPS);
 export const SEGMENT = 600;
 
 /**
- * The two pictures. Each is drawn at twice (or more) the size of its largest video and scaled down,
- * for clean edges. `css` is the page size the film is laid out for (its shape decides the framing:
- * the scene frames portrait screens differently); `bloomRatio` sizes the glow as on a live page.
+ * The two pictures. `css` is the page size the film is laid out for (its shape decides the framing:
+ * the scene frames portrait screens differently). Each is drawn at `pixelRatio` times that and
+ * captured at `shot` times it: twice as many pixels drawn as kept, each way, so every kept pixel is
+ * the average of four (clean edges, no shimmer). The master is the capture size, the largest video.
+ * `bloomRatio` sizes the glow as on a live page.
  */
 export const ORIENTS = {
-	landscape: { css: [1920, 1080], pixelRatio: 2, bloomRatio: 1.5 },
-	portrait: { css: [540, 960], pixelRatio: 4, bloomRatio: 2 },
+	landscape: { css: [1920, 1080], pixelRatio: 8 / 3, shot: 4 / 3, bloomRatio: 1.5 }, // drawn 5120x2880, kept 2560x1440
+	portrait: { css: [540, 960], pixelRatio: 4, shot: 2, bloomRatio: 2 }, // drawn 2160x3840, kept 1080x1920
 };
 /**
  * Grain at render size, as a dither: under one step of 8-bit colour, it keeps the dark glows from

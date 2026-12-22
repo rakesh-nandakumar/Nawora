@@ -8,8 +8,8 @@
  *   node scripts/hero-video/render.mjs landscape --profile 3300,30     times 30 frames from frame 3300
  *
  * A Vite server serves capture.html, which builds the scene from src/scripts/thread; headless
- * Chromium draws each frame on the film's clock and the page is screenshotted at full device
- * size (on Windows the GPU is used through ANGLE/D3D11). Frames are piped to ffmpeg as PNG and
+ * Chromium draws each frame on the film's clock, twice as large each way as it is kept, and the
+ * page is screenshotted at the kept size (see ORIENTS; on Windows the GPU is used through ANGLE/D3D11). Frames are piped to ffmpeg as PNG and
  * kept as lossless RGB in .build/<orient>/seg-NNN.mkv, with each frame's notes (labels in view,
  * camera turn) beside them in seg-NNN.json.
  *
@@ -107,7 +107,7 @@ const browser = await chromium.launch({
 });
 let exitCode = 0;
 try {
-	const page = await browser.newPage({ viewport: { width: O.css[0], height: O.css[1] }, deviceScaleFactor: O.pixelRatio });
+	const page = await browser.newPage({ viewport: { width: O.css[0], height: O.css[1] }, deviceScaleFactor: 1 });
 	page.on('pageerror', (e) => console.error('[page]', e.message));
 	page.on('console', (m) => { if (m.type() === 'error') console.error('[page]', m.text()); });
 	await page.goto(url);
@@ -132,7 +132,7 @@ try {
 		const t0 = performance.now();
 		const note = await page.evaluate((k) => window.hv.frame(k, true), ++drawn);
 		const t1 = performance.now();
-		const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true, fromSurface: true });
+		const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true, fromSurface: true, clip: { x: 0, y: 0, width: O.css[0], height: O.css[1], scale: O.shot } });
 		const t2 = performance.now();
 		return { png: Buffer.from(data, 'base64'), note, draw: t1 - t0, shot: t2 - t1 };
 	}
