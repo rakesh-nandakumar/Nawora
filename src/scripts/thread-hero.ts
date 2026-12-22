@@ -341,7 +341,9 @@ function init(root: HTMLElement) {
 			const first = b.id === 'intro';
 			const last = b.id === 'finale';
 			const eIn = first ? 1 : smooth(0, 0.16, lp);
-			const eOut = last ? 0 : smooth(0.8, 1, lp);
+			// the idea's camera runs on to the very end of its beat while it is told (see scripts/pitch/timeline.py),
+			// so its words stay up until the camera leaves
+			const eOut = last ? 0 : b.id === 'idea' ? smooth(0.93, 1.02, lp) : smooth(0.8, 1, lp);
 			const o = (first || lp >= 0) && lp <= 1.02 ? eIn * (1 - eOut) : 0;
 			if (o < 0.003) {
 				if (b.shown) { b.el.classList.remove('vis'); b.shown = false; }

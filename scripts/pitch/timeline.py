@@ -34,6 +34,9 @@ for n, ch in enumerate(order):
     s, e = beats[ch]
     span = e - s
     p_in, p_out = s + 0.2 * span, s + 0.62 * span
+    # the idea's beat is short, so at the usual share its camera crawls (slow motion) through the opening
+    # narration; run it on to the end of the beat instead, at about Design's pace (thread-hero.ts keeps its words up)
+    if ch == 'idea': p_out = s + 0.92 * span
     keys.append((t, p_in))
     chapters.append({'id': ch, 't': round(t, 3)})
     say(ch, t - LEAD)

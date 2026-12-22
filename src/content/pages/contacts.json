@@ -19,15 +19,7 @@
           "name": "How do I contact {{SITE_NAME}}?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Call or WhatsApp us for your job on {{TEL}}. You can also email {{EMAIL}} or send your project details through the form on this page. To visit, the office is at {{ADDRESS}}. "
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Where is the office, and when is it open?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "The head office is at {{ADDRESS}}. It is open Monday to Friday from 08:00 to 18:30, Saturday from 08:00 to 18:00, and Sunday from 08:00 to 17:00. Use Get directions on this page to open the location in Google Maps."
+            "text": "We currently operate remotely only — there is no office to visit. Call or WhatsApp us on {{TEL}}, or email {{EMAIL}}. You can also send your project details through the form on this page."
           }
         },
         {
