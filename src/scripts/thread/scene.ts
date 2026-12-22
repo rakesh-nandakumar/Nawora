@@ -49,6 +49,8 @@ export interface SceneApi {
 	start(): void;
 	/** Plays the opening again from the start (the story's replay). */
 	restart(): void;
+	/** Shows the ending as already landed, with no drop: for the still last frame. */
+	land(): void;
 	/** Musical time in beats, set by the conductor; the red dot's heartbeat follows it. */
 	beat: number;
 	/** Camera turn rate (radians per second), smoothed, for the text's parallax. */
@@ -407,7 +409,7 @@ function addHeat(mat: THREE.MeshStandardMaterial, geo: THREE.BufferGeometry, cou
 export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Promise<SceneApi> {
 	const high = opts.tier === 'high';
 	const progress = opts.onProgress ?? (() => {});
-	const cue = (c: Cue) => opts.onCue?.(c);
+	const cue = (c: Cue) => { if (!prerolling) opts.onCue?.(c); };
 
 	const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
 	renderer.setClearColor(0x000000, 1);
@@ -1076,7 +1078,7 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 	const DROP = 0.42; // seconds the red dot takes to fall
 	const dropFrom = new THREE.Vector3();
 	const WAVE = 62; // the shockwave's speed across the floor, units a second
-	let formedAt = -1, impacted = false;
+	let formedAt = -1, impacted = false, landed = false;
 
 	/* beacons over each station, bright in the finale */
 	const beacons = [SPARK, DESIGN, BUILD, GROW, RING, PROOF, PRINT, END].map((p) => {
@@ -1285,6 +1287,8 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 	/* frame -------------------------------------------------------------------- */
 	const tmp = new THREE.Vector3();
 	let frameTimes = 0, frameCount = 0, fastRuns = 0;
+	/** True while the story is being run through unseen at load. */
+	let prerolling = false;
 
 	function frame(p: number, t: number, dt: number, mx: number, my: number) {
 		time.value = t;
@@ -1592,8 +1596,8 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 
 		// screens boot as the camera arrives; repaint the ones in view, the far ones less often, and
 		// only a few a frame (each repaint is a texture upload), the longest-waiting first
-		const repaint = high ? 1 / 30 : 1 / 15;
-		let budget = high ? 3 : 2;
+		const repaint = high ? 1 / 24 : 1 / 12;
+		let budget = high ? 2 : 1;
 		screens.sort((a, b) => a.last - b.last);
 		for (const s of screens) {
 			const target = Math.max(near(s.station, 30, 12), finale * 0.85);
@@ -1649,7 +1653,8 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 		underFloor.visible = p > 0.86;
 		const formK = (p - 0.918) / 0.051;
 		if (formK >= 1.02 && formedAt < 0) {
-			formedAt = t;
+			formedAt = landed ? t - 60 : t;
+			if (landed) impacted = true;
 			// the red dot falls along the line of sight: it slams down from near the lens into its place
 			dropFrom.copy(redCell).setY(FLOOR - 0.25).lerp(camPos, 0.42);
 		}
@@ -1734,7 +1739,7 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 		finish.uniforms.uAberr.value = 0.004 + Math.min(0.006, speed * 0.0006) + igK * 0.01;
 		finish.uniforms.uBlur.value = opts.reduced ? 0 : Math.min(0.07, Math.max(0, speed - 7) * 0.0026) * (1 - finale);
 		finish.uniforms.uFlash.value = opts.reduced ? 0 : igK * 0.16 + portalFlash * 0.15 + (wave < 2 ? Math.exp(-wave * 7) * 0.24 : 0);
-		composer.render(dt);
+		if (!prerolling) composer.render(dt);
 
 		// keep the frame rate: lower the resolution as soon as frames run long, and raise it again
 		// when there is room. The first second is skipped: shaders and textures are still warming up.
@@ -1771,11 +1776,58 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 		};
 	}
 
-	// (every screen was painted once as it was made) compile the shaders before the first frame is due
+	// Warm everything up now, behind the loader, so nothing stalls the first time it comes into view.
+	// The scene is drawn into the composer's buffer, not straight to the screen, and three builds a
+	// different shader for each (tone mapping and colour space are added only on the screen), so the
+	// shaders are compiled for that buffer: the ones the frames will really use.
 	progress(0.9);
 	resize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight);
 	frame(0, 0, 0, 0, 0);
+	const target = composer.readBuffer;
+	const hidden: THREE.Object3D[] = [];
+	scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
+	renderer.setRenderTarget(target);
 	await renderer.compileAsync(scene, camera).catch(() => {});
+	renderer.setRenderTarget(null);
+	for (const o of hidden) o.visible = false;
+	// upload every texture to the GPU (every screen was painted once as it was made)
+	const uploaded = new Set<THREE.Texture>();
+	scene.traverse((o) => {
+		const mats = (o as THREE.Mesh).material;
+		for (const m of Array.isArray(mats) ? mats : mats ? [mats] : []) {
+			for (const v of Object.values(m)) if (v instanceof THREE.Texture && !uploaded.has(v)) { uploaded.add(v); renderer.initTexture(v); }
+			const u = (m as THREE.ShaderMaterial).uniforms;
+			if (u) for (const k in u) { const v = u[k]?.value; if (v instanceof THREE.Texture && !uploaded.has(v)) { uploaded.add(v); renderer.initTexture(v); } }
+		}
+	});
+	// then run through the story once, unseen: each station is drawn as it will be met, so its
+	// geometry is on the GPU and any shader the compile could not foresee is built now, not mid-scroll
+	// (clipped to a few pixels: what is wanted is the upload and the compile, not the picture)
+	prerolling = true;
+	target.scissor.set(0, 0, 4, 4);
+	target.scissorTest = true;
+	const stops = 16;
+	for (let k = 0; k <= stops; k++) {
+		frame(k / stops, 0, 0, 0, 0);
+		renderer.setRenderTarget(target);
+		renderer.render(scene, camera);
+		renderer.setRenderTarget(null);
+		if (k % 4 === 3) {
+			progress(0.9 + (0.08 * k) / stops);
+			await new Promise((r) => setTimeout(r, 0)); // let the loader breathe
+		}
+	}
+	prerolling = false;
+	target.scissorTest = false;
+	// back to the very start, with nothing the run-through set off still pending
+	formedAt = -1;
+	impacted = false;
+	ignited = false;
+	portalSide = -1;
+	portalHit = -99;
+	shakeAmp = 0;
+	for (const s of screens) s.on = 0;
+	frame(0, 0, 0, 0, 0);
 	progress(1);
 
 	return {
@@ -1789,11 +1841,15 @@ export async function createScene(canvas: HTMLCanvasElement, opts: SceneOptions)
 			startAt = opts.reduced ? -100 : time.value + 0.05;
 			openT = -99;
 			ignited = false;
+			landed = false;
+		},
+		land() {
+			landed = true;
 		},
 		get beat() { return beat; },
 		set beat(v: number) { beat = v; },
 		turn,
 		get speed() { return speed; },
-		...(import.meta.env.DEV ? { debug: { camera, shots, replay(t0: number) { startAt = t0; openT = -99; ignited = false; } } } : {}),
+		...(import.meta.env.DEV ? { debug: { camera, renderer, composer, shots, replay(t0: number) { startAt = t0; openT = -99; ignited = false; } } } : {}),
 	};
 }

@@ -1,0 +1,155 @@
+{
+ "voice": "af_heart",
+ "speed": 1.0,
+ "chapters": [
+  {
+   "id": "intro",
+   "lines": [
+    [
+     "This is Nawora.",
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "idea",
+   "lines": [
+    [
+     "Every business starts with a single thread.",
+     0.4
+    ],
+    [
+     "An idea. A shop. A plan.",
+     0.35
+    ],
+    [
+     "We help you pull it into something real, and keep it running.",
+     0.3
+    ]
+   ]
+  },
+  {
+   "id": "design",
+   "lines": [
+    [
+     "First, we give it a face.",
+     0.3
+    ],
+    [
+     "Brand identities, websites and interfaces, designed with care before a line of code is written.",
+     0.3
+    ]
+   ]
+  },
+  {
+   "id": "build",
+   "lines": [
+    [
+     "Then, we build it to last.",
+     0.3
+    ],
+    [
+     "Web and mobile apps, engineered and tested by our own team, right here in Sri Lanka.",
+     0.3
+    ]
+   ]
+  },
+  {
+   "id": "grow",
+   "lines": [
+    [
+     "Then, we get you noticed.",
+     0.3
+    ],
+    [
+     "Social media, creators, Google Ads and S E O, run as one campaign, with every lead landing in your C R M.",
+     0.3
+    ]
+   ]
+  },
+  {
+   "id": "run",
+   "lines": [
+    [
+     "Every rupee, accounted for.",
+     0.3
+    ],
+    [
+     "Nawora P O S rings up the sale. Nawora H R M runs the payroll, E P F and E T F included.",
+     0.3
+    ],
+    [
+     "Nothing is typed in twice.",
+     0.3
+    ]
+   ]
+  },
+  {
+   "id": "decide",
+   "lines": [
+    [
+     "Decisions, not guesswork.",
+     0.35
+    ],
+    [
+     "Low stock is flagged before the shelf runs empty, and your margins update with every sale.",
+     0.3
+    ]
+   ]
+  },
+  {
+   "id": "proof",
+   "lines": [
+    [
+     "And the proof?",
+     0.35
+    ],
+    [
+     "Over two hundred projects. More than a hundred clients.",
+     0.3
+    ],
+    [
+     "And nine in ten of them come back.",
+     0.3
+    ]
+   ]
+  },
+  {
+   "id": "print",
+   "lines": [
+    [
+     "We even put it on paper.",
+     0.3
+    ],
+    [
+     "Business cards, packaging and signage, designed and printed in house.",
+     0.3
+    ]
+   ]
+  },
+  {
+   "id": "finale",
+   "lines": [
+    [
+     "Software. Systems. Design. Marketing. Print.",
+     0.45
+    ],
+    [
+     "One team, end to end.",
+     0.6
+    ],
+    [
+     "Every project is one thread. And together, they spell our name.",
+     0.7
+    ],
+    [
+     "Nawora. Let's build yours.",
+     0.2
+    ]
+   ]
+  }
+ ],
+ "say": {
+  "n\u02c8\u00e6w\u0254\u02d0\u0279\u0259": "n\u0259w\u02c8\u0254\u02d0\u0279\u0259"
+ }
+}
