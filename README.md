@@ -1,7 +1,5 @@
 # Nawora Innovations — website
 
-![Nawora Innovations](public/brand/og-default.png)
-
 The new **Nawora Innovations** website (formerly **Ants Creation**, ants.lk). This project rebuilds the existing WordPress site in [Astro](https://docs.astro.build). The design and content stay the same; the brand changes to Nawora Innovations, and the SEO is built out as fully as possible. It deploys to **Vercel**.
 
 | | |
