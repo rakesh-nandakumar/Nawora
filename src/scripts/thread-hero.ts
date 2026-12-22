@@ -69,6 +69,11 @@ function init(root: HTMLElement) {
 	let mode: 'story' | 'done' = stillOnArrival() || reduced ? 'done' : 'story';
 	root.classList.toggle('is-done', mode === 'done');
 
+	/** Scroll attempts while the film holds the screen: the third lets the visitor scroll past. */
+	let scrollCalls = 0;
+	/** Once true, the page is no longer locked to the hero and the visitor can scroll down. */
+	let scrollReleased = false;
+
 	/* layout -------------------------------------------------------------------- */
 	let W = 0, H = 0, headerH = 0, heroH = 0;
 	function measure() {
@@ -103,7 +108,7 @@ function init(root: HTMLElement) {
 	let beatT = 0;
 
 	/** True while the story holds the screen: the page sits at the top and the input belongs to the film. */
-	const holdsScreen = () => mode === 'story' && window.scrollY <= 2;
+	const holdsScreen = () => mode === 'story' && window.scrollY <= 2 && !scrollReleased;
 	/** Open menus keep their own scrolling, and so does the consent banner where it scrolls; a swipe on the rest of it plays the film. */
 	const elsewhere = (t: EventTarget | null) => {
 		if (!(t instanceof Element)) return false;
@@ -159,6 +164,11 @@ function init(root: HTMLElement) {
 	};
 	window.addEventListener('wheel', (e) => {
 		if (!holdsScreen() || elsewhere(e.target) || e.ctrlKey) return;
+		scrollCalls++;
+		if (scrollCalls >= 3) {
+			scrollReleased = true;
+			return; // the third call lets the visitor scroll past the video
+		}
 		e.preventDefault();
 		if (Math.abs(e.deltaY) >= 2) intent(Math.sign(e.deltaY));
 	}, { passive: false });
@@ -169,6 +179,11 @@ function init(root: HTMLElement) {
 	}, { passive: true });
 	window.addEventListener('touchmove', (e) => {
 		if (!touching || e.touches.length !== 1 || !holdsScreen() || elsewhere(e.target)) return;
+		scrollCalls++;
+		if (scrollCalls >= 3) {
+			scrollReleased = true;
+			return; // the third call lets the visitor scroll past the video
+		}
 		e.preventDefault();
 		const dy = ty - e.touches[0].clientY;
 		if (Math.abs(dy) > 28) { intent(Math.sign(dy)); ty = e.touches[0].clientY; }
@@ -211,6 +226,7 @@ function init(root: HTMLElement) {
 			// the music rings out under the last frame
 			try { localStorage.setItem(STORY_KEY, 'done'); } catch {}
 			exploreUntil = clock + 7;
+			root.classList.add('th--watched'); // the video ended: small animation
 		} else {
 			scene?.land();
 			sound.stop();
@@ -220,11 +236,13 @@ function init(root: HTMLElement) {
 	/** Plays the film again from the top. */
 	function replay() {
 		mode = 'story';
-		root.classList.remove('is-done');
+		root.classList.remove('is-done', 'th--watched');
 		film = 'waiting';
 		filmT = 0;
 		p = 0;
 		pinned = -1;
+		scrollCalls = 0;
+		scrollReleased = false;
 		exploreUntil = -1;
 		beganAt = clock;
 		scene?.restart();
@@ -487,7 +505,7 @@ function init(root: HTMLElement) {
 		beganAt = clock;
 		scene.start();
 		if (mode !== 'story') scene.land(); // arriving at the still last frame: the mark has already landed
-		else if (wantPlay) play(false);
+		else play(false); // the video starts right away in the hero
 		sound.prepare();
 	};
 	const finishLoader = () => {

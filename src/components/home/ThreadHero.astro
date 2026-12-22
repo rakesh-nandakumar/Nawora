@@ -468,6 +468,16 @@ const wa = `https://wa.me/${brand('{{WA}}')}`;
 	.th.is-done .th-beat--intro { display: none; }
 	.th-sound.is-waiting::before { animation: none; opacity: 0.45; }
 
+	/* the video ends with a small animation: a brief flash that settles to still */
+	.th--watched .th-stage {
+		animation: th-end-flash 1.4s var(--ease) both;
+	}
+	@keyframes th-end-flash {
+		0% { filter: brightness(1); }
+		35% { filter: brightness(1.45); }
+		100% { filter: brightness(1); }
+	}
+
 	/* while the story holds the screen, the page does not bounce or pull to refresh */
 	:global(html.th-lock), :global(html.th-lock body) { overscroll-behavior: none; }
 
