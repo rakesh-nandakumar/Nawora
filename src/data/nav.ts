@@ -75,7 +75,7 @@ export const footerNav: Array<{ title: string; links: NavLink[] }> = [
       { label: 'Company profile', href: '/company-profile/' },
       { label: 'Industries we serve', href: '/industries/' },
       { label: 'Careers', href: '/careers/' },
-      { label: 'Blog and Blogs', href: '/blog/' },
+      { label: 'Blogs', href: '/blog/' },
       { label: 'Open vacancies', href: '/careers/vacancies/' },
       { label: 'Contact', href: '/contacts/' },
     ],
