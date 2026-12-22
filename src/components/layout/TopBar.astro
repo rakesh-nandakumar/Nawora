@@ -1,8 +1,5 @@
 ---
 import { SITE } from '../../config/site';
-const web = SITE.departments.find((d) => d.key === 'web') ?? SITE.departments[0];
-const printing = SITE.departments.find((d) => d.key === 'printing') ?? SITE.departments[0];
-const lines = [web, printing];
 ---
 
 <div class="nw-header__utility">
@@ -14,12 +11,8 @@ const lines = [web, printing];
 		<span class="nw-header__links">
 			<a class="nw-header__contact" href="/contacts/">Contact</a>
 			<a class="nw-header__email" href={`mailto:${SITE.email}`}>{SITE.email}</a>
-			{lines.map((d, i) => (
-				<a class={`nw-header__tel${i === 0 ? ' is-primary' : ''}`} href={`tel:${d.tel}`}>
-					<span class="nw-header__tel-label">{d.short}</span> {d.display}
-				</a>
-			))}
-			<a class="nw-header__wa" href={`https://wa.me/${printing.whatsapp}`}>WhatsApp</a>
+			<a class="nw-header__tel is-primary" href={`tel:${SITE.phone.tel}`}>{SITE.phone.display}</a>
+			<a class="nw-header__wa" href={`https://wa.me/${SITE.phone.whatsapp}`}>WhatsApp</a>
 		</span>
 	</div>
 </div>

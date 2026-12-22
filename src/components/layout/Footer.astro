@@ -5,7 +5,7 @@ import { footerNav, isCurrent } from '../../data/nav';
 const { pathname } = Astro.url;
 const year = new Date().getFullYear();
 // The contact page already lists every contact detail, so the theme hides
-// the "Talk to the right team" block there. Match it.
+// the "Talk to us" block there. Match it.
 const showReach = pathname !== '/contacts/';
 
 const phoneIcon =
@@ -34,23 +34,16 @@ const social = SITE.sameAs.map((href) => ({
 		{showReach && (
 		<div class="nw-footer__reach">
 			<div class="nw-footer__reach-head">
-				<h2 class="nw-footer__reach-title">Talk to the right team.</h2>
-				<p>Call or WhatsApp the line for your job.</p>
+				<h2 class="nw-footer__reach-title">Talk to us.</h2>
+				<p>One number for calls and WhatsApp, whatever the job.</p>
 			</div>
 			<ul class="nw-footer__lines">
-				{SITE.departments.map((d) => (
-					<li class="nw-footer__line">
-						<span class="nw-footer__line-label">{d.label}</span>
-						<a class="nw-footer__line-tel" href={`tel:${d.tel}`} set:html={`${phoneIcon}${d.display}`} />
-						<p class="nw-footer__line-note">{d.note}</p>
-						<a
-							class="nw-footer__line-wa"
-							href={`https://wa.me/${d.whatsapp}`}
-							aria-label={`WhatsApp the ${d.label.toLowerCase()} team`}
-							set:html={`${waIcon}WhatsApp`}
-						/>
-					</li>
-				))}
+				<li class="nw-footer__line">
+					<span class="nw-footer__line-label">Call or WhatsApp</span>
+					<a class="nw-footer__line-tel" href={`tel:${SITE.phone.tel}`} set:html={`${phoneIcon}${SITE.phone.display}`} />
+					<p class="nw-footer__line-note">Websites, software, design and printing.</p>
+					<a class="nw-footer__line-wa" href={`https://wa.me/${SITE.phone.whatsapp}`} aria-label="WhatsApp us" set:html={`${waIcon}WhatsApp`} />
+				</li>
 				<li class="nw-footer__line nw-footer__line--visit">
 					<span class="nw-footer__line-label">Contact address</span>
 					<address>{ADDRESS_ONE_LINE.replace(`, ${SITE.address.countryName}`, '')}</address>
@@ -77,7 +70,7 @@ const social = SITE.sameAs.map((href) => ({
 
 				<p class="nw-footer__entities">{SITE.legalName}</p>
 				<ul class="nw-footer__direct">
-					<li set:html={`${phoneIcon}<a href="tel:${SITE.office.tel}">Office ${SITE.office.display}</a>`} />
+					<li set:html={`${phoneIcon}<a href="tel:${SITE.phone.tel}">${SITE.phone.display}</a>`} />
 					<li set:html={`${mailIcon}<a href="mailto:${SITE.email}">${SITE.email}</a>`} />
 				</ul>
 

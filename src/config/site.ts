@@ -8,15 +8,9 @@
  */
 export const PRODUCT_NAME = 'Nawora';
 
-/** Main contact line for the site (web/software/IT). */
-const PHONE_DISPLAY = '+94 76 375 374';
-const PHONE_TEL = '+9476375374';
-
-// Printing & Design contact line.
-const PRINT_DISPLAY = '+94 78 885 833';
-const PRINT_TEL = '+9478885833';
-
-/** WhatsApp number for printing/enquiries. */
+/** The one phone number: calls and WhatsApp, for every service. */
+const PHONE_DISPLAY = '+94 78 885 833';
+const PHONE_TEL = '+9478885833';
 const WHATSAPP = '9478885833';
 
 /** Certifications the business holds. Empty: Nawora has no ISO certification. */
@@ -46,40 +40,9 @@ export const SITE = {
   email: 'naworainnovations@gmail.com',
   telephone: PHONE_TEL,
 
-  /** Departments, in the order the site shows them. */
-  departments: [
-    {
-      key: 'printing',
-      label: 'Printing & Design',
-      short: 'Printing',
-      tel: PRINT_TEL,
-      display: PRINT_DISPLAY,
-      whatsapp: WHATSAPP,
-      note: 'Business documents, signage, packaging and wedding card design.',
-    },
-    {
-      key: 'web',
-      label: 'Web, software & IT',
-      short: 'Web & software',
-      tel: PHONE_TEL,
-      display: PHONE_DISPLAY,
-      whatsapp: WHATSAPP,
-      note: 'Websites, custom software and the Nawora platforms.',
-    },
-    {
-      key: 'design',
-      label: 'Design & branding',
-      short: 'Design',
-      tel: PHONE_TEL,
-      display: PHONE_DISPLAY,
-      whatsapp: WHATSAPP,
-      note: 'Logos, brand identity and design work.',
-    },
-  ],
-  office: {
-    tel: PHONE_TEL,
-    display: PHONE_DISPLAY,
-  },
+  /** The single phone line: calls and WhatsApp for every service. */
+  phone: { tel: PHONE_TEL, display: PHONE_DISPLAY, whatsapp: WHATSAPP },
+  office: { tel: PHONE_TEL, display: PHONE_DISPLAY },
 
   /** TODO: the new business's address. The map link is derived from it. */
   address: {

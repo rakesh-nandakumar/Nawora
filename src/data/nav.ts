@@ -58,8 +58,8 @@ export const primaryNav: Array<NavGroup | NavLink> = [
       { label: 'Cybersecurity', href: '/cybersecurity-solutions/' },
     ],
   },
-  { label: 'Insights', href: '/blog/' },
   { label: 'Careers', href: '/careers/' },
+  { label: 'Blog and Blogs', href: '/blog/' },
 ];
 
 /** Footer link columns. */
@@ -72,8 +72,8 @@ export const footerNav: Array<{ title: string; links: NavLink[] }> = [
       { label: 'Quality', href: '/quality-policy/' },
       { label: 'Company profile', href: '/company-profile/' },
       { label: 'Industries we serve', href: '/industries/' },
-      { label: 'Insights', href: '/blog/' },
       { label: 'Careers', href: '/careers/' },
+      { label: 'Blog and Blogs', href: '/blog/' },
       { label: 'Open vacancies', href: '/careers/vacancies/' },
       { label: 'Contact', href: '/contacts/' },
     ],

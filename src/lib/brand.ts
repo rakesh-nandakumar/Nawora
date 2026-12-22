@@ -1,7 +1,6 @@
 import { SITE, ADDRESS_ONE_LINE, MAP_URL } from '../config/site';
 
 const DOMAIN = new URL(SITE.url).hostname;
-const department = (key: string) => SITE.departments.find((d) => d.key === key) ?? SITE.departments[0];
 
 /**
  * Fills the {{TOKENS}} written by scripts/migrate.mjs from the site config.
@@ -23,15 +22,9 @@ const TOKENS: Record<string, string> = {
   '{{POSTAL_CODE}}': SITE.address.postalCode,
   '{{MAP_URL}}': MAP_URL,
 };
-for (const key of ['printing', 'web', 'design']) {
-  const d = department(key);
-  const token = key.toUpperCase();
-  TOKENS[`{{TEL_${token}}}`] = d.display;
-  TOKENS[`{{TEL_${token}_RAW}}`] = d.tel;
-  TOKENS[`{{WA_${token}}}`] = d.whatsapp;
-}
-TOKENS['{{TEL_OFFICE}}'] = SITE.office.display;
-TOKENS['{{TEL_OFFICE_RAW}}'] = SITE.office.tel;
+TOKENS['{{TEL}}'] = SITE.phone.display;
+TOKENS['{{TEL_RAW}}'] = SITE.phone.tel;
+TOKENS['{{WA}}'] = SITE.phone.whatsapp;
 
 export function brand(text = ''): string {
   return text.replace(/\{\{[A-Z_]+\}\}/g, (token) => TOKENS[token] ?? token);

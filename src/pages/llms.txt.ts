@@ -20,7 +20,7 @@ export const GET: APIRoute = async () => {
     `- Website: ${SITE.url}/`,
     `- Slogan: ${SITE.slogan}`,
     `- Location: ${SITE.address.streetAddress}, ${SITE.address.locality} ${SITE.address.postalCode}, ${SITE.address.countryName}`,
-    `- Contact: ${SITE.email} · ${SITE.departments.map((d) => `${d.label} ${d.display}`).join(' · ')}`,
+    `- Contact: ${SITE.email} · ${SITE.phone.display}`,
     '',
   ];
 

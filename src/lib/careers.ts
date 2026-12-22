@@ -10,7 +10,7 @@ export const VACANCIES_PATH = '/careers/vacancies/';
 export const vacancyPath = (v: Vacancy) => `${VACANCIES_PATH}${v.id}/`;
 
 /** WhatsApp line for hiring questions: the site's main WhatsApp number. */
-export const CAREERS_WHATSAPP = SITE.departments[0].whatsapp;
+export const CAREERS_WHATSAPP = SITE.phone.whatsapp;
 
 /** Today as YYYY-MM-DD, at build time. */
 const today = () => new Date().toISOString().slice(0, 10);
