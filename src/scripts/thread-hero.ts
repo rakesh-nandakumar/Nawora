@@ -3,9 +3,15 @@
  *
  * The story is a short narrated film. It is rendered from the 3D scene
  * (./thread/scene.ts) into a video by scripts/hero-video, so the page only
- * plays a video: no 3D code, nothing heavy on the main thread, and scrolling
- * stays the browser's own. The film starts by itself, muted (browsers only
- * allow sound after a click, tap or key press: the first one turns it on).
+ * plays a video: no 3D code and nothing heavy on the main thread. The film
+ * starts by itself, muted (browsers only allow sound after a click, tap or
+ * key press: the first one turns it on).
+ *
+ * So that nobody scrolls past before there is anything to see, the page is
+ * held at the hero until the video has loaded and its N is lit. Once the story
+ * is on, two scrolls are answered with what comes next and the third lets the
+ * page go; from then on scrolling is the browser's own.
+ *
  * Without sound the narration shows as captions. At the end the hero holds
  * the film's last frame, the N, with a button to play it again.
  *
@@ -24,6 +30,10 @@ const STORY_KEY = 'nw-story';
 const SOUND_KEY = 'nw-sound';
 /** Seconds of the opening (the mark is stitched and lit) before the film's own clock starts. */
 const OFFSET = VIDEO.offset;
+/** Scrolls it takes to leave the story once it is on. */
+const CALLS = 3;
+/** Milliseconds: a video that has not started by then no longer holds the page shut (three scrolls still leave). */
+const PATIENCE = 12000;
 
 type Orient = 'landscape' | 'portrait';
 interface Source { w: number; h: number; codec: string; fps: number; type: string; src: string; kbps: number }
@@ -171,6 +181,125 @@ function init(root: HTMLElement) {
 		return loading;
 	}
 
+	/* the page is held at the hero ------------------------------------------------------ */
+	/** Until the N is lit the page does not scroll at all; after that, the third scroll lets it go. */
+	let opened = mode === 'done';
+	/** The visitor may scroll: they asked three times, or are already further down the page. */
+	let released = mode === 'done';
+	/** Scrolls asked for since the story came on, and when the last one was (clock time). */
+	let calls = 0, calledAt = -99;
+	const holds = () => mode === 'story' && !released && window.scrollY <= 2;
+	/** Open menus keep their own scrolling, and so does the cookie banner where it scrolls. */
+	function elsewhere(t: EventTarget | null) {
+		if (!(t instanceof Element)) return false;
+		if (t.closest('.nw-nav.is-open, .nw-nav__panel.is-open')) return true;
+		const banner = t.closest('#nw-consent');
+		for (let el: Element | null = t; banner && el && el !== banner.parentElement; el = el.parentElement) {
+			if (el.scrollHeight > el.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return true;
+		}
+		return false;
+	}
+
+	/** The N is lit (or the video is late, or waits for a tap): from here the visitor can leave. */
+	function open() {
+		if (opened) return;
+		opened = true;
+		calledAt = -99;
+		root.classList.remove('is-opening');
+		wake();
+	}
+	/** One scroll, swipe or key down the page. True if the page may go. */
+	function call() {
+		calledAt = clock;
+		if (opened && ++calls >= CALLS) release();
+		wake(3.2);
+		return released;
+	}
+
+	// One turn of the wheel or one flick is one call, however many events it sends: a new one starts after
+	// a rest, when the speed picks up again (a trackpad still coasting), or when it just keeps on turning.
+	let wheelAt = -1e4, wheelFrom = -1e4, wheelSize = 0;
+	function onWheel(e: WheelEvent) {
+		if (!holds() || e.ctrlKey || elsewhere(e.target)) return;
+		const size = Math.abs(e.deltaY), t = e.timeStamp;
+		const down = e.deltaY > 0 && size > Math.abs(e.deltaX);
+		const fresh = t - wheelAt > 180 || (t - wheelFrom > 400 && size > wheelSize * 1.4 + 4) || t - wheelFrom > 1500;
+		wheelAt = t;
+		wheelSize = size;
+		if (down && fresh) {
+			wheelFrom = t;
+			if (call()) return; // this very scroll moves the page
+		}
+		if (e.cancelable) e.preventDefault();
+	}
+
+	// A swipe is one call. Whether the page may move has to be decided at its first move, so the third
+	// swipe is let through from the start. Pulling down (to refresh) is always the browser's.
+	let touchY = 0, swipe: 'new' | 'held' | 'called' | 'free' = 'free';
+	function onTouchStart(e: TouchEvent) {
+		swipe = e.touches.length === 1 && holds() && !elsewhere(e.target) ? 'new' : 'free';
+		touchY = e.touches[0].clientY;
+	}
+	function onTouchMove(e: TouchEvent) {
+		if (swipe === 'free' || e.touches.length !== 1) return;
+		const dy = touchY - e.touches[0].clientY;
+		if (swipe === 'new') {
+			if (dy < 0) { swipe = 'free'; return; }
+			if (opened && calls >= CALLS - 1) {
+				if (dy > 0) { swipe = 'free'; call(); }
+				return;
+			}
+			swipe = 'held';
+		}
+		if (e.cancelable) e.preventDefault();
+		if (swipe === 'held' && dy > 24) { swipe = 'called'; call(); }
+	}
+
+	function onScrollKey(e: KeyboardEvent) {
+		if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !holds() || elsewhere(e.target)) return;
+		const el = e.target as Element | null;
+		if (!['ArrowDown', 'PageDown', 'End', ' '].includes(e.key) || (e.key === ' ' && e.shiftKey)) return;
+		if (el?.closest?.('input, textarea, select, [contenteditable]') || (e.key === ' ' && el?.closest?.('a, button'))) return;
+		if (!e.repeat && call()) return;
+		e.preventDefault();
+	}
+
+	// the scrollbar: held shut with the rest until the N is lit; dragging it after that simply leaves
+	let onBar = false;
+	const onDown = (e: MouseEvent) => { onBar = e.clientX >= document.documentElement.clientWidth; };
+	const onUp = () => { onBar = false; };
+	function onAway() {
+		if (window.scrollY <= 2 || released) return;
+		if (onBar && !opened) { window.scrollTo(0, 0); calledAt = clock; wake(3.2); }
+		else if (window.scrollY > heroH * 0.3) release(); // a link, a search in the page, a reload further down
+	}
+
+	let holding = false;
+	/** Listens for scrolls only while the page is held, so the rest of the time scrolling costs nothing. */
+	function hold() {
+		if (holding) return;
+		holding = true;
+		window.addEventListener('wheel', onWheel, { passive: false });
+		window.addEventListener('touchstart', onTouchStart, { passive: true });
+		window.addEventListener('touchmove', onTouchMove, { passive: false });
+		window.addEventListener('keydown', onScrollKey);
+		window.addEventListener('mousedown', onDown, true);
+		window.addEventListener('mouseup', onUp, true);
+		window.addEventListener('scroll', onAway, { passive: true });
+	}
+	function release() {
+		released = true;
+		if (!holding) return;
+		holding = false;
+		window.removeEventListener('wheel', onWheel);
+		window.removeEventListener('touchstart', onTouchStart);
+		window.removeEventListener('touchmove', onTouchMove);
+		window.removeEventListener('keydown', onScrollKey);
+		window.removeEventListener('mousedown', onDown, true);
+		window.removeEventListener('mouseup', onUp, true);
+		window.removeEventListener('scroll', onAway);
+	}
+
 	function syncPause() {
 		root.classList.toggle('is-playing', mode === 'story' && film === 'playing');
 		root.classList.toggle('is-paused', mode === 'story' && film === 'paused');
@@ -208,6 +337,8 @@ function init(root: HTMLElement) {
 		load();
 		video.poster = picture.poster;
 		root.classList.add('is-waiting');
+		root.classList.remove('is-loading');
+		open();
 		syncPause();
 		wake();
 	}
@@ -234,6 +365,7 @@ function init(root: HTMLElement) {
 		film = 'playing';
 		root.classList.add('is-ready');
 		root.classList.remove('is-waiting');
+		setTimeout(() => root.classList.remove('is-loading'), 700); // the drawn N fades into the film's own
 		if (startedAt < 0) startedAt = clock;
 		syncPause();
 		start();
@@ -260,6 +392,9 @@ function init(root: HTMLElement) {
 		if (mode === 'done') return;
 		mode = 'done';
 		film = 'waiting';
+		opened = true;
+		release();
+		root.classList.remove('is-loading', 'is-opening');
 		root.classList.add('is-done');
 		if (watched) {
 			try { localStorage.setItem(STORY_KEY, 'done'); } catch {}
@@ -279,6 +414,10 @@ function init(root: HTMLElement) {
 		film = 'waiting';
 		exploreUntil = -1;
 		startedAt = -1;
+		calls = 0;
+		calledAt = -99;
+		released = false;
+		hold();
 		if (source) video.currentTime = 0;
 		play(true);
 		if (window.scrollY > 2) window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
@@ -335,17 +474,31 @@ function init(root: HTMLElement) {
 	/* hints: how to start it, sound, and that the page goes on after the end ---------- */
 	const hintMore = hint.querySelector<HTMLElement>('[data-th-hint-sound]');
 	const nudgeText = nudge.querySelector<HTMLElement>('[data-th-nudge-t]')!;
+	const hintLoad = hint.querySelector<HTMLElement>('[data-th-hint-load]');
+	const pips = [...nudge.querySelectorAll<HTMLElement>('.th-pips b')];
 	const tap = fine ? 'click' : 'tap';
+	/** The answer to a scroll while the page is held: what is coming, and how to leave. */
+	function answer() {
+		if (!opened) return 'The story is about to start';
+		const left = CALLS - calls;
+		const next = chapters.find((c) => c.start > p);
+		return `${next ? `Next: ${next.short}` : 'Almost at the end'} · ${fine ? 'scroll' : 'swipe'} ${left === 1 ? 'once more' : `${left} more times`} to move on`;
+	}
 	let nudgeSays = '', ccSays: string | null = null;
 	const consent = document.getElementById('nw-consent');
 	function syncHints() {
 		const waiting = mode === 'story' && film === 'waiting' && root.classList.contains('is-waiting');
-		setClass(hint, 'show', waiting && window.scrollY <= 2);
+		const isLoading = mode === 'story' && root.classList.contains('is-loading') && !root.classList.contains('is-ready');
+		const called = mode === 'story' && !released && clock - calledAt < 3;
+		setClass(hint, 'show', (waiting || isLoading) && window.scrollY <= 2);
+		if (isLoading && opened && hintLoad) hintLoad.textContent = 'Still loading the story'; // past our patience
 		if (mode === 'done' && window.scrollY > 40) exploreUntil = -1; // seen: they have scrolled on
 		let say = '';
 		const playing = mode === 'story' && film === 'playing';
 		const bannerUp = !!consent && !consent.hidden;
-		if (waiting && bannerUp && window.scrollY <= 2) say = fine ? 'Click to play the story' : 'Tap to play the story'; // the cookie banner covers the hint below
+		if (called) say = answer();
+		else if (isLoading && bannerUp && window.scrollY <= 2) say = 'The story is loading';
+		else if (waiting && bannerUp && window.scrollY <= 2) say = fine ? 'Click to play the story' : 'Tap to play the story'; // the cookie banner covers the hint below
 		else if (playing && sound.waiting && clock - startedAt < 12) say = fine ? 'Click anywhere for sound' : 'Tap anywhere for sound';
 		else if (mode === 'story' && film === 'paused' && !autoPaused) say = `Paused · ${tap} to play`;
 		else if (mode === 'done' && clock < exploreUntil && window.scrollY < 40) say = `${fine ? 'Scroll' : 'Swipe up'} to explore`;
@@ -353,6 +506,8 @@ function init(root: HTMLElement) {
 		if (say) nudgeSays = say;
 		setClass(nudge, 'show', !!say);
 		setClass(nudge, 'is-end', say.endsWith('explore'));
+		if (say) setClass(nudge, 'is-count', called && opened);
+		pips.forEach((b, i) => setClass(b, 'on', i < calls));
 		// the narration as captions whenever it is not heard
 		const line = mode === 'story' && film !== 'waiting' && !sound.audible ? lineAt(filmT) : null;
 		const text = line ? line.text : null;
@@ -577,6 +732,7 @@ function init(root: HTMLElement) {
 		const t = mode === 'done' ? VIDEO.duration : source ? video.currentTime : 0;
 		filmT = Math.max(0, t - OFFSET);
 		p = mode === 'done' ? 1 : t < OFFSET ? 0 : progressAt(filmT);
+		if (!opened && t >= OFFSET) open(); // the N is lit: the story is on
 		measureWords(); // layout reads first, before this frame writes any styles
 		updateBeats(p, t);
 		updateCallouts(p, t, dt);
@@ -628,9 +784,13 @@ function init(root: HTMLElement) {
 	measure();
 	usePicture(orientFor()); // the labels' track (small), for the story or for the still last frame
 	if (mode === 'story') {
+		hold();
 		if (conn?.saveData) toWaiting(); // nothing downloads until asked
 		else play(false);
+		// a slow connection never shuts anyone in: if it has started, it gets the time to light the N
+		setTimeout(() => (film === 'playing' ? setTimeout(open, OFFSET * 1000 + 1000) : open()), PATIENCE);
 	}
+	(window as any).thFree?.(); // the page's own early hold (ThreadHero.astro) hands over
 	wake(1.6);
 
 	if (import.meta.env.DEV) {
@@ -641,6 +801,9 @@ function init(root: HTMLElement) {
 			get mode() { return mode; },
 			get film() { return film; },
 			get source() { return source; },
+			get opened() { return opened; },
+			get released() { return released; },
+			get calls() { return calls; },
 			seekTime: (t: number) => seekFilm(t),
 			finish,
 		};

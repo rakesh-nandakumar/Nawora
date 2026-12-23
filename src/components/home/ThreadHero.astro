@@ -4,6 +4,8 @@
  * is rendered offline into a video with its narrator and score (scripts/hero-video,
  * scripts/pitch), so the page just plays a video: it starts by itself, and
  * src/scripts/thread-hero.ts lays the words and labels over it on its clock.
+ * While the video loads, a drawn N is stitched in its place and the page is
+ * held at the hero; once the story is on, the third scroll lets it go.
  *
  * Every word is in the HTML, so search engines and screen readers get the
  * whole story without the script. Without JavaScript only the intro shows.
@@ -11,6 +13,7 @@
 import { brand } from '../../lib/brand';
 import { BEATS, CALLOUTS } from '../../scripts/thread/world';
 import VIDEO from '../../scripts/thread/video.json';
+import { LOGO_RADII, LOGO_RED_INDEX, LOGO_THREAD_ORDER, LOGO_DOT_FILL } from '../../scripts/thread/logo';
 
 interface Stat { value: string; label: string }
 interface Copy { kicker?: string; title: string; dim?: string; line: string; stats?: Stat[] }
@@ -71,6 +74,28 @@ function words(text: string, from = 0) {
 	return text.split(' ').map((w) => [...w].map((ch) => ({ ch, i: i++ })));
 }
 
+/**
+ * While the video loads: the film's own opening, drawn as SVG. Its grid of dots is where the film shows
+ * it half a second in (measured on the video, in its pixels), and each SVG is cropped to the stage as the
+ * video is, so the film takes over in place. A spark runs the thread through the dots and stitches the N.
+ */
+const loaders = [
+	{ shape: 'l', w: 1280, h: 720, x: 724.7, y: 263.4, dx: 43.67, dy: 44.02 },
+	{ shape: 'p', w: 720, h: 1280, x: 180.8, y: 394.4, dx: 58.92, dy: 59.52 },
+].map((g) => {
+	const at = (i: number) => [g.x + (i % 7) * g.dx, g.y + Math.floor(i / 7) * g.dy];
+	const path = LOGO_THREAD_ORDER.map(at);
+	const run = [0];
+	path.slice(1).forEach(([x, y], i) => run.push(run[i] + Math.hypot(x - path[i][0], y - path[i][1])));
+	const dots = LOGO_RADII.map((size, i) => {
+		const [x, y] = at(i);
+		// when the spark gets there, 0..1 along the thread
+		const when = size > 0 ? run[LOGO_THREAD_ORDER.indexOf(i)] / run[run.length - 1] : 0;
+		return { x: x.toFixed(1), y: y.toFixed(1), size, when: when.toFixed(3), red: i === LOGO_RED_INDEX };
+	});
+	return { ...g, r: (LOGO_DOT_FILL * g.dx).toFixed(2), dots, thread: path.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ') };
+});
+
 const wa = `https://wa.me/${brand('{{WA}}')}`;
 /** The film's last frame, for the hero once the story has been watched (loaded only then). */
 const stills = `--th-end-l:url(${VIDEO.landscape.end});--th-end-p:url(${VIDEO.portrait.end})`;
@@ -80,6 +105,18 @@ const stills = `--th-end-l:url(${VIDEO.landscape.end});--th-end-p:url(${VIDEO.po
 	<div class="th-stage">
 		<div class="th-still" aria-hidden="true"></div>
 		<video class="th-video" muted playsinline preload="none" disablepictureinpicture disableRemotePlayback aria-hidden="true" tabindex="-1"></video>
+		<div class="th-loader" aria-hidden="true">
+			{loaders.map((g) => (
+				<svg class={`th-loader-${g.shape}`} viewBox={`0 0 ${g.w} ${g.h}`} preserveAspectRatio="xMidYMid slice" style={`--cell:${g.dx}px`}>
+					{g.dots.map((d) => (
+						<circle class:list={['th-ld', { 'is-lit': d.size > 0, 'is-red': d.red }]} cx={d.x} cy={d.y} r={g.r} style={d.size > 0 ? `--r:${d.size};--at:${d.when}` : undefined} />
+					))}
+					<polyline class="th-ld-thread" points={g.thread} pathLength="1" />
+					<polyline class="th-ld-glow" points={g.thread} pathLength="1" />
+					<polyline class="th-ld-spark" points={g.thread} pathLength="1" />
+				</svg>
+			))}
+		</div>
 
 		<div class="th-ui">
 			<div class="th-top">
@@ -113,6 +150,7 @@ const stills = `--th-end-l:url(${VIDEO.landscape.end});--th-end-p:url(${VIDEO.po
 				<h1 class="th-intro-title th-layer" id="th-title" style="--k:1">Accelerating your business success: software, systems and design, by one team.</h1>
 				<p class="th-hint mono" data-th-hint aria-hidden="true">
 					<span class="th-hint-ico"><i></i></span>
+					<span class="th-hint-load" data-th-hint-load>The story is loading</span>
 					<span class="th-hint-fine">Click to play the story</span><span class="th-hint-touch">Tap to play the story</span>
 					<span class="th-hint-sound" data-th-hint-sound></span>
 				</p>
@@ -166,7 +204,7 @@ const stills = `--th-end-l:url(${VIDEO.landscape.end});--th-end-p:url(${VIDEO.po
 				))}
 			</nav>
 
-			<div class="th-nudge mono" data-th-nudge aria-hidden="true"><i></i><span data-th-nudge-t>Scroll to explore</span></div>
+			<div class="th-nudge mono" data-th-nudge aria-hidden="true"><i></i><span class="th-pips"><b></b><b></b><b></b></span><span data-th-nudge-t>Scroll to explore</span></div>
 			<p class="th-cc" data-th-cc aria-hidden="true"></p>
 
 			<div class="th-pills">
@@ -197,6 +235,25 @@ const stills = `--th-end-l:url(${VIDEO.landscape.end});--th-end-p:url(${VIDEO.po
 				var fromSite = !!document.referrer && new URL(document.referrer).origin === location.origin;
 				var still = localStorage.getItem('nw-story') === 'done' && (nav && nav.type === 'back_forward' || (!nav || nav.type === 'navigate') && fromSite);
 				if (still || matchMedia('(prefers-reduced-motion: reduce)').matches) th.classList.add('is-done');
+				else {
+					// The story is about to load: its N is drawn meanwhile, and the page stays at the hero from the
+					// very first scroll. thread-hero.ts takes this over (thFree); if it never comes, it lets go by itself.
+					th.classList.add('is-loading', 'is-opening');
+					var hold = function (e) {
+						if (window.scrollY > 2 || !e.cancelable || e.ctrlKey || e.metaKey || e.altKey) return;
+						if (e.touches && e.touches.length > 1) return;
+						if (e.target.closest && e.target.closest('.nw-nav.is-open, .nw-nav__panel.is-open')) return;
+						if (e.type === 'keydown' && (['ArrowDown', 'PageDown', 'End', ' '].indexOf(e.key) < 0 || e.key === ' ' && e.target.closest('a, button'))) return;
+						e.preventDefault();
+					};
+					var kinds = ['wheel', 'touchmove', 'keydown'];
+					kinds.forEach(function (k) { addEventListener(k, hold, { passive: false }); });
+					window.thFree = function () { kinds.forEach(function (k) { removeEventListener(k, hold); }); };
+					setTimeout(function () {
+						window.thFree();
+						if (!th.classList.contains('is-live')) th.classList.remove('is-loading', 'is-opening');
+					}, 12000);
+				}
 			} catch (e) {}
 		</script>
 
@@ -254,6 +311,33 @@ const stills = `--th-end-l:url(${VIDEO.landscape.end});--th-end-p:url(${VIDEO.po
 	@media (max-aspect-ratio: 9/10) { .th-still { background-image: var(--th-end-p); } }
 	.th.is-done:not(.is-ended) .th-still { display: block; }
 	.th.is-done:not(.is-ended) .th-video { opacity: 0; }
+
+	/* while the film loads: its opening, drawn. Every dot's cycle starts as the spark reaches it (--at) */
+	.th-loader { position: absolute; inset: 0; display: none; opacity: 0; --cycle: 5.6s; --run: 3.2s; }
+	.th.is-loading .th-loader { display: block; animation: th-ld-in 0.7s var(--ease) 0.15s forwards; }
+	.th.is-loading.is-ready .th-loader { animation: none; opacity: 0; transition: opacity 0.6s var(--ease); }
+	@keyframes th-ld-in { to { opacity: 1; } }
+	.th-loader svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+	.th-loader-p { display: none; }
+	@media (max-aspect-ratio: 9/10) { .th-loader-l { display: none; } .th-loader-p { display: block; } }
+	.th-ld { fill: #6d6a67; transform: scale(0.33); transform-box: fill-box; transform-origin: center; }
+	.th-ld.is-lit { --lit: #cfcac4; animation: th-ld-dot var(--cycle) linear calc(var(--at) * var(--run)) infinite; }
+	.th-ld.is-red { --lit: var(--accent); }
+	@keyframes th-ld-dot {
+		0% { fill: #ffd9d4; transform: scale(0.33); }
+		5% { fill: #ff6a5c; transform: scale(calc(var(--r) * 1.06)); }
+		16%, 38% { fill: var(--lit); transform: scale(var(--r)); }
+		44%, 100% { fill: #6d6a67; transform: scale(0.33); }
+	}
+	.th-loader polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+	.th-ld-thread { stroke: var(--accent); stroke-width: calc(var(--cell) * 0.045); stroke-dasharray: 0.12 2; stroke-dashoffset: 0.12; animation: th-ld-thread var(--cycle) linear infinite; }
+	/* a length of thread follows the spark, and is drawn in at the end */
+	@keyframes th-ld-thread { 0% { stroke-dashoffset: 0.12; opacity: 0.9; } 57.14% { stroke-dashoffset: -0.88; opacity: 0.9; } 64%, 100% { stroke-dashoffset: -1; opacity: 0; } }
+	/* the spark is a dash with no length: only its round ends show */
+	.th-ld-spark, .th-ld-glow { stroke-dasharray: 0.0001 2; animation: th-ld-spark var(--cycle) linear infinite; }
+	.th-ld-spark { stroke: #fff1ee; stroke-width: calc(var(--cell) * 0.36); }
+	.th-ld-glow { stroke: var(--accent); stroke-width: calc(var(--cell) * 1.5); filter: blur(calc(var(--cell) * 0.32)); }
+	@keyframes th-ld-spark { 0% { stroke-dashoffset: 0; opacity: 1; } 57.14% { stroke-dashoffset: -1; opacity: 1; } 66%, 100% { stroke-dashoffset: -1; opacity: 0; } }
 
 	.th .mono { font-family: inherit; letter-spacing: 0.01em; font-size: 12px; font-weight: 400; text-transform: none; }
 	.th-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
@@ -405,6 +489,12 @@ const stills = `--th-end-l:url(${VIDEO.landscape.end});--th-end-p:url(${VIDEO.po
 	.th-hint { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin-top: 22px !important; color: var(--ink-2); opacity: 0; transform: translateY(8px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }
 	.th-hint.show { opacity: 1; transform: none; }
 	.th-hint-touch { display: none; }
+	/* while the film loads, the same line says so */
+	.th-hint-load, .th.is-loading :is(.th-hint-fine, .th-hint-touch) { display: none; }
+	.th.is-loading .th-hint-load { display: inline; color: var(--ink); }
+	.th.is-loading .th-hint-ico { width: 8px; height: 8px; border: 0; border-radius: 50%; background: var(--accent); animation: th-pulse 1.4s ease-in-out infinite; }
+	.th.is-loading .th-hint-ico i { display: none; }
+	@keyframes th-pulse { 0%, 100% { opacity: 0.45; box-shadow: 0 0 0 0 #e1251b66; } 50% { opacity: 1; box-shadow: 0 0 12px 3px #e1251b66; } }
 	.th-hint-sound { color: var(--ink-3); }
 	.th-hint-ico { position: relative; flex: none; width: 15px; height: 23px; border: 1.2px solid var(--ink-2); border-radius: 8px; }
 	.th-hint-ico i { position: absolute; left: 50%; top: 5px; width: 2px; height: 5px; margin-left: -1px; border-radius: 1px; background: var(--accent); box-shadow: 0 0 6px var(--accent); animation: th-wheel 1.8s var(--ease) infinite; }
@@ -421,6 +511,7 @@ const stills = `--th-end-l:url(${VIDEO.landscape.end});--th-end-p:url(${VIDEO.po
 	.th-nudge {
 		position: absolute; left: 50%; bottom: calc(var(--gutter) * 0.9 + 2px);
 		display: inline-flex; align-items: center; gap: 10px; height: 30px; padding: 0 14px 0 12px; border-radius: 999px;
+		width: max-content; white-space: nowrap;
 		color: var(--ink); background: #0a0808a6; box-shadow: inset 0 0 0 1px var(--line);
 		-webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 		opacity: 0; visibility: hidden; transform: translate(-50%, 8px);
@@ -432,6 +523,12 @@ const stills = `--th-end-l:url(${VIDEO.landscape.end});--th-end-p:url(${VIDEO.po
 	.th-nudge i { position: relative; width: 1px; height: 14px; background: var(--line); overflow: hidden; }
 	.th-nudge i::after { content: ''; position: absolute; left: 0; top: -6px; width: 1px; height: 6px; background: var(--accent); animation: th-drip 1.5s var(--ease) infinite; }
 	@keyframes th-drip { to { top: 14px; } }
+	/* scrolls made while the story holds the page: the third lets it go */
+	.th-pips { display: none; gap: 5px; }
+	.th-pips b { width: 6px; height: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--ink-2); transition: background 0.3s, box-shadow 0.3s; }
+	.th-pips b.on { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+	.th-nudge.is-count .th-pips { display: inline-flex; }
+	.th-nudge.is-count > i { display: none; }
 
 	/* the narration as captions, when it is not heard */
 	.th-cc {
@@ -460,6 +557,9 @@ const stills = `--th-end-l:url(${VIDEO.landscape.end});--th-end-p:url(${VIDEO.po
 	.th-pill--replay { gap: 7px; cursor: pointer; }
 	.th.is-done .th-pill--replay { display: inline-flex; }
 	.th.is-done .th-pill--go { display: none; }
+	/* the way out comes in with the story */
+	.th .th-pill--go { transition: background 0.25s var(--ease), transform 0.25s var(--ease), opacity 0.6s var(--ease), visibility 0.6s; }
+	.th.is-opening .th-pill--go { opacity: 0; visibility: hidden; }
 	.th.is-done .th-beat--intro { display: none; }
 	.th-sound.is-waiting::before { animation: none; opacity: 0.45; }
 
