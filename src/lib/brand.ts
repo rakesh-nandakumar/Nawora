@@ -1,4 +1,4 @@
-import { SITE, ADDRESS_ONE_LINE, MAP_URL } from '../config/site';
+import { SITE } from '../config/site';
 import { PACKAGE_TOKENS } from './packages';
 
 const DOMAIN = new URL(SITE.url).hostname;
@@ -16,12 +16,12 @@ const TOKENS: Record<string, string> = {
   '{{EMAIL}}': SITE.email,
   '{{SITE_URL}}': SITE.url,
   '{{DOMAIN}}': DOMAIN,
-  '{{ADDRESS}}': ADDRESS_ONE_LINE,
-  '{{ADDRESS_SHORT}}': `${SITE.address.streetAddress}, ${SITE.address.locality} ${SITE.address.postalCode}`,
-  '{{STREET}}': SITE.address.streetAddress,
-  '{{CITY}}': SITE.address.locality,
-  '{{POSTAL_CODE}}': SITE.address.postalCode,
-  '{{MAP_URL}}': MAP_URL,
+  '{{ADDRESS}}': '',
+  '{{ADDRESS_SHORT}}': '',
+  '{{STREET}}': '',
+  '{{CITY}}': SITE.serviceAreaCity,
+  '{{POSTAL_CODE}}': '',
+  '{{MAP_URL}}': '',
 };
 TOKENS['{{TEL}}'] = SITE.phone.display;
 TOKENS['{{TEL_RAW}}'] = SITE.phone.tel;

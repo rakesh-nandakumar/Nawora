@@ -1,5 +1,5 @@
 ---
-import { SITE, ADDRESS_ONE_LINE } from '../../config/site';
+import { SITE } from '../../config/site';
 import { footerNav, isCurrent } from '../../data/nav';
 
 const { pathname } = Astro.url;
@@ -21,12 +21,23 @@ const socialIcons: Record<string, string> = {
 		'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>',
 	instagram:
 		'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>',
+	tiktok:
+		'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18a4 4 0 1 1-4-4c.35 0 .69.05 1 .14V6h5c.24 2.26 1.74 3.78 4 4v4a8 8 0 0 1-4-1.42V18a4 4 0 0 1-2 3.46"/></svg>',
 };
-const social = SITE.sameAs.map((href) => ({
-	href,
-	icon: socialIcons[href.includes('linkedin') ? 'linkedin' : href.includes('facebook') ? 'facebook' : 'instagram'],
-	label: `${SITE.name} on ${href.includes('linkedin') ? 'LinkedIn' : href.includes('facebook') ? 'Facebook' : 'Instagram'}`,
-}));
+const socialNames: Record<keyof typeof socialIcons, string> = {
+	linkedin: 'LinkedIn',
+	facebook: 'Facebook',
+	instagram: 'Instagram',
+	tiktok: 'TikTok',
+};
+const social = SITE.sameAs.flatMap((href) => {
+	const network = (['linkedin', 'facebook', 'instagram', 'tiktok'] as const).find((name) =>
+		href.includes(name),
+	);
+	return network
+		? [{ href, icon: socialIcons[network], label: `${SITE.name} on ${socialNames[network]}` }]
+		: [];
+});
 ---
 
 <footer class="nw-footer">
@@ -43,11 +54,6 @@ const social = SITE.sameAs.map((href) => ({
 					<a class="nw-footer__line-tel" href={`tel:${SITE.phone.tel}`} set:html={`${phoneIcon}${SITE.phone.display}`} />
 					<p class="nw-footer__line-note">Websites, software, design and printing.</p>
 					<a class="nw-footer__line-wa" href={`https://wa.me/${SITE.phone.whatsapp}`} aria-label="WhatsApp us" set:html={`${waIcon}WhatsApp`} />
-				</li>
-				<li class="nw-footer__line nw-footer__line--visit">
-					<span class="nw-footer__line-label">Contact address</span>
-					<address>{ADDRESS_ONE_LINE.replace(`, ${SITE.address.countryName}`, '')}</address>
-					<p class="nw-footer__hours" set:html={SITE.openingHoursText} />
 				</li>
 			</ul>
 		</div>

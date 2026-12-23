@@ -118,28 +118,29 @@ const GLOBAL_REPLACEMENTS = [
   [/Printing &amp; Gifts/g, 'Printing &amp; Design'],
   [/Printing & Gifts/g, 'Printing & Design'],
   [/printing and gifts/gi, 'printing and design'],
-  // Print-shop wording: we design and deliver print, so keep production quiet.
+  [/based in \{\{CITY\}\}/gi, 'serving {{CITY}}'],
+  // Print-shop wording: order online or through the team; do not imply a visit.
   [/walk-in copy shop and print shop/gi, 'printing service'],
   [/walk-in copy shop/gi, 'printing service'],
   [/walk-in print shop/gi, 'design-led printing service'],
-  [/Visit the print shop/gi, 'Visit our office'],
-  [/Where is the office and print shop/gi, 'Where is the office'],
-  [/Where is the print shop/gi, 'Where is the office'],
-  [/the office and print shop is/gi, 'the office is'],
-  [/office and print shop/gi, 'office'],
-  [/the print shop is at/gi, 'the office is at'],
-  [/the print shop at/gi, 'our office at'],
-  [/print shop at/gi, 'office at'],
-  [/print shop in/gi, 'office in'],
-  [/print shop on/gi, 'office on'],
+  [/Visit the print shop/gi, 'Contact the printing team'],
+  [/Where is the office and print shop/gi, 'How do I contact the printing team'],
+  [/Where is the print shop/gi, 'How do I contact the printing team'],
+  [/the office and print shop is/gi, 'the printing service is'],
+  [/office and print shop/gi, 'printing service'],
+  [/the print shop is at/gi, 'the printing team serves'],
+  [/the print shop at/gi, 'the printing team for'],
+  [/print shop at/gi, 'printing service for'],
+  [/print shop in/gi, 'printing service in'],
+  [/print shop on/gi, 'printing service online'],
   [/print shop/gi, 'printing team'],
   [/\(walk-in services only\)/gi, ''],
   [/walk-in services only/gi, ''],
   [/walk-in customers/gi, 'customers'],
   // "walk-ins" in salon/POS copy is business-software language and stays.
   [/walk-in(?!s)/gi, ''],
-  [/walk in to/gi, 'visit'],
-  [/walk in/gi, 'visit'],
+  [/walk in to/gi, 'contact the team'],
+  [/walk in/gi, 'contact the team'],
   [/Since 2011 our in-house team/gi, 'Our in-house team'],
   // Paid search: the PPC page is gone; the service is described as Google Ads.
   // The lookahead keeps the "/services/pay-per-click/" URL intact so the link
@@ -156,7 +157,7 @@ const GLOBAL_REPLACEMENTS = [
   [/cake boxes/gi, 'wedding cards'],
   [/wedding stationery/gi, 'wedding cards'],
   // Market counts.
-  [/Clients in seven countries, served from our head office in Sri Lanka\./g, 'Clients worldwide, served from our head office in Sri Lanka.'],
+  [/Clients in seven countries, served from our head office in Sri Lanka\./g, 'Clients worldwide, supported by our team in Sri Lanka.'],
   [/clients in seven markets/g, 'clients worldwide'],
   [/seven markets/g, 'markets'],
   [/seven countries/g, 'countries worldwide'],
@@ -202,31 +203,34 @@ const PRINT_REPLACEMENTS = [
   [/Products, retail and gifting\./g, 'Products and retail.'],
   [/ and a cake box/gi, ''],
   // Artefacts of the old "walk in" wording.
-  [/>\s*visit\s*</gi, '>Our office<'],
-  [/\bvisit office in/gi, 'Office in'],
-  [/visit, in \{\{CITY\}\}/gi, 'Our office, in {{CITY}}'],
-  [/visit Monday to Friday/gi, 'open Monday to Friday'],
-  [/or visit the printing team\./gi, 'or visit our office.'],
-  [/visit the printing team any day of the week\./gi, ''],
-  [/visit discuss your wedding printing/gi, 'Visit us to discuss your wedding cards'],
-  // Small grammar and leftovers from the old shop copy.
-  [/The head office are at/g, 'The head office is at'],
+  [/>\s*visit\s*</gi, '>Contact us<'],
+  [/\bvisit office in/gi, 'contact our team online in'],
+  [/visit, in \{\{CITY\}\}/gi, 'our team serves businesses in {{CITY}}'],
+  [/visit Monday to Friday/gi, 'contact us Monday to Friday'],
+  [/or visit the printing team\./gi, 'or contact the printing team.'],
+  [/visit the printing team any day of the week\./gi, 'contact the printing team by WhatsApp any day of the week.'],
+  [/visit discuss your wedding printing/gi, 'message us about your wedding printing'],
+  // Small grammar and leftovers from old shop copy.
+  [/The head office are at/g, 'Our team serves'],
   [/They are open Monday/g, 'It is open Monday'],
   [/17:00 \./g, '17:00.'],
   [/with the number of copies and the finish/g, 'with the quantity and the finish'],
   [/its own design-led printing service/g, 'its own design and print team'],
-  [/Collect at the shop/gi, 'Collect at our office'],
+  [/Collect at the shop/gi, 'Have it delivered'],
+  [/Pick it up in Sri Lanka, or have it delivered anywhere in Sri Lanka\./gi, 'Have it delivered anywhere in Sri Lanka.'],
+  [/approve the artwork without visiting/gi, 'approve the artwork online'],
+  [/no surprises at collection/gi, 'no surprises when it arrives'],
   [/\{\{SITE_NAME\}\} was and offered printing from the start\./g, '{{SITE_NAME}} has offered printing from the start.'],
   [/\. open Monday to Friday/g, '. It is open Monday to Friday'],
   [/all at our own printing team/gi, 'all by our own team'],
   [/made in-house at the printing team/gi, 'made in-house by our printing team'],
   [/Wedding printing →/g, 'Wedding card design →'],
   [/Printing in \{\{CITY\}\}: frequently asked questions/g, 'Printing &amp; Design: frequently asked questions'],
-  [/Come to the shop to see printed samples/gi, 'Visit our office to see printed samples'],
+  [/Come to the shop to see printed samples/gi, 'Ask us for printed sample photos'],
   [/Invitations, wedding card design designed as one set\./g, 'Invitations, envelopes and RSVP cards designed as one set.'],
-  [/or collect it at our office/gi, 'or collect them at our office'],
+  [/or collect it at our office/gi, 'or have it delivered'],
   [/Wedding invitations: frequently asked questions/gi, 'Wedding card design: frequently asked questions'],
-  [/See printed samples at our shop/gi, 'See printed samples at our office'],
+  [/See printed samples at our shop/gi, 'Ask us for printed sample photos'],
 ];
 
 function replacePrint(text) {
@@ -405,13 +409,13 @@ function upgradeReach($) {
   });
   $('.nw-sechead__aside').each((_, el) => {
     const $el = $(el);
-    if (/seven countries/i.test($el.text())) $el.text('Clients worldwide, served from our head office in Sri Lanka.');
+    if (/seven countries/i.test($el.text())) $el.text('Clients worldwide, supported by our team in Sri Lanka.');
   });
 
   // Accessible description.
   svg.attr(
     'aria-label',
-    'Map of the markets {{SITE_NAME}} delivers in: Sri Lanka, the United Kingdom, Canada, Australia, the United States, Spain, France, the United Arab Emirates, Singapore, Malaysia and the Maldives, with the head office in Sri Lanka.'
+    'Map of the markets {{SITE_NAME}} serves: Sri Lanka, the United Kingdom, Canada, Australia, the United States, Spain, France, the United Arab Emirates, Singapore, Malaysia and the Maldives, supported by our team in Sri Lanka.'
   );
 
   // UAE label.
@@ -640,30 +644,41 @@ const PAGE_RULES = {
 
   /* ---------------------------------------------------------------- */
   'src/content/pages/contacts.json': (data, $) => {
-    // No Canada office.
-    $('.nw-officecard').remove();
-
     $('.nw-pagehead__lead').first().text(
-      '{{SITE_NAME}} builds websites and custom software for clients worldwide, and delivers design and printing across Sri Lanka, under one roof. Call or WhatsApp web, software and IT on {{TEL_WEB}}, printing and design on {{TEL_PRINTING}}, or email {{EMAIL}}.'
+      'Tell us what you need. Our team works with clients in Sri Lanka and worldwide, and will guide you to the right next step.'
     );
-    $('.nw-sechead__aside').each((_, el) => {
+    $('.nw-quick, #visit, .nw-officecard').remove();
+    $('#abroad').remove();
+    $('#faq details').each((_, el) => {
       const $el = $(el);
-      if (/printing team any day/i.test($el.text())) $el.text('For a web, software or design meeting, call or WhatsApp first so the right person is free.');
+      const question = $el.find('summary').text();
+      if (/where is the office|when is the office|office.*open/i.test(question)) $el.remove();
+      if (/how do i contact/i.test(question))
+        $el.find('.nw-faq__a p').text('Call or WhatsApp us on {{TEL}}, email {{EMAIL}}, or send your project details through the form on this page.');
+      if (/which languages/i.test(question))
+        $el.find('.nw-faq__a p').text('Our team serves customers in English and Sinhala by phone, WhatsApp, email and online. Wedding invitations can also be typeset in Tamil, and our design team lays out the wording for you to approve.');
     });
-
-    // Visit section: no walk-in / one-day wording.
-    $('.nw-visit__note').remove();
-    $('.nw-visit__badges li').each((_, li) => {
-      const $li = $(li);
-      if (/Walk-ins welcome|One-day service/i.test($li.text())) $li.remove();
-    });
-    $('.nw-visit__hours small').remove();
-    $('.nw-visit__title').text('Head office');
-
-    // The quick tile is about the office, not a shop.
-    $('.nw-quick__tile .nw-quick__label').each((_, el) => {
-      if (/Visit the print shop/i.test($(el).text())) $(el).text('Visit our office');
-    });
+    data.title = 'Contact {{SITE_NAME}}: Start a Project Enquiry';
+    data.description = 'Tell {{SITE_NAME}} what you need through the project enquiry form, or contact the team by phone, WhatsApp or email.';
+    data.ogTitle = data.title;
+    data.ogDescription = data.description;
+    if (Array.isArray(data.jsonLd)) {
+      data.jsonLd = data.jsonLd.map((schema) => {
+        if (!Array.isArray(schema.mainEntity)) return schema;
+        const mainEntity = schema.mainEntity
+          .filter((item) => !/where is .*office|office.*open/i.test(item.name || ''))
+          .map((item) => {
+            if (/how do i contact/i.test(item.name || '')) {
+              item.acceptedAnswer.text = 'Call or WhatsApp us on {{TEL}}, email {{EMAIL}}, or send your project details through the form on this page.';
+            }
+            if (/which languages/i.test(item.name || '')) {
+              item.acceptedAnswer.text = 'Our team serves customers in English and Sinhala by phone, WhatsApp, email and online.';
+            }
+            return item;
+          });
+        return { ...schema, mainEntity };
+      });
+    }
 
     // Teams card.
     $('.nw-team__title').each((_, el) => {
@@ -689,6 +704,16 @@ const PAGE_RULES = {
       const $opt = $(opt);
       if (/^printing and (gifts|design)$/i.test($opt.text().trim())) $opt.text('Printing and design');
     });
+
+    const entry = $('.entry-content').first();
+    const blockHtml = (selector) => entry.children().filter((_, el) => $(el).is(selector) || $(el).find(selector).length).first().toString();
+    const enquiry = blockHtml('.nw-contact__main');
+    const faq = blockHtml('#faq');
+    const contact = blockHtml('#direct-lines');
+    if (enquiry && faq && contact) {
+      entry.empty();
+      entry.append(enquiry, faq, contact);
+    }
 
   },
 
@@ -800,7 +825,7 @@ const PAGE_RULES = {
     $('*').each((_, el) => {
       const $el = $(el);
       if ($el.children().length) return;
-      if ($el.text().trim() === 'office in {{CITY}}') $el.text('Head office, {{CITY}}');
+      if ($el.text().trim() === 'office in {{CITY}}') $el.text('Delivery across Sri Lanka');
     });
 
     // Jump links to sections that no longer exist.
@@ -1077,6 +1102,9 @@ function scrubShopify($) {
 function scrubPrintingPage($) {
   // The old counter/visit block belongs to the shop, not to design-led printing.
   $('.nw-hp-print__visit').remove();
+  $('section[aria-label="Visit, delivery and contact"]').attr('aria-label', 'Delivery and contact');
+  const deliveryGrid = $('section[aria-label="Delivery and contact"] .nw-hairgrid').first();
+  if (deliveryGrid.length) deliveryGrid.removeClass('nw-hairgrid--4').addClass('nw-hairgrid--2');
   // The "Printing services" related card still describes the copy counter.
   $('a.nw-related__card[href="/printing-services/"]').remove();
 }

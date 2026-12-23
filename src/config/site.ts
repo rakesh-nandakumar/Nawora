@@ -36,44 +36,25 @@ export const SITE = {
   region: 'LK',
   currency: 'LKR',
 
-  /** TODO: a real address on the production domain. */
+  /** Public contact details. */
   email: 'naworainnovations@gmail.com',
   telephone: PHONE_TEL,
 
   /** The single phone line: calls and WhatsApp for every service. */
   phone: { tel: PHONE_TEL, display: PHONE_DISPLAY, whatsapp: WHATSAPP },
-  office: { tel: PHONE_TEL, display: PHONE_DISPLAY },
 
-  /** TODO: the new business's address. The map link is derived from it. */
-  address: {
-    streetAddress: '704 / Rilaulla',
-    locality: 'Kandana',
-    region: 'Western Province',
-    postalCode: '11320',
-    country: 'LK',
-    countryName: 'Sri Lanka',
-  },
-  geo: { latitude: '7.0083000', longitude: '79.8917000' },
-  openingHours: [
-    {
-      days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-      opens: '08:00',
-      closes: '18:30',
-    },
-    { days: ['Saturday'], opens: '08:00', closes: '18:00' },
-    { days: ['Sunday'], opens: '08:00', closes: '17:00' },
-  ],
-  openingHoursText:
-    'Monday to Friday, 08:00–18:30<br>Saturday, 08:00–18:00<br>Sunday, 08:00–17:00',
+  /** Local search content uses this as a service area, not as a visit address. */
+  serviceAreaCity: 'Kandana',
 
   areaServed: ['Sri Lanka', 'United Kingdom', 'Canada', 'Australia', 'United States', 'Spain', 'UAE (Dubai)', 'Singapore', 'Malaysia', 'France', 'Maldives'],
   knowsLanguage: ['en', 'si'],
 
-  /** TODO: the new social profiles. */
+  /** Public social profiles used by structured data and the site footer. */
   sameAs: [
     'https://www.linkedin.com/company/nawora-innovations/',
-    'https://www.facebook.com/naworainnovations/',
-    'https://www.instagram.com/naworainnovations/',
+    'https://www.tiktok.com/@nawora.innovation?_r=1&_t=ZS-9CTFhv7p2bH',
+    'https://www.facebook.com/share/1Hsy37zMb4/',
+    'https://www.instagram.com/nawora.innovations?dmpr=dmVmMXdieXNub3A3',
   ],
 
   /** Search-engine and analytics IDs, filled in at launch. */
@@ -108,15 +89,3 @@ export function url(path = '/'): string {
   if (/^https?:\/\//.test(path)) return path;
   return SITE.url + (path.startsWith('/') ? path : `/${path}`);
 }
-
-export const ADDRESS_ONE_LINE = `${SITE.address.streetAddress}, ${SITE.address.locality} ${SITE.address.postalCode}, ${SITE.address.countryName}`;
-
-export const ADDRESS_LINES = [
-  SITE.address.streetAddress,
-  `${SITE.address.locality} ${SITE.address.postalCode}`,
-  SITE.address.region,
-  SITE.address.countryName,
-];
-
-/** Derived, so changing the address updates every map link. */
-export const MAP_URL = `https://maps.google.com/?q=${encodeURIComponent(ADDRESS_ONE_LINE)}`;

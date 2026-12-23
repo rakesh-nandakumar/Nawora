@@ -19,7 +19,7 @@ export const GET: APIRoute = async () => {
     '',
     `- Website: ${SITE.url}/`,
     `- Slogan: ${SITE.slogan}`,
-    `- Location: ${SITE.address.streetAddress}, ${SITE.address.locality} ${SITE.address.postalCode}, ${SITE.address.countryName}`,
+    '- Service area: Sri Lanka and international markets',
     `- Contact: ${SITE.email} · ${SITE.phone.display}`,
     '',
   ];

@@ -1,4 +1,4 @@
-import { SITE, ADDRESS_ONE_LINE, MAP_URL } from '../config/site';
+import { SITE } from '../config/site';
 import { absolute, ogImage, pageId } from './urls';
 
 export type PageSchemaInput = {
@@ -13,28 +13,12 @@ export type PageSchemaInput = {
 };
 
 const ORG = `${SITE.url}/#organization`;
-const PLACE = `${SITE.url}/#place`;
 const WEBSITE = `${SITE.url}/#website`;
 const LOGO = `${SITE.url}/#logo`;
 
-const address = {
-  '@type': 'PostalAddress',
-  streetAddress: SITE.address.streetAddress,
-  addressLocality: SITE.address.locality,
-  addressRegion: SITE.address.region,
-  postalCode: SITE.address.postalCode,
-  addressCountry: SITE.address.country,
-};
-
-const geo = {
-  '@type': 'GeoCoordinates',
-  latitude: SITE.geo.latitude,
-  longitude: SITE.geo.longitude,
-};
-
 function organization() {
   return {
-    '@type': ['Organization', 'ProfessionalService'],
+    '@type': 'Organization',
     '@id': ORG,
     name: SITE.legalName,
     legalName: SITE.legalName,
@@ -52,10 +36,6 @@ function organization() {
       height: 222,
     },
     image: { '@id': LOGO },
-    address,
-    location: { '@id': PLACE },
-    geo,
-    hasMap: MAP_URL,
     telephone: SITE.telephone,
     email: SITE.email,
     contactPoint: [
@@ -69,12 +49,6 @@ function organization() {
       },
     ],
     sameAs: [...SITE.sameAs],
-    openingHoursSpecification: SITE.openingHours.map((h) => ({
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: [...h.days],
-      opens: h.opens,
-      closes: h.closes,
-    })),
     ...(SITE.certifications.length
       ? {
           hasCredential: SITE.certifications.map((c) => ({
@@ -90,22 +64,6 @@ function organization() {
     priceRange: '$$',
   };
 }
-
-function place() {
-  return {
-    '@type': 'Place',
-    '@id': PLACE,
-    name: `${SITE.name} head office`,
-    address,
-    hasMap: MAP_URL,
-    geo,
-    openingHours: SITE.openingHours.map((h) => {
-      const days = h.days.map((d) => d.slice(0, 2)).join(',');
-      return `${days.replace('Mo,Tu,We,Th,Fr', 'Mo-Fr')} ${h.opens}-${h.closes}`;
-    }),
-  };
-}
-
 function website() {
   return {
     '@type': 'WebSite',
@@ -170,13 +128,12 @@ function breadcrumb(input: PageSchemaInput) {
   };
 }
 
-/** One @graph per page: organisation, place, website, page, breadcrumb, extras. */
+/** One @graph per page: organisation, website, page, breadcrumb, extras. */
 export function buildGraph(input: PageSchemaInput): { '@context': string; '@graph': unknown[] } {
   return {
     '@context': 'https://schema.org',
     '@graph': [
       organization(),
-      place(),
       website(),
       webPage(input),
       breadcrumb(input),
@@ -184,5 +141,3 @@ export function buildGraph(input: PageSchemaInput): { '@context': string; '@grap
     ].filter(Boolean),
   };
 }
-
-export { ADDRESS_ONE_LINE };

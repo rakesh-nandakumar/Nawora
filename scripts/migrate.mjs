@@ -92,8 +92,8 @@ function stripIso(text, trim = true) {
 // --- URL mapping -------------------------------------------------------------
 const SOCIAL = [
   [/linkedin\.com\/company\/ants-creation-pvt-ltd/, SITE.sameAs[0]],
-  [/facebook\.com\/antscreation/, SITE.sameAs[1]],
-  [/instagram\.com\/antscreationlk/, SITE.sameAs[2]],
+  [/facebook\.com\/antscreation/, SITE.sameAs[2]],
+  [/instagram\.com\/antscreationlk/, SITE.sameAs[3]],
 ];
 
 function mapAntsUrl(u) {
@@ -133,9 +133,13 @@ function mapUrl(value, base) {
   } catch {
     return value;
   }
+  if (
+    /maps\.google\./i.test(u.hostname) ||
+    (u.hostname === 'google.com' && u.pathname.startsWith('/maps'))
+  ) return null;
   if (u.hostname === 'ants.lk' || u.hostname.endsWith('.ants.lk')) return mapAntsUrl(u);
   for (const [re, to] of SOCIAL) if (re.test(u.href)) return to;
-  // A Google Maps search for the old business name: keep the address, drop the name.
+  // Strip the old company name from any remaining legacy query URL.
   return value.replaceAll('Ants%20Creation%2C%20', '');
 }
 
@@ -303,6 +307,10 @@ for (const file of walk(DESIGN).filter(isRealPage)) {
     for (const attr of urlAttrs) {
       const v = $el.attr(attr);
       if (v == null) continue;
+      if (attr === 'href' && /maps\.google\.|google\.com\/maps/i.test(v)) {
+        $el.remove();
+        continue;
+      }
       const mapped = mapUrl(v, base);
       if (mapped == null) $el.removeAttr(attr);
       else $el.attr(attr, mapped);
@@ -311,10 +319,7 @@ for (const file of walk(DESIGN).filter(isRealPage)) {
       const v = $el.attr(attr);
       if (v != null) $el.attr(attr, mapSrcset(v, base));
     }
-    // The Google map iframe embed follows the address, wherever it moves.
-    if ($el.attr('data-ants-map') != null) {
-      $el.attr('data-ants-map', 'https://maps.google.com/maps?q={{ADDRESS}}&z=17&output=embed');
-    }
+    if ($el.attr('data-ants-map') != null) $el.removeAttr('data-ants-map');
     const style = $el.attr('style');
     if (style && style.includes('url(')) {
       $el.attr(

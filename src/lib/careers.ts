@@ -102,21 +102,10 @@ export function jobPostingLd(v: Vacancy) {
       sameAs: `${SITE.url}/`,
       logo: absolute(SITE.brand.logoSchema),
     },
-    jobLocation: {
-      '@type': 'Place',
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: SITE.address.streetAddress,
-        addressLocality: SITE.address.locality,
-        addressRegion: SITE.address.region,
-        postalCode: SITE.address.postalCode,
-        addressCountry: SITE.address.country,
-      },
-    },
     ...(d.workplace === 'Remote'
       ? {
           jobLocationType: 'TELECOMMUTE',
-          applicantLocationRequirements: { '@type': 'Country', name: SITE.address.countryName },
+          applicantLocationRequirements: { '@type': 'Country', name: 'Sri Lanka' },
         }
       : {}),
     directApply: false,
