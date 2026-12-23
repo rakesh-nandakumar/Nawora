@@ -44,7 +44,7 @@ ${items}
 <div class="nw-pkg-custom__copy">
 <span class="nw-label">${no(MARKETING_PACKAGES.length)}</span>
 <h3 class="nw-pkg__name">${esc(CUSTOM_PACKAGE.name)}</h3>
-<p>Need something different? Pick the services you want, talk it through with us, and we will send you a quotation for exactly that.</p>
+<p>For requirements outside these packages, select the services you need and we will prepare a tailored quotation.</p>
 <div class="nw-btns">
 <a class="nw-btn nw-btn--primary" href="/contacts/?service=marketing#enquiry">Request a quotation</a>
 <a class="nw-btn nw-btn--ghost" href="${whatsApp(askCustom)}" rel="noopener">${waIcon}Talk on WhatsApp</a>

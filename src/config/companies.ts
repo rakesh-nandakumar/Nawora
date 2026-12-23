@@ -8,7 +8,8 @@
  *   1. Nawora Media's email address
  *   2. Nawora Media's Facebook, Instagram and TikTok links
  *   3. The group logo and the Nawora Printing logo: replace the files named below in public/brand/
- * A `null` value is shown on the site as "coming soon", never as a link.
+ * A `null` email falls back to the group's address; a `null` social profile shows as a muted
+ * icon marked "Launching soon", never as a link.
  */
 export type Network = 'linkedin' | 'facebook' | 'instagram' | 'tiktok';
 export type CompanyKey = 'innovations' | 'media' | 'printing';
@@ -25,20 +26,17 @@ export interface Company {
   name: string;
   /** Registered name, only where there is one. */
   legalName?: string;
-  /** What the company is, in a few words. */
+  /** Its field, in a few words. */
   role: string;
-  /** One sentence for cards. */
+  /** One sentence. */
   summary: string;
   services: Array<{ label: string; href: string }>;
   /** Its main page on this site. */
   href: string;
-  linkLabel: string;
   /** null = its own address is still to come. */
   email: string | null;
   /** Only the networks the company uses. null = profile still to come. */
   socials: Partial<Record<Network, string | null>>;
-  /** Shown when the company has no social profiles of its own. */
-  socialNote?: string;
   logo: { onDark: string; onLight: string; stackedOnDark: string; stackedOnLight: string; schema: string };
 }
 
@@ -68,8 +66,8 @@ export const COMPANIES: Record<CompanyKey, Company> = {
     key: 'innovations',
     name: 'Nawora Innovations',
     legalName: 'Nawora Innovations Ltd',
-    role: 'IT & technical services',
-    summary: 'Websites, apps, custom software and the Nawora ERP, CRM, HRM and POS platforms, with AI, cybersecurity and IT support.',
+    role: 'Technology',
+    summary: 'Enterprise software, web and mobile applications, cybersecurity and IT services.',
     services: [
       { label: 'Websites & online stores', href: '/services/web-development/' },
       { label: 'Custom software & apps', href: '/services/software-development/' },
@@ -77,7 +75,6 @@ export const COMPANIES: Record<CompanyKey, Company> = {
       { label: 'AI & cybersecurity', href: '/cybersecurity-solutions/' },
     ],
     href: '/services/web-development/',
-    linkLabel: 'IT & technical services',
     email: INNOVATIONS_EMAIL,
     socials: {
       linkedin: 'https://www.linkedin.com/company/nawora-innovations/',
@@ -90,8 +87,8 @@ export const COMPANIES: Record<CompanyKey, Company> = {
   media: {
     key: 'media',
     name: 'Nawora Media',
-    role: 'Social media & publicity',
-    summary: 'Social media management, posts, banners, ad campaigns, branding and publicity that get your business seen.',
+    role: 'Marketing & Communications',
+    summary: 'Brand identity, social media, digital advertising and creative production.',
     services: [
       { label: 'Social media & ads', href: '/services/social-media-advertising/' },
       { label: 'Digital marketing', href: '/services/digital-marketing/' },
@@ -99,7 +96,6 @@ export const COMPANIES: Record<CompanyKey, Company> = {
       { label: 'Monthly packages', href: '/services/digital-marketing/#packages' },
     ],
     href: '/services/digital-marketing/',
-    linkLabel: 'Media & marketing services',
     email: null, // PENDING
     socials: {
       facebook: null, // PENDING
@@ -111,8 +107,8 @@ export const COMPANIES: Record<CompanyKey, Company> = {
   printing: {
     key: 'printing',
     name: 'Nawora Printing',
-    role: 'Printing & signage',
-    summary: 'Business cards, stationery, signage, stickers, packaging and wedding cards, delivered anywhere in Sri Lanka.',
+    role: 'Print & Signage',
+    summary: 'Corporate stationery, signage, packaging and bespoke print, delivered island-wide.',
     services: [
       { label: 'Business cards & stationery', href: '/digital-offset-printing/' },
       { label: 'Signage, flex & stickers', href: '/digital-printing/' },
@@ -120,10 +116,8 @@ export const COMPANIES: Record<CompanyKey, Company> = {
       { label: 'Business documents', href: '/printing-services/' },
     ],
     href: '/services/printing/',
-    linkLabel: 'Printing services',
     email: INNOVATIONS_EMAIL, // shared with Nawora Innovations, on purpose
-    socials: {},
-    socialNote: 'No social pages: find Nawora Printing here on the website.',
+    socials: {}, // no social profiles, on purpose
     logo: logo('nawora-printing'), // PENDING: placeholder artwork
   },
 };

@@ -28,6 +28,8 @@
 		[ '.nw-hp-card, .nw-hp-case', 'up' ],
 		[ '.nw-hp-print__grid > div:first-child > *:not(ul)', 'up' ],
 		[ '.nw-ticklist li', 'left' ],
+		[ 'main .nw-tree', 'up' ],
+		[ 'main .nw-story__thread li', 'left' ],
 		[ '.nw-statbar li', 'up' ],
 		[ '.nw-cta__panel', 'zoom' ],
 		/* Section heads and split headings, site-wide. */

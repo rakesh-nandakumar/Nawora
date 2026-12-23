@@ -27,6 +27,7 @@ One website for the **Nawora Group of Companies**, built and run by Nawora Innov
 | Group | Header, footer, share image | general enquiries go to Innovations | none | **placeholder** (`brand/nawora-group-*`) |
 
 - **To add a pending email or link**, replace the `null` marked `PENDING` in `src/config/companies.ts`. Every card, page, enquiry and structured-data entry follows.
+- **Until then**, a company with no email of its own shows the group address, and a social link still to come shows as a faded icon marked “Launching soon”.
 - **To add the real group or Printing logo**, replace the files of that name in `public/brand/` and remove its entry from `placeholders` in `scripts/brand/build-brand.mjs`, so `npm run brand` does not overwrite it.
 - **Which company a page speaks for** is decided by `companyForPath` in the same config file. `{{SITE_NAME}}`, `{{LEGAL_NAME}}` and `{{EMAIL}}` in the content follow it; `{{GROUP}}`, `{{INNOVATIONS}}`, `{{MEDIA}}` and `{{PRINTING}}` always name that one.
 

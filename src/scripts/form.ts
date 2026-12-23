@@ -47,12 +47,12 @@
 
 
 	var MESSAGES = {
-		name: 'Add your name so we know who to reply to.',
-		email: 'Add the part after the @ — for example you@company.com',
-		phone: 'Add a number we can reach you on, including the country code.',
-		service: 'Choose the closest option — we will refine it when we speak.',
-		message: 'Tell us briefly what you are trying to achieve.',
-		consent: 'Please tick this so we can store and answer your enquiry.'
+		name: 'Please enter your name.',
+		email: 'Please enter a complete email address, for example you@company.com',
+		phone: 'Please enter a contact number, including the country code.',
+		service: 'Please select a service.',
+		message: 'Please describe your requirement.',
+		consent: 'Please give your consent so we can respond to your enquiry.'
 	};
 
 	function fieldWrap( input ) {

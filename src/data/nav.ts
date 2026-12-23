@@ -12,10 +12,11 @@ export type NavGroup = {
 export const primaryNav: Array<NavGroup | NavLink> = [
   {
     title: 'Group',
-    blurb: 'Nawora Group of Companies: Nawora Innovations, Nawora Media and Nawora Printing.',
+    blurb: 'Nawora Group of Companies: technology, media and print.',
     links: [
       { label: 'About Nawora Group', href: '/about/' },
-      { label: 'Our three companies', href: '/about/#structure' },
+      { label: 'Our story', href: '/about/#story' },
+      { label: 'Group structure', href: '/about/#structure' },
       { label: 'Quality', href: '/quality-policy/' },
       { label: 'Company profile', href: '/company-profile/' },
       { label: 'Industries we serve', href: '/industries/' },
@@ -40,7 +41,7 @@ export const primaryNav: Array<NavGroup | NavLink> = [
   },
   {
     title: 'Services',
-    blurb: 'Every service is run by one of our three companies, so you always know who is doing the work.',
+    blurb: 'Technology, media and print services from across the Group.',
     groups: [
       {
         title: 'Nawora Innovations',
@@ -90,7 +91,8 @@ export const footerNav: Array<{ title: string; links: NavLink[] }> = [
     title: 'Nawora Group',
     links: [
       { label: 'About Nawora Group', href: '/about/' },
-      { label: 'Our three companies', href: '/about/#structure' },
+      { label: 'Our story', href: '/about/#story' },
+      { label: 'Group structure', href: '/about/#structure' },
       { label: 'Quality', href: '/quality-policy/' },
       { label: 'Company profile', href: '/company-profile/' },
       { label: 'Industries we serve', href: '/industries/' },

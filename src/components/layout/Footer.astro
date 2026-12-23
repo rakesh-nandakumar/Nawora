@@ -2,7 +2,7 @@
 import { SITE } from '../../config/site';
 import { companyForPath } from '../../config/companies';
 import { footerNav, isCurrent } from '../../data/nav';
-import { companyCards } from '../../lib/companies';
+import { companyFooter } from '../../lib/companies';
 import { mailIcon, phoneIcon } from '../../lib/icons';
 
 const { pathname } = Astro.url;
@@ -19,10 +19,10 @@ const owner = companyForPath(pathname);
 		{showReach && (
 		<div class="nw-footer__reach">
 			<div class="nw-footer__reach-head">
-				<h2 class="nw-footer__reach-title">Three companies. Talk to the right one.</h2>
-				<p>One number for calls and WhatsApp. Nawora Innovations and Nawora Media each have their own social media.</p>
+				<h2 class="nw-footer__reach-title">Our companies</h2>
+				<p>Call or WhatsApp us on <a href={`tel:${SITE.phone.tel}`}>{SITE.phone.display}</a></p>
 			</div>
-			<Fragment set:html={companyCards({ dark: true, contacts: true, current: owner?.key })} />
+			<Fragment set:html={companyFooter(owner?.key)} />
 		</div>
 		)}
 
@@ -41,7 +41,7 @@ const owner = companyForPath(pathname);
 
 				<p class="nw-footer__tagline">{SITE.slogan}</p>
 
-				<p class="nw-footer__entities">Nawora Innovations, Nawora Media and Nawora Printing are companies of the {SITE.fullName}.</p>
+				<p class="nw-footer__entities">Technology, media and print, under one group.</p>
 				<ul class="nw-footer__direct">
 					<li set:html={`${phoneIcon}<a href="tel:${SITE.phone.tel}">${SITE.phone.display}</a>`} />
 					<li set:html={`${mailIcon}<a href="mailto:${SITE.email}">${SITE.email}</a>`} />

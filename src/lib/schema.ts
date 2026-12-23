@@ -27,7 +27,7 @@ function organization() {
     alternateName: [SITE.name, SITE.shortName],
     url: `${SITE.url}/`,
     slogan: SITE.slogan,
-    description: `${SITE.fullName} is a Sri Lankan group of three companies: ${COMPANIES.innovations.name} for IT and technical services, ${COMPANIES.media.name} for social media and publicity, and ${COMPANIES.printing.name} for printing.`,
+    description: `${SITE.fullName} is a Sri Lankan group delivering technology through ${COMPANIES.innovations.name}, marketing and communications through ${COMPANIES.media.name}, and commercial print through ${COMPANIES.printing.name}.`,
     subOrganization: COMPANY_LIST.map((c) => ({ '@id': companyId(c.key) })),
     logo: {
       '@type': 'ImageObject',
