@@ -1,4 +1,5 @@
 import { SITE } from '../config/site';
+import { COMPANIES, COMPANY_LIST, companyForPath, type Company, type CompanyKey } from '../config/companies';
 import { absolute, ogImage, pageId } from './urls';
 
 export type PageSchemaInput = {
@@ -15,18 +16,19 @@ export type PageSchemaInput = {
 const ORG = `${SITE.url}/#organization`;
 const WEBSITE = `${SITE.url}/#website`;
 const LOGO = `${SITE.url}/#logo`;
+/** @id of a company's node; the group keeps /#organization. */
+export const companyId = (key: CompanyKey) => `${SITE.url}/#${key}`;
 
 function organization() {
   return {
     '@type': 'Organization',
     '@id': ORG,
-    name: SITE.legalName,
-    legalName: SITE.legalName,
-    alternateName: SITE.name,
+    name: SITE.fullName,
+    alternateName: [SITE.name, SITE.shortName],
     url: `${SITE.url}/`,
     slogan: SITE.slogan,
-    description: `${SITE.legalName} is a Sri Lankan business-transformation company, founded in ${SITE.foundingDate}, providing websites and custom software, the ${SITE.productName} business platforms, digital marketing, branding, AI and data, cybersecurity, managed IT, consultancy and commercial printing.`,
-    foundingDate: SITE.foundingDate,
+    description: `${SITE.fullName} is a Sri Lankan group of three companies: ${COMPANIES.innovations.name} for IT and technical services, ${COMPANIES.media.name} for social media and publicity, and ${COMPANIES.printing.name} for printing.`,
+    subOrganization: COMPANY_LIST.map((c) => ({ '@id': companyId(c.key) })),
     logo: {
       '@type': 'ImageObject',
       '@id': LOGO,
@@ -48,7 +50,6 @@ function organization() {
         availableLanguage: ['English', 'Sinhala'],
       },
     ],
-    sameAs: [...SITE.sameAs],
     ...(SITE.certifications.length
       ? {
           hasCredential: SITE.certifications.map((c) => ({
@@ -64,6 +65,33 @@ function organization() {
     priceRange: '$$',
   };
 }
+
+/** One of the three companies, with its own email and only its own social profiles. */
+function company(c: Company) {
+  const sameAs = Object.values(c.socials).filter((href): href is string => Boolean(href));
+  return {
+    '@type': 'Organization',
+    '@id': companyId(c.key),
+    name: c.name,
+    ...(c.legalName ? { legalName: c.legalName } : {}),
+    ...(c.key === 'innovations' ? { foundingDate: SITE.foundingDate } : {}),
+    description: c.summary,
+    url: absolute(c.href),
+    logo: absolute(c.logo.schema),
+    parentOrganization: { '@id': ORG },
+    telephone: SITE.phone.tel,
+    ...(c.email ? { email: c.email } : {}),
+    ...(sameAs.length ? { sameAs } : {}),
+  };
+}
+
+/** Services and offers on a company's page are provided by that company, not by the group. */
+function ownedBy(extra: unknown[], path: string): unknown[] {
+  const owner = companyForPath(path);
+  if (!owner) return extra;
+  return JSON.parse(JSON.stringify(extra).replaceAll('{{SITE_URL}}/#organization', companyId(owner.key)));
+}
+
 function website() {
   return {
     '@type': 'WebSite',
@@ -134,10 +162,11 @@ export function buildGraph(input: PageSchemaInput): { '@context': string; '@grap
     '@context': 'https://schema.org',
     '@graph': [
       organization(),
+      ...COMPANY_LIST.map(company),
       website(),
       webPage(input),
       breadcrumb(input),
-      ...(input.extra ?? []),
+      ...ownedBy(input.extra ?? [], input.path),
     ].filter(Boolean),
   };
 }

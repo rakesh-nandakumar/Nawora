@@ -1,5 +1,9 @@
 ---
+import { companyForPath } from '../../config/companies';
 import { SITE } from '../../config/site';
+
+// On a company's own pages the top bar shows that company's email.
+const email = companyForPath(Astro.url.pathname)?.email ?? SITE.email;
 ---
 
 <div class="nw-header__utility">
@@ -10,7 +14,7 @@ import { SITE } from '../../config/site';
 
 		<span class="nw-header__links">
 			<a class="nw-header__contact" href="/contacts/">Contact</a>
-			<a class="nw-header__email" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+			<a class="nw-header__email" href={`mailto:${email}`}>{email}</a>
 			<a class="nw-header__tel is-primary" href={`tel:${SITE.phone.tel}`}>{SITE.phone.display}</a>
 			<a class="nw-header__wa" href={`https://wa.me/${SITE.phone.whatsapp}`}>WhatsApp</a>
 		</span>

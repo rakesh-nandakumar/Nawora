@@ -7,6 +7,7 @@ import {
 	CAREERS_WHATSAPP,
 	VACANCIES_PATH,
 	askWhatsApp,
+	companyOf,
 	openVacancies,
 } from '../../lib/careers';
 import '../../styles/careers.css';
@@ -85,7 +86,8 @@ const waIcon =
 											value={v.id}
 											data-title={v.data.title}
 											data-ref={v.data.ref}
-											data-meta={`${v.data.department} · ${v.data.type} · ${v.data.workplace} · ${v.data.location}`}
+											data-company={companyOf(v).name}
+											data-meta={`${companyOf(v).name} · ${v.data.department} · ${v.data.type} · ${v.data.workplace} · ${v.data.location}`}
 										>
 											{v.data.title} ({v.data.ref})
 										</option>

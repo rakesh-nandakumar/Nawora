@@ -105,6 +105,22 @@
 		return opt ? opt.text.replace( /\s+/g, ' ' ).trim() : '';
 	}
 
+	// Links such as /contacts/?service=printing arrive with the service already chosen.
+	var wanted = new URLSearchParams( window.location.search ).get( 'service' );
+	var serviceField = form.elements.namedItem( 'service' );
+	if ( wanted && serviceField && serviceField.options && ! serviceField.value &&
+		Array.from( serviceField.options ).some( function ( o ) { return o.value === wanted; } ) ) {
+		serviceField.value = wanted;
+	}
+
+	/** The company of the chosen service, from its option group. */
+	function companyFor() {
+		var el = form.elements.namedItem( 'service' );
+		var opt = el && el.options ? el.options[ el.selectedIndex ] : null;
+		var group = opt && opt.parentNode && opt.parentNode.nodeName === 'OPTGROUP' ? opt.parentNode : null;
+		return group && group.dataset.company ? group.dataset.company : 'Nawora Group';
+	}
+
 	function line( label, value ) {
 		return value ? '*' + label + ':* ' + value : '';
 	}
@@ -112,7 +128,7 @@
 	/** The enquiry as a WhatsApp message. */
 	function whatsappMessage() {
 		var lines = [
-			'*New project enquiry — Nawora Innovations*',
+			'*New project enquiry — ' + companyFor() + '*',
 			'',
 			line( 'Name', valueOf( 'name' ) ),
 			line( 'Company', valueOf( 'company' ) ),

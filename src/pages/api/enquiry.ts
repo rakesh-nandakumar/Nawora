@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { companyForService } from '../../config/companies';
 import { SITE } from '../../config/site';
 
 export const prerender = false;
@@ -70,12 +71,15 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     });
   }
 
-  const subject = `Enquiry: ${service}${company ? ` – ${company}` : ''} (${name})`;
+  const owner = companyForService(service);
+  const ownerName = owner?.name ?? SITE.name;
+  const subject = `${ownerName} enquiry: ${service}${company ? ` – ${company}` : ''} (${name})`;
   const text = [
     `Name: ${name}`,
     `Company: ${company || '—'}`,
     `Email: ${email}`,
     `Phone: ${phone}`,
+    `For: ${ownerName}`,
     `Service: ${service}`,
     `Budget: ${budget || '—'}`,
     `From page: ${back}`,
@@ -84,7 +88,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   ].join('\n');
 
   const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.ENQUIRY_TO ?? SITE.email;
+  const to = process.env.ENQUIRY_TO ?? owner?.email ?? SITE.email;
   const fromAddress = process.env.ENQUIRY_FROM ?? `website@${new URL(SITE.url).hostname}`;
 
   if (apiKey) {

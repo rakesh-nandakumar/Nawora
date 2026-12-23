@@ -14,7 +14,7 @@ let panel = 0;
 		<a class="nw-header__logo" href="/" rel="home">
 			<img
 				src={SITE.brand.logoOnDark}
-				alt="Nawora Innovations"
+				alt={SITE.fullName}
 				width="184"
 				height="34"
 				fetchpriority="high"
@@ -35,22 +35,25 @@ let panel = 0;
 							>
 								{item.title}
 							</button>
-							<div class="nw-nav__panel" id={`nw-panel-${panel++}`}>
+							<div class:list={['nw-nav__panel', { 'nw-nav__panel--groups': item.groups }]} id={`nw-panel-${panel++}`}>
 								<div class="nw-container">
 									<div>
 										<span class="nw-eyebrow">{item.title}</span>
 										<p class="nw-nav__panel-blurb">{item.blurb}</p>
 									</div>
-									<div class="nw-nav__panel-links">
-										{item.links.map((link) => (
-											<a
-												href={link.href}
-												aria-current={isCurrent(link.href, pathname) ? 'page' : undefined}
-											>
-												{link.label}
-											</a>
-										))}
-									</div>
+									{(item.groups ?? [{ title: '', links: item.links ?? [] }]).map((group) => (
+										<div class="nw-nav__panel-links">
+											{group.title && <span class="nw-nav__panel-title">{group.title}</span>}
+											{group.links.map((link) => (
+												<a
+													href={link.href}
+													aria-current={isCurrent(link.href, pathname) ? 'page' : undefined}
+												>
+													{link.label}
+												</a>
+											))}
+										</div>
+									))}
 								</div>
 							</div>
 						</li>

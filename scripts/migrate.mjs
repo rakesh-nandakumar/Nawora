@@ -11,6 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as cheerio from 'cheerio';
+import { COMPANIES } from '../src/config/companies.ts';
 import { SITE } from '../src/config/site.ts';
 
 const DESIGN = path.resolve('design');
@@ -91,9 +92,9 @@ function stripIso(text, trim = true) {
 
 // --- URL mapping -------------------------------------------------------------
 const SOCIAL = [
-  [/linkedin\.com\/company\/ants-creation-pvt-ltd/, SITE.sameAs[0]],
-  [/facebook\.com\/antscreation/, SITE.sameAs[2]],
-  [/instagram\.com\/antscreationlk/, SITE.sameAs[3]],
+  [/linkedin\.com\/company\/ants-creation-pvt-ltd/, COMPANIES.innovations.socials.linkedin],
+  [/facebook\.com\/antscreation/, COMPANIES.innovations.socials.facebook],
+  [/instagram\.com\/antscreationlk/, COMPANIES.innovations.socials.instagram],
 ];
 
 function mapAntsUrl(u) {

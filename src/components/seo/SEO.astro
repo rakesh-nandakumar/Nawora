@@ -33,8 +33,8 @@ const {
   extraLd = [],
 } = Astro.props;
 
-const fullTitle = brand(title);
-const desc = brand(description);
+const fullTitle = brand(title, path);
+const desc = brand(description, path);
 const canonical = absolute(path);
 const og = absolute(ogImage(path));
 
@@ -47,7 +47,7 @@ const graph = buildGraph({
   breadcrumbs,
   extra: extraLd,
 });
-const jsonLd = JSON.stringify(brandDeep(graph)).replace(/</g, '\\u003c');
+const jsonLd = JSON.stringify(brandDeep(graph, path)).replace(/</g, '\\u003c');
 ---
 
 <title>{fullTitle}</title>
@@ -67,8 +67,8 @@ const jsonLd = JSON.stringify(brandDeep(graph)).replace(/</g, '\\u003c');
 <meta property="og:locale" content="en_LK" />
 <meta property="og:type" content={ogType} />
 <meta property="og:site_name" content={SITE.name} />
-<meta property="og:title" content={brand(ogTitle || title)} />
-<meta property="og:description" content={brand(ogDescription || description)} />
+<meta property="og:title" content={brand(ogTitle || title, path)} />
+<meta property="og:description" content={brand(ogDescription || description, path)} />
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={og} />
 <meta property="og:image:width" content="1200" />
@@ -77,8 +77,8 @@ const jsonLd = JSON.stringify(brandDeep(graph)).replace(/</g, '\\u003c');
 {ogType === 'article' && published && <meta property="article:published_time" content={published} />}
 {ogType === 'article' && modified && <meta property="article:modified_time" content={modified} />}
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content={brand(ogTitle || title)} />
-<meta name="twitter:description" content={brand(ogDescription || description)} />
+<meta name="twitter:title" content={brand(ogTitle || title, path)} />
+<meta name="twitter:description" content={brand(ogDescription || description, path)} />
 <meta name="twitter:image" content={og} />
 <meta name="twitter:image:alt" content={fullTitle} />
 {SITE.verification.google && <meta name="google-site-verification" content={SITE.verification.google} />}

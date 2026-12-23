@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import JobCard from '../../components/careers/JobCard.astro';
 import CareersCta from '../../components/careers/CareersCta.astro';
+import { companyForDepartment } from '../../config/companies';
 import { SITE } from '../../config/site';
 import {
 	CAREERS_PATH,
@@ -112,7 +113,7 @@ const breadcrumbs = [
 				<h1 class="nw-pagehead__title">Careers at {SITE.name}</h1>
 				<p class="nw-lead nw-pagehead__lead">
 					Build the software, systems and designs that keep Sri Lankan businesses running, from supermarket tills to
-					hotel back offices. We are a growing team of engineers, designers and consultants, and we are hiring.
+					hotel back offices. Nawora Innovations, Nawora Media and Nawora Printing each build their own team, and we are hiring.
 				</p>
 				<div class="nw-btns nw-pagehead__actions">
 					<a class="nw-btn nw-btn--primary" href={VACANCIES_PATH}>
@@ -189,6 +190,7 @@ const breadcrumbs = [
 							<a class="nw-card nw-card--link" href={n ? `${VACANCIES_PATH}#${slugify(team)}` : applyPath()}>
 								<span class="nw-label">{n ? `${n} open role${n === 1 ? '' : 's'}` : 'No openings right now'}</span>
 								<h3 class="nw-row__title">{team}</h3>
+								<p class="nw-co__role">{companyForDepartment(team).name}</p>
 								<p class="nw-card__body">{teams[team]}</p>
 								<span class="nw-card__cta">{n ? 'See roles →' : 'Send your CV →'}</span>
 							</a>

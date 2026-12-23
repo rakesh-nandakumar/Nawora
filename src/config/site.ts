@@ -1,3 +1,5 @@
+import { COMPANIES, GROUP } from './companies.ts';
+
 /**
  * Single source of truth for everything brand- or business-related.
  *
@@ -20,15 +22,17 @@ export const SITE = {
   /** TODO: production domain. One value controls every absolute URL. */
   url: 'https://nawora.example',
 
-  name: 'Nawora Innovations',
+  /** The group. Its three companies, with their emails and social profiles, are in companies.ts. */
+  name: GROUP.name,
+  fullName: GROUP.fullName,
   shortName: 'Nawora',
-  /** TODO: the new legal entity. */
-  legalName: 'Nawora Innovations Ltd',
+  /** The registered company that owns and runs this website. */
+  legalName: COMPANIES.innovations.legalName!,
   /** The software family: Vero became Nawora. */
   productName: PRODUCT_NAME,
   slogan: 'Behind Every Better Business.',
   foundingDate: '2023',
-  description: `Websites, custom software, ${PRODUCT_NAME} ERP, CRM and HRM, digital marketing, branding, design and printing from Nawora Innovations in Sri Lanka.`,
+  description: `Websites, custom software, ${PRODUCT_NAME} ERP, CRM and HRM, social media, digital marketing, branding and printing from ${GROUP.fullName} in Sri Lanka.`,
 
   certifications: CERTIFICATIONS,
   locale: 'en',
@@ -36,11 +40,11 @@ export const SITE = {
   region: 'LK',
   currency: 'LKR',
 
-  /** Public contact details. */
-  email: 'naworainnovations@gmail.com',
+  /** General enquiries. Each company's own address is in companies.ts. */
+  email: GROUP.email,
   telephone: PHONE_TEL,
 
-  /** The single phone line: calls and WhatsApp for every service. */
+  /** The single phone line: calls and WhatsApp for all three companies. */
   phone: { tel: PHONE_TEL, display: PHONE_DISPLAY, whatsapp: WHATSAPP },
 
   /** Local search content uses this as a service area, not as a visit address. */
@@ -48,14 +52,6 @@ export const SITE = {
 
   areaServed: ['Sri Lanka', 'United Kingdom', 'Canada', 'Australia', 'United States', 'Spain', 'UAE (Dubai)', 'Singapore', 'Malaysia', 'France', 'Maldives'],
   knowsLanguage: ['en', 'si'],
-
-  /** Public social profiles used by structured data and the site footer. */
-  sameAs: [
-    'https://www.linkedin.com/company/nawora-innovations/',
-    'https://www.tiktok.com/@nawora.innovation?_r=1&_t=ZS-9CTFhv7p2bH',
-    'https://www.facebook.com/share/1Hsy37zMb4/',
-    'https://www.instagram.com/nawora.innovations?dmpr=dmVmMXdieXNub3A3',
-  ],
 
   /** Search-engine and analytics IDs, filled in at launch. */
   verification: {
@@ -70,12 +66,12 @@ export const SITE = {
   },
 
   brand: {
-    logoOnDark: '/brand/nawora-logo-on-dark.svg',
-    logoOnLight: '/brand/nawora-logo-on-light.svg',
-    stackedOnDark: '/brand/nawora-stacked-on-dark.svg',
-    stackedOnLight: '/brand/nawora-stacked-on-light.svg',
+    logoOnDark: GROUP.logo.onDark,
+    logoOnLight: GROUP.logo.onLight,
+    stackedOnDark: GROUP.logo.stackedOnDark,
+    stackedOnLight: GROUP.logo.stackedOnLight,
     appIconRed: '/brand/nawora-app-icon-red.svg',
-    logoSchema: '/brand/nawora-logo.png',
+    logoSchema: GROUP.logo.schema,
     symbol: '/brand/nawora-symbol-on-dark.svg',
     ogDefault: '/brand/og-default.png',
     themeColor: '#0B0B0B',

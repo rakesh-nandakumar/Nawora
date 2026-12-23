@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { brand } from '../../lib/brand';
+import { withCompanyMark } from '../../lib/companies';
 
 export interface Props {
   entry: CollectionEntry<'pages'> | CollectionEntry<'posts'> | CollectionEntry<'solutions'>;
@@ -28,5 +29,5 @@ const d = entry.data;
 	extraLd={d.jsonLd}
 >
 	<slot name="before" />
-	<Fragment set:html={brand(main ?? d.main)} />
+	<Fragment set:html={withCompanyMark(brand(main ?? d.main, d.path), d.path)} />
 </BaseLayout>

@@ -18,11 +18,11 @@ return rss({
   site: SITE.url,
   trailingSlash: true,
   items: posts.map((post) => ({
-    title: brand(post.data.title),
+    title: brand(post.data.title, post.data.path),
     link: absolute(post.data.path),
-    description: brand(post.data.description),
+    description: brand(post.data.description, post.data.path),
     pubDate: new Date(post.data.published ?? post.data.modified ?? Date.UTC(2026, 0, 1)),
-    content: brand(post.data.main),
+    content: brand(post.data.main, post.data.path),
   })),
 });
 ---

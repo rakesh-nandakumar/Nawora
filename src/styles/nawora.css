@@ -54,3 +54,138 @@
 		transition: none;
 	}
 }
+
+/* ------------------------------------------------------------------------------------
+ * The three companies: cards on the home, about and contact pages and in the footer
+ * (src/lib/companies.ts), the logo on a company's own pages, and the grouped menu.
+ * --------------------------------------------------------------------------------- */
+.nw-cos {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 18px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+@media (min-width: 860px) {
+	.nw-cos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.nw-co {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 14px;
+	margin: 0;
+	padding: 28px 24px 24px;
+	border: 1px solid rgba(23, 21, 21, 0.08);
+	border-radius: 22px;
+	background: #fff;
+	box-shadow: var(--nw-lift);
+	color: var(--nw-text-body);
+}
+.nw-co__name { margin: 0; line-height: 0; }
+.nw-co__name img { display: block; width: auto; height: 38px; max-width: 100%; }
+.nw-co__role {
+	margin: 0;
+	font-family: var(--nw-font-mono);
+	font-size: 0.72rem;
+	letter-spacing: 0.12em;
+	line-height: 1.5;
+	text-transform: uppercase;
+	color: var(--nw-red);
+}
+.nw-co__summary { margin: 0; font-size: 0.97rem; line-height: 1.6; }
+.nw-co ul { list-style: none; margin: 0; padding: 0; }
+.nw-co li { margin: 0; }
+.nw-co__services { width: 100%; }
+.nw-co__services a {
+	display: block;
+	padding: 10px 0;
+	border-top: 1px solid var(--nw-rule);
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: var(--nw-text);
+	text-decoration: none;
+}
+.nw-co__services a:hover { color: var(--nw-red); }
+.nw-co__contact { display: grid; gap: 6px; }
+.nw-co__contact li { display: flex; align-items: center; gap: 9px; min-height: 26px; font-size: 0.95rem; line-height: 1.5; }
+.nw-co__contact svg { flex: none; }
+.nw-co__contact a { overflow-wrap: anywhere; font-weight: 600; color: var(--nw-text); text-decoration: none; }
+.nw-co__contact a:hover { color: var(--nw-red); }
+/* Social profiles sit at the bottom so they line up across the three cards. */
+.nw-co__foot {
+	display: grid;
+	gap: 10px;
+	align-content: start;
+	width: 100%;
+	min-height: 102px;
+	margin-top: auto;
+	padding-top: 16px;
+	border-top: 1px solid var(--nw-rule);
+}
+.nw-co__k { font-size: 0.86rem; font-weight: 600; color: var(--nw-text); }
+.nw-co__note { margin: 0; font-size: 0.9rem; line-height: 1.6; }
+.nw-co__soon {
+	display: inline-block;
+	padding: 0 9px;
+	margin-left: 4px;
+	border: 1px solid var(--nw-rule-3);
+	border-radius: 999px;
+	font-size: 0.76rem;
+	line-height: 1.6;
+	white-space: nowrap;
+}
+.nw-co__social { display: flex; gap: 10px; }
+.nw-co__social a {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border: 1px solid var(--nw-rule-2);
+	border-radius: 50%;
+	color: var(--nw-text);
+	transition: background-color 0.2s ease, color 0.2s ease;
+}
+.nw-co__social a:hover,
+.nw-co__social a:focus-visible { border-color: transparent; background: var(--nw-red); color: #fff; }
+
+.nw-cos--dark .nw-co {
+	border-color: rgba(255, 255, 255, 0.1);
+	border-radius: var(--nw-r);
+	background: rgba(255, 255, 255, 0.035);
+	box-shadow: none;
+	color: var(--nw-on-dark-soft);
+}
+.nw-cos--dark .is-current { border-color: rgba(232, 115, 125, 0.6); }
+.nw-cos--dark .nw-co__role { color: var(--nw-rose); }
+.nw-cos--dark .nw-co__k,
+.nw-footer .nw-co__contact a,
+.nw-footer .nw-co__social a { color: var(--nw-paper); }
+.nw-cos--dark .nw-co__foot { border-color: var(--nw-rule-dark-2); }
+.nw-cos--dark .nw-co__social a,
+.nw-cos--dark .nw-co__soon { border-color: rgba(255, 255, 255, 0.24); }
+.nw-footer .nw-co li { margin: 0; }
+.nw-footer .nw-co__social a { display: grid; }
+
+/* The company's logo on its own service pages. */
+.nw-pagehead__copy .nw-co-mark { margin: 26px 0 22px; line-height: 0; }
+.nw-co-mark img { width: auto; height: 40px; }
+
+/* Services menu, one column per company. */
+.nw-nav__panel-title {
+	grid-column: 1 / -1;
+	padding-bottom: 4px;
+	font-size: var(--nw-sm);
+	font-weight: 700;
+	color: var(--nw-red-deep);
+}
+@media (min-width: 1024px) {
+	.nw-nav__panel--groups .nw-container { grid-template-columns: 210px minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); }
+	.nw-nav__panel--groups .nw-nav__panel-links { grid-template-columns: minmax(0, 1fr); gap: 4px 24px; }
+	.nw-nav__panel--groups .nw-nav__panel-links:nth-of-type(2) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1023px) {
+	.nw-nav__panel-title { padding: 10px 0 0 14px; color: var(--nw-rose); }
+}
+.nw-footer__legal span a { text-decoration: underline; text-underline-offset: 0.22em; }

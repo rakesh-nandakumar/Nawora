@@ -1,4 +1,4 @@
-# Nawora Innovations — website
+# Nawora Group of Companies — website
 
 The new **Nawora Innovations** website (formerly **Ants Creation**, ants.lk). This project rebuilds the existing WordPress site in [Astro](https://docs.astro.build). The design and content stay the same; the brand changes to Nawora Innovations, and the SEO is built out as fully as possible. It deploys to **Vercel**.
 
@@ -11,7 +11,24 @@ The new **Nawora Innovations** website (formerly **Ants Creation**, ants.lk). Th
 
 > **Content and contact notes (December 2026).** The site now presents Nawora's own facts: founded 2023, a design-led software company with a strong ERP/POS presence in Sri Lanka, and printing as one of its services. Case studies, the portfolio, awards, PPC, Shopify and gift printing were removed, with 301 redirects in `vercel.json`.
 >
-> Contact details live in `src/config/site.ts`: main line **+94 76 375 374**, printing line **+94 78 885 833** (also the WhatsApp number), email **naworainnovations@gmail.com**. The migrated copy is revised by `node scripts/revise-content.mjs`, which is deterministic and can be re-run.
+> Contact details: the shared phone number is in `src/config/site.ts`; each company's email, social profiles and logos are in `src/config/companies.ts`.
+
+---
+
+## The group and its three companies
+
+One website for the **Nawora Group of Companies**, built and run by Nawora Innovations.
+
+| Company | Work | Email | Social media | Logo |
+|---|---|---|---|---|
+| Nawora Innovations | IT and technical services | naworainnovations@gmail.com | LinkedIn, Facebook, Instagram, TikTok | final |
+| Nawora Media | Social media, posts, banners, publicity, branding | **pending** | Facebook, Instagram, TikTok: **pending** | final (`brand/nawora-media-*`) |
+| Nawora Printing | Printing and signage | uses the Innovations address | none, on purpose | **placeholder** (`brand/nawora-printing-*`) |
+| Group | Header, footer, share image | general enquiries go to Innovations | none | **placeholder** (`brand/nawora-group-*`) |
+
+- **To add a pending email or link**, replace the `null` marked `PENDING` in `src/config/companies.ts`. Every card, page, enquiry and structured-data entry follows.
+- **To add the real group or Printing logo**, replace the files of that name in `public/brand/` and remove its entry from `placeholders` in `scripts/brand/build-brand.mjs`, so `npm run brand` does not overwrite it.
+- **Which company a page speaks for** is decided by `companyForPath` in the same config file. `{{SITE_NAME}}`, `{{LEGAL_NAME}}` and `{{EMAIL}}` in the content follow it; `{{GROUP}}`, `{{INNOVATIONS}}`, `{{MEDIA}}` and `{{PRINTING}}` always name that one.
 
 ---
 

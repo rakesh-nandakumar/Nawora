@@ -1,3 +1,4 @@
+import { COMPANIES } from '../config/companies';
 import { SITE } from '../config/site';
 import { CUSTOM_PACKAGE, MARKETING_PACKAGES } from '../data/marketing-packages';
 
@@ -18,7 +19,7 @@ const price = (n: number) =>
 /** The package cards and the custom panel, for {{MARKETING_PACKAGES}}. */
 function cards(): string {
   const items = MARKETING_PACKAGES.map((p, i) => {
-    const ask = `Hello ${SITE.name}, I am interested in the ${p.name} digital marketing package (${lkr(p.monthly)} per month).`;
+    const ask = `Hello ${COMPANIES.media.name}, I am interested in the ${p.name} digital marketing package (${lkr(p.monthly)} per month).`;
     const terms = p.terms
       ? `<div class="nw-pkg__terms"><span class="nw-label">Longer plans</span><dl>${p.terms
           .map((t) => `<div><dt>${t.months} months</dt><dd>${lkr(t.price)}</dd></div>`)
@@ -35,7 +36,7 @@ ${terms}
 </li>`;
   }).join('\n');
 
-  const askCustom = `Hello ${SITE.name}, I would like to discuss a custom digital marketing package.`;
+  const askCustom = `Hello ${COMPANIES.media.name}, I would like to discuss a custom digital marketing package.`;
   return `<ul class="nw-pkgs" role="list">
 ${items}
 </ul>

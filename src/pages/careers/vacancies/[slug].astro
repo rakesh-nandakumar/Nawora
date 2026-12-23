@@ -8,6 +8,7 @@ import {
 	VACANCIES_PATH,
 	applyPath,
 	askWhatsApp,
+	companyOf,
 	jobPostingLd,
 	longDate,
 	openVacancies,
@@ -26,13 +27,14 @@ export async function getStaticPaths() {
 
 const { vacancy, others } = Astro.props as { vacancy: Vacancy; others: Vacancy[] };
 const d = vacancy.data;
+const company = companyOf(vacancy);
 const path = vacancyPath(vacancy);
 const posted = longDate(d.posted);
 const closes = longDate(d.closes);
 
 // ~160 characters for search results, cut at a word boundary.
 const metaDescription = (() => {
-	const full = `${d.type}, ${d.workplace.toLowerCase()} role at ${SITE.name}, ${d.location}. ${d.summary}`;
+	const full = `${d.type}, ${d.workplace.toLowerCase()} role at ${company.name}, ${d.location}. ${d.summary}`;
 	if (full.length <= 160) return full;
 	return `${full.slice(0, 157).replace(/[\s,;:.]+\S*$/, '')}…`;
 })();
@@ -44,6 +46,7 @@ const related = [
 ].slice(0, 3);
 
 const facts: Array<[string, string | undefined]> = [
+	['Company', company.name],
 	['Reference', d.ref],
 	['Team', d.department],
 	['Type', d.type],
@@ -92,7 +95,7 @@ const waIcon =
 						<li><span aria-current="page">{d.title}</span></li>
 					</ol>
 				</nav>
-				<span class="nw-eyebrow">{d.department} · {d.ref}</span>
+				<span class="nw-eyebrow">{company.name} · {d.department} · {d.ref}</span>
 				<h1 class="nw-pagehead__title">{d.title}</h1>
 				<p class="nw-lead nw-pagehead__lead">{d.summary}</p>
 				<ul class="nw-jobpills" aria-label="Role details">
@@ -138,7 +141,7 @@ const waIcon =
 
 					<section aria-labelledby="job-offer">
 						<span class="nw-eyebrow">{d.niceToHave.length > 0 ? '04' : '03'} — What we offer</span>
-						<h2 id="job-offer">What you get at {SITE.shortName}</h2>
+						<h2 id="job-offer">What you get at {company.name}</h2>
 						<ul class="nw-jobpoints">{offer.map((item) => <li>{item}</li>)}</ul>
 					</section>
 				</div>

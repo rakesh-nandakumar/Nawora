@@ -1,4 +1,4 @@
-// Generates every Nawora Innovations brand asset from nawora-mark.mjs.
+// Generates every Nawora brand asset (group, Innovations, Media, Printing) from nawora-mark.mjs.
 // Run: npm run brand   (writes to public/brand/ and the icon files in public/)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
 import sharp from 'sharp';
 import pngToIco from 'png-to-ico';
-import { THEMES, lockup, stacked, symbol, tile, ogCard } from './nawora-mark.mjs';
+import { THEMES, MEDIA_THEMES, lockup, stacked, symbol, tile, ogCard, mediaLockup, mediaStacked, mediaSymbol, mediaTile } from './nawora-mark.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PUB = path.join(ROOT, 'public');
@@ -27,11 +27,29 @@ for (const [name, t] of Object.entries(variants)) {
 write(path.join(BRAND, 'nawora-app-icon.svg'), tile(THEMES.onDark));
 write(path.join(BRAND, 'nawora-app-icon-red.svg'), tile(THEMES.onRed));
 
+// PLACEHOLDERS: when the real group and Printing logos arrive, replace these files and drop the two entries here.
+const GROUP = { sub: 'GROUP OF COMPANIES', title: 'Nawora Group of Companies' };
+const placeholders = { group: [GROUP, { ...GROUP, subSize: 25, subTrack: 0.22 }], printing: [{ sub: 'PRINTING', title: 'Nawora Printing' }] };
+for (const [key, [h, v = h]] of Object.entries(placeholders)) for (const [name, t] of Object.entries(variants)) {
+  write(path.join(BRAND, `nawora-${key}-logo-${name}.svg`), lockup(t, h).svg);
+  write(path.join(BRAND, `nawora-${key}-stacked-${name}.svg`), stacked(t, v).svg);
+}
+const mediaVariants = { 'on-dark': MEDIA_THEMES.onDark, 'on-light': MEDIA_THEMES.onLight, 'mono-ink': MEDIA_THEMES.monoInk, 'mono-white': MEDIA_THEMES.monoWhite };
+for (const [name, t] of Object.entries(mediaVariants)) {
+  write(path.join(BRAND, `nawora-media-logo-${name}.svg`), mediaLockup(t).svg);
+  write(path.join(BRAND, `nawora-media-stacked-${name}.svg`), mediaStacked(t).svg);
+  write(path.join(BRAND, `nawora-media-symbol-${name}.svg`), mediaSymbol(t));
+}
+write(path.join(BRAND, 'nawora-media-app-icon.svg'), mediaTile(MEDIA_THEMES.onDark));
+
 console.log('Raster logos');
+write(path.join(BRAND, 'nawora-group-logo.png'), png(lockup(THEMES.onLight, GROUP).svg, 1200));
+write(path.join(BRAND, 'nawora-media-logo.png'), png(mediaLockup(MEDIA_THEMES.onLight).svg, 1200));
+write(path.join(BRAND, 'nawora-printing-logo.png'), png(lockup(THEMES.onLight, placeholders.printing[0]).svg, 1200));
 write(path.join(BRAND, 'nawora-logo.png'), png(lockup(THEMES.onLight).svg, 1200));            // schema.org logo (transparent, for white backgrounds)
 write(path.join(BRAND, 'nawora-logo-on-dark.png'), png(lockup(THEMES.onDark).svg, 1200));
 write(path.join(BRAND, 'nawora-symbol-512.png'), png(symbol(THEMES.onLight), 512));
-write(path.join(BRAND, 'og-default.png'), png(ogCard(), 1200));
+write(path.join(BRAND, 'og-default.png'), png(ogCard(THEMES.onDark, GROUP), 1200));
 
 console.log('Icons');
 const fav = tile(THEMES.onDark, { small: true, pad: 12, rad: 20 });
