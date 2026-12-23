@@ -1,4 +1,5 @@
 import { SITE, ADDRESS_ONE_LINE, MAP_URL } from '../config/site';
+import { PACKAGE_TOKENS } from './packages';
 
 const DOMAIN = new URL(SITE.url).hostname;
 
@@ -25,6 +26,7 @@ const TOKENS: Record<string, string> = {
 TOKENS['{{TEL}}'] = SITE.phone.display;
 TOKENS['{{TEL_RAW}}'] = SITE.phone.tel;
 TOKENS['{{WA}}'] = SITE.phone.whatsapp;
+Object.assign(TOKENS, PACKAGE_TOKENS); // the marketing packages and their prices
 
 export function brand(text = ''): string {
   return text.replace(/\{\{[A-Z_]+\}\}/g, (token) => TOKENS[token] ?? token);

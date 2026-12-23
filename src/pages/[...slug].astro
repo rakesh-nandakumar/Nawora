@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import PageView from '../components/layout/PageView.astro';
+import '../styles/packages.css';
 
 export async function getStaticPaths() {
   const [pages, posts, solutions] = await Promise.all([
