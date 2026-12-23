@@ -26,7 +26,7 @@ const SOUND_KEY = 'nw-sound';
 const OFFSET = VIDEO.offset;
 
 type Orient = 'landscape' | 'portrait';
-interface Source { w: number; h: number; codec: string; type: string; src: string; kbps: number }
+interface Source { w: number; h: number; codec: string; fps: number; type: string; src: string; kbps: number }
 interface Picture { aspect: number[]; track: string; end: string; poster: string; sources: Source[] }
 /** Labels and camera turn, 30 times a second (see scripts/hero-video/encode.mjs). */
 interface Track { hz: number; turn: number[]; runs: number[][] }
@@ -57,7 +57,7 @@ function init(root: HTMLElement) {
 	const header = document.querySelector<HTMLElement>('.nw-header');
 	const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const fine = matchMedia('(pointer: fine)').matches;
-	const conn = (navigator as any).connection as { saveData?: boolean; effectiveType?: string; downlink?: number } | undefined;
+	const conn = (navigator as any).connection as { saveData?: boolean; effectiveType?: string } | undefined;
 
 	root.classList.add('is-live');
 
@@ -121,27 +121,27 @@ function init(root: HTMLElement) {
 	/**
 	 * The size to play: enough pixels to cover the screen sharply (the picture is cropped to fill it),
 	 * less on a slow or metered connection. Then the best codec this browser plays smoothly: AV1 where
-	 * it is decoded well (smaller for the same picture), H.264 everywhere else.
+	 * it is decoded well (smallest for the picture), HEVC (Apple devices without AV1), else H.264.
 	 */
 	async function pickSource(p: Picture): Promise<Source> {
 		const [aw, ah] = p.aspect;
 		const dpr = Math.min(window.devicePixelRatio || 1, 3);
 		const needW = aw * Math.max(W / aw, H / ah) * dpr;
 		const widths = [...new Set(p.sources.map((s) => s.w))].sort((a, b) => a - b);
-		let cap = widths[widths.length - 1];
-		const dl = conn?.downlink ?? 10;
-		if (conn?.saveData || /(^|-)2g|3g/.test(conn?.effectiveType ?? '') || dl < 2.5) cap = widths[0];
-		else if (dl < 6) cap = widths[Math.min(1, widths.length - 1)];
+		// only an asked-for saving or a slow network lowers it: every file streams at about 2 Mbit/s or less,
+		// and the browser's own speed guess (navigator.connection.downlink) is too often far too low
+		const slow = conn?.saveData || /2g|3g/.test(conn?.effectiveType ?? '');
+		const cap = slow ? widths[0] : widths[widths.length - 1];
 		const want = Math.min(cap, widths.find((w) => w >= needW * 0.82) ?? widths[widths.length - 1]);
 		const mc = (navigator as any).mediaCapabilities;
 		for (const w of [...widths].reverse().filter((x) => x <= want)) {
-			for (const codec of ['av1', 'h264']) {
+			for (const codec of ['av1', 'hevc', 'h264']) {
 				const s = p.sources.find((x) => x.w === w && x.codec === codec);
 				if (!s || !video.canPlayType(s.type)) continue;
-				if (codec === 'av1' && mc?.decodingInfo) {
+				if (codec !== 'h264' && mc?.decodingInfo) {
 					try {
-						const info = await mc.decodingInfo({ type: 'file', video: { contentType: s.type.replace(/,mp4a[^"]*/, ''), width: s.w, height: s.h, bitrate: s.kbps * 1000, framerate: VIDEO.fps } });
-						// software AV1 is fine on a computer, but on a phone or tablet it costs battery: H.264 is decoded in hardware
+						const info = await mc.decodingInfo({ type: 'file', video: { contentType: s.type.replace(/,mp4a[^"]*/, ''), width: s.w, height: s.h, bitrate: s.kbps * 1000, framerate: s.fps } });
+						// software decoding is fine on a computer, but on a phone or tablet it costs battery: H.264 is decoded in hardware
 						if (!info.supported || !info.smooth || (!info.powerEfficient && !fine)) continue;
 					} catch { continue; }
 				}
@@ -245,7 +245,7 @@ function init(root: HTMLElement) {
 		wake();
 	});
 	video.addEventListener('ended', () => finish(true));
-	video.addEventListener('seeked', wake);
+	video.addEventListener('seeked', () => wake());
 	video.addEventListener('volumechange', () => sound.show());
 	video.addEventListener('error', () => {
 		// no video: the words alone, at the end of the story, over its last frame
@@ -261,7 +261,6 @@ function init(root: HTMLElement) {
 		mode = 'done';
 		film = 'waiting';
 		root.classList.add('is-done');
-		watchedNow = watched;
 		if (watched) {
 			try { localStorage.setItem(STORY_KEY, 'done'); } catch {}
 			exploreUntil = clock + 7;
@@ -569,7 +568,7 @@ function init(root: HTMLElement) {
 	/* the loop: runs while the film plays, and a moment after anything changes ------------ */
 	let raf = 0, last = 0, visible = true, inView = true, clock = 0, awakeUntil = 0;
 	let filmT = 0, p = mode === 'done' ? 1 : 0;
-	let startedAt = -1, exploreUntil = -1, watchedNow = false;
+	let startedAt = -1, exploreUntil = -1;
 
 	function frame(time: number) {
 		const dt = Math.min(0.1, last ? (time - last) / 1000 : 0.016);

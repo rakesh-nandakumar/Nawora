@@ -1,0 +1,117 @@
+{
+	"offset": 4,
+	"duration": 115.5,
+	"fps": 60,
+	"landscape": {
+		"aspect": [
+			1920,
+			1080
+		],
+		"sources": [
+			{
+				"w": 2560,
+				"h": 1440,
+				"codec": "av1",
+				"fps": 60,
+				"type": "video/mp4; codecs=\"av01.0.12M.10,mp4a.40.2\"",
+				"src": "/video/hero/landscape-2560x1440.av1.5a7f14a3.mp4",
+				"kbps": 2057,
+				"bytes": 29704143
+			},
+			{
+				"w": 1920,
+				"h": 1080,
+				"codec": "av1",
+				"fps": 60,
+				"type": "video/mp4; codecs=\"av01.0.09M.10,mp4a.40.2\"",
+				"src": "/video/hero/landscape-1920x1080.av1.a12eec1e.mp4",
+				"kbps": 1297,
+				"bytes": 18725762
+			},
+			{
+				"w": 1920,
+				"h": 1080,
+				"codec": "hevc",
+				"fps": 60,
+				"type": "video/mp4; codecs=\"hvc1.2.4.L123.B0,mp4a.40.2\"",
+				"src": "/video/hero/landscape-1920x1080.hevc.87158233.mp4",
+				"kbps": 1759,
+				"bytes": 25392733
+			},
+			{
+				"w": 1920,
+				"h": 1080,
+				"codec": "h264",
+				"fps": 60,
+				"type": "video/mp4; codecs=\"avc1.640033,mp4a.40.2\"",
+				"src": "/video/hero/landscape-1920x1080.h264.7b27c92b.mp4",
+				"kbps": 2545,
+				"bytes": 36741830
+			},
+			{
+				"w": 1280,
+				"h": 720,
+				"codec": "h264",
+				"fps": 30,
+				"type": "video/mp4; codecs=\"avc1.640032,mp4a.40.2\"",
+				"src": "/video/hero/landscape-1280x720.h264.43a4abca.mp4",
+				"kbps": 1182,
+				"bytes": 17062001
+			}
+		],
+		"track": "/video/hero/track-landscape.90052767.json",
+		"end": "/video/hero/end-landscape.f0e3c8ac.webp",
+		"poster": "/video/hero/poster-landscape.31fcb243.webp"
+	},
+	"portrait": {
+		"aspect": [
+			540,
+			960
+		],
+		"sources": [
+			{
+				"w": 1080,
+				"h": 1920,
+				"codec": "av1",
+				"fps": 60,
+				"type": "video/mp4; codecs=\"av01.0.09M.10,mp4a.40.2\"",
+				"src": "/video/hero/portrait-1080x1920.av1.08c3f9f1.mp4",
+				"kbps": 1356,
+				"bytes": 19584071
+			},
+			{
+				"w": 1080,
+				"h": 1920,
+				"codec": "hevc",
+				"fps": 60,
+				"type": "video/mp4; codecs=\"hvc1.2.4.L123.B0,mp4a.40.2\"",
+				"src": "/video/hero/portrait-1080x1920.hevc.6dde5054.mp4",
+				"kbps": 1759,
+				"bytes": 25402337
+			},
+			{
+				"w": 1080,
+				"h": 1920,
+				"codec": "h264",
+				"fps": 60,
+				"type": "video/mp4; codecs=\"avc1.640033,mp4a.40.2\"",
+				"src": "/video/hero/portrait-1080x1920.h264.eede41a7.mp4",
+				"kbps": 2631,
+				"bytes": 37981181
+			},
+			{
+				"w": 720,
+				"h": 1280,
+				"codec": "h264",
+				"fps": 30,
+				"type": "video/mp4; codecs=\"avc1.640032,mp4a.40.2\"",
+				"src": "/video/hero/portrait-720x1280.h264.58d93e94.mp4",
+				"kbps": 1170,
+				"bytes": 16894860
+			}
+		],
+		"track": "/video/hero/track-portrait.51a0f882.json",
+		"end": "/video/hero/end-portrait.15d271aa.webp",
+		"poster": "/video/hero/poster-portrait.a4039dbe.webp"
+	}
+}

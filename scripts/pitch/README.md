@@ -1,9 +1,10 @@
 # The home hero's soundtrack
 
-The home page hero is a narrated film: one scroll plays it, and the camera, the
-narrator and the music share one timeline. These scripts make that timeline and
-the sound file. The site plays `public/audio/nawora-pitch.mp3` and follows
-`src/scripts/thread/film.json` (see `src/scripts/thread/film.ts`).
+The home page hero is a narrated film: the camera, the narrator and the music
+share one timeline. These scripts make that timeline
+(`src/scripts/thread/film.json`) and the sound file (`public/audio/nawora-pitch.mp3`).
+The film is then rendered with that sound into the hero's video by
+`scripts/hero-video` (see its README).
 
 | Step | Script | Makes |
 | --- | --- | --- |
@@ -28,6 +29,7 @@ python3 compose.py     # public/audio/nawora-pitch.mp3 (REPORT=1 prints the voic
 ```
 
 Run all three after changing the words: the timeline follows the length of what is said.
+Then make the video again (`npm run video:render && npm run video:encode`).
 
 ## Changing things
 
@@ -39,4 +41,4 @@ Run all three after changing the words: the timeline follows the length of what 
   (now stressed on the second syllable, "nuh-WOR-uh").
 - **A recorded voice or a licensed music track**: keep the timings in `.build/film.json`
   (`lines[].t` is when each line starts) and replace `public/audio/nawora-pitch.mp3` with a mix
-  of the same length. The site needs no change.
+  of the same length, then make the video again.

@@ -21,15 +21,16 @@
     "test:interactions": "node scripts/interactions.mjs",
     "serve": "node scripts/serve-dist.mjs",
     "indexnow": "node scripts/indexnow.mjs",
-    "thumbs:insights": "node scripts/fetch-insight-photos.mjs && node scripts/apply-insight-thumbs.mjs"
+    "thumbs:insights": "node scripts/fetch-insight-photos.mjs && node scripts/apply-insight-thumbs.mjs",
+    "video:render": "node scripts/hero-video/render.mjs landscape && node scripts/hero-video/render.mjs portrait",
+    "video:encode": "node scripts/hero-video/encode.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "@astrojs/vercel": "^12.0.2",
     "astro": "^7.5.2",
-    "satori": "^0.67.1",
-    "three": "^0.187.0"
+    "satori": "^0.67.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
@@ -40,6 +41,7 @@
     "playwright": "^1.55.0",
     "png-to-ico": "^3.0.2",
     "sharp": "^0.35.6",
+    "three": "^0.187.0",
     "typescript": "^6.0.3"
   }
 }
