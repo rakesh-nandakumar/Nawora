@@ -1,7 +1,8 @@
 // Nawora Group of Companies identity — geometry source of truth.
 // Innovations: lockup/stacked/symbol with sub-line INNOVATIONS (final).
 // Media: mediaLockup/mediaStacked/mediaSymbol, redrawn from the logo supplied on 2026-12-23 (final).
-// Group and Printing: the same halftone N with their own sub-line. PLACEHOLDERS until their logos arrive.
+// Printing: "Dots become ink", chosen 2026-12-23 (final): printingDots, the halftone N turning into solid ink.
+// Group: the same halftone N with its own sub-line. PLACEHOLDER until its logo arrives.
 //
 // Approved 2026-12-19 (concept "Halftone N"): a 7×7 halftone-dot N symbol with one red "new" dot,
 // "Nawora" in Archivo (wght 900, wdth 104) and a small "INNOVATIONS" in IBM Plex Mono Medium.
@@ -85,6 +86,27 @@ export function symbolDots(t, { n = 7, sw = 2 / 7, gamma = 0.45, fill = 0.95, th
 /** Small-size symbol: 5×5 binary dot-matrix N (legible at 16–32 px). */
 export const symbolDotsSmall = (t) => symbolDots(t, { n: 5, sw: 0.2, thr: 0.45, fill: 0.9, ghost: false });
 
+/**
+ * Printing symbol on the same 7×7 grid: three rows of dots that grow from .6 to .9 of full size,
+ * then a row of touching dots that runs into solid ink. The red dot keeps its full size.
+ */
+export function printingDots(t) {
+  const c = 100 / 7, full = c * 0.475;
+  const at = (n) => r((n + 0.5) * c);
+  // Diagonal dots per row as [column, radius]; the stems are columns 0, 1, 5 and 6 at full size.
+  const rows = [[0.6, [[2, 4.3]]], [0.76, [[2, 6.75], [3, 2.4]]], [0.9, [[2, 6.79], [3, 6]]]];
+  let dots = '';
+  rows.forEach(([k, diagonal], j) => {
+    for (const [i, q] of [...[0, 1, 5, 6].map((i) => [i, full]), ...diagonal]) {
+      if (i === 6 && j === 0) continue; // the red dot, drawn last
+      dots += `<circle cx="${at(i)}" cy="${at(j)}" r="${r(q * k)}"/>`;
+    }
+  });
+  for (let i = 0; i < 7; i++) dots += `<circle cx="${at(i)}" cy="50" r="7.3"/>`;
+  return `<g ${paint(t.fg)}>${dots}<path d="M.3 52H28.3V99.7H.3ZM71.7 52H99.7V99.7H71.7L36 50H66L71.7 58Z"/></g>` +
+    `<circle cx="${at(6)}" cy="${at(0)}" r="${r(full)}" ${paint(t.acc)}/>`;
+}
+
 /* ---------- wrappers ---------- */
 const TITLE = 'Nawora Innovations';
 // PAD: a hair of breathing room so round letters (O, S) that overshoot the baseline are never clipped.
@@ -100,39 +122,39 @@ const svgDoc = (vb, w, h, inner, title = TITLE) => {
 };
 
 /** Horizontal lockup: [symbol] Nawora / SUB-LINE (left-aligned under the name). Primary logo. */
-export function lockup(t, { sub = 'INNOVATIONS', title = TITLE } = {}) {
+export function lockup(t, { sub = 'INNOVATIONS', title = TITLE, dots = symbolDots } = {}) {
   const W = setText(archivo(), 'Nawora', { size: 100, track: -0.02 });
   const subSize = 26, subBase = 13 + 0.698 * subSize;
   const S0 = setText(plexMono(), sub, { size: subSize, track: 0.22, y: subBase });
   const S = setText(plexMono(), sub, { size: subSize, track: 0.22, x: W.x1 - S0.x1, y: subBase });
   const top = W.y1, H = subBase - top, gap = H * 0.24, tx = H + gap - W.x1;
-  const inner = `<g transform="translate(0 ${r(top)}) scale(${r(H / 100)})">${symbolDots(t)}</g>` +
+  const inner = `<g transform="translate(0 ${r(top)}) scale(${r(H / 100)})">${dots(t)}</g>` +
     `<g transform="translate(${r(tx)} 0)"><path ${paint(t.fg)} d="${W.d}"/><path ${paint(t.sub)} d="${S.d}"/></g>`;
   const w = tx + W.x2;
   return { svg: svgDoc([0, top, w, H], w, H, inner, title), w, h: H };
 }
 
 /** Stacked lockup: symbol above, name and sub-line centred. For square-ish spaces, social, print. */
-export function stacked(t, { sub = 'INNOVATIONS', title = TITLE, subSize = 30, subTrack = 0.3 } = {}) {
+export function stacked(t, { sub = 'INNOVATIONS', title = TITLE, subSize = 30, subTrack = 0.3, dots = symbolDots } = {}) {
   const W = setText(archivo(), 'Nawora', { size: 100, track: -0.02 });
   const subBase = 18 + 0.698 * subSize, symH = 150;
   const S0 = setText(plexMono(), sub, { size: subSize, track: subTrack });
   const cx = (W.x1 + W.x2) / 2;
   const S = setText(plexMono(), sub, { size: subSize, track: subTrack, x: cx - (S0.x1 + S0.x2) / 2, y: subBase });
   const symY = W.y1 - 40 - symH;
-  const inner = `<g transform="translate(${r(cx - symH / 2)} ${r(symY)}) scale(${r(symH / 100)})">${symbolDots(t)}</g><path ${paint(t.fg)} d="${W.d}"/><path ${paint(t.sub)} d="${S.d}"/>`;
+  const inner = `<g transform="translate(${r(cx - symH / 2)} ${r(symY)}) scale(${r(symH / 100)})">${dots(t)}</g><path ${paint(t.fg)} d="${W.d}"/><path ${paint(t.sub)} d="${S.d}"/>`;
   const x1 = Math.min(W.x1, S.x1), x2 = Math.max(W.x2, S.x2);
   return { svg: svgDoc([x1, symY, x2 - x1, subBase - symY], x2 - x1, subBase - symY, inner, title), w: x2 - x1, h: subBase - symY };
 }
 
 /** Symbol alone, transparent background. */
-export const symbol = (t, small = false) => svgDoc([0, 0, 100, 100], 100, 100, small ? symbolDotsSmall(t) : symbolDots(t));
+export const symbol = (t, small = false, { title = TITLE, dots = symbolDots } = {}) => svgDoc([0, 0, 100, 100], 100, 100, small ? symbolDotsSmall(t) : dots(t), title);
 
 /** App/favicon tile. small=true uses the 5×5 binary symbol. rad=0 for full-bleed (iOS/maskable). */
-export function tile(t, { small = false, pad = 22, rad = 22 } = {}) {
+export function tile(t, { small = false, pad = 22, rad = 22, title = TITLE, dots = symbolDots } = {}) {
   const k = (100 - 2 * pad) / 100;
   return svgDoc([0, 0, 100, 100], 100, 100,
-    `<rect width="100" height="100" rx="${rad}" fill="${t.bg}"/><g transform="translate(${pad} ${pad}) scale(${r(k)})">${small ? symbolDotsSmall(t) : symbolDots(t)}</g>`);
+    `<rect width="100" height="100" rx="${rad}" fill="${t.bg}"/><g transform="translate(${pad} ${pad}) scale(${r(k)})">${small ? symbolDotsSmall(t) : dots(t)}</g>`, title);
 }
 
 /** Open Graph default card, 1200×630. */
