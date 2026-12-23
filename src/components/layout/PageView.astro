@@ -3,15 +3,21 @@ import type { CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { brand } from '../../lib/brand';
 import { withCompanyMark } from '../../lib/companies';
+import { withVisibleFaqs } from '../../lib/faq';
+import { imageVersion } from '../../lib/images';
+import { isDuplicate } from '../../lib/urls';
 
 export interface Props {
   entry: CollectionEntry<'pages'> | CollectionEntry<'posts'> | CollectionEntry<'solutions'>;
   /** Replaces the entry's own HTML, e.g. with a section taken out. */
   main?: string;
+  /** More structured data, besides the entry's own. */
+  extraLd?: unknown[];
 }
 
-const { entry, main } = Astro.props;
+const { entry, main, extraLd = [] } = Astro.props;
 const d = entry.data;
+const jsonLd = [...withVisibleFaqs(main ?? d.main, d.path, d.jsonLd), ...extraLd];
 ---
 
 <BaseLayout
@@ -26,8 +32,9 @@ const d = entry.data;
 	published={d.published}
 	modified={d.modified}
 	breadcrumbs={d.breadcrumbs}
-	extraLd={d.jsonLd}
+	extraLd={jsonLd}
+	robots={isDuplicate(d.path) ? 'noindex, follow' : undefined}
 >
 	<slot name="before" />
-	<Fragment set:html={withCompanyMark(brand(main ?? d.main, d.path), d.path)} />
+	<Fragment set:html={imageVersion(withCompanyMark(brand(main ?? d.main, d.path), d.path))} />
 </BaseLayout>

@@ -19,13 +19,15 @@
    },
    "datePublished": "2026-11-26T14:06:13+05:30",
    "dateModified": "2026-11-26T14:06:13+05:30",
-   "inLanguage": "en-US",
+   "inLanguage": "en-LK",
    "publisher": {
     "@id": "{{SITE_URL}}/#organization"
    },
    "author": {
+    "@id": "{{SITE_URL}}/#founder",
     "@type": "Person",
     "name": "Rakesh Nandakumar",
+    "url": "{{SITE_URL}}/about/",
     "jobTitle": "Managing Director & CEO",
     "worksFor": {
      "@id": "{{SITE_URL}}/#organization"

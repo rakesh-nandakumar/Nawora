@@ -112,7 +112,10 @@ export function jobPostingLd(v: Vacancy) {
           jobLocationType: 'TELECOMMUTE',
           applicantLocationRequirements: { '@type': 'Country', name: 'Sri Lanka' },
         }
-      : {}),
+      : {
+          // Google needs a place for on-site and hybrid roles; the country is the part we publish.
+          jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressCountry: 'LK' } },
+        }),
     directApply: false,
     url: absolute(vacancyPath(v)),
   };

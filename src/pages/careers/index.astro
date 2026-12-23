@@ -88,6 +88,12 @@ const faqs = [
 		a: 'We use the details you send only to assess your application, keep them only as long as recruitment needs them, and delete them on request. Our privacy policy explains your rights.',
 	},
 ];
+/** The same questions and answers as structured data. */
+const faqLd = {
+	'@type': 'FAQPage',
+	'@id': `${SITE.url}${CAREERS_PATH}#faq`,
+	mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
 const half = Math.ceil(faqs.length / 2);
 const faqCols = [faqs.slice(0, half), faqs.slice(half)];
 
@@ -102,6 +108,7 @@ const breadcrumbs = [
 	description={`Join ${SITE.name} in Sri Lanka. Work on ERP, POS, web, design and printing projects for real businesses. ${rolesLabel} now, plus general applications.`}
 	path={CAREERS_PATH}
 	breadcrumbs={breadcrumbs}
+	extraLd={[faqLd]}
 	bodyClass="page page-careers"
 >
 	<div class="wp-block-group alignfull nw-dark nw-pagehead has-media">

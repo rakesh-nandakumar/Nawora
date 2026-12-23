@@ -1,9 +1,9 @@
 {
  "path": "/what-is-a-crm-for-sri-lankan-businesses/",
- "title": "What Is a CRM? A Guide for Sri Lanka – {{SITE_NAME}}",
+ "title": "What Is a CRM? A Guide for Businesses in Sri Lanka",
  "description": "What a CRM system does for a Sri Lankan business: leads, follow-ups, quotations and customer history in one place, and how to know when you need one.",
  "ogType": "article",
- "ogTitle": "What Is a CRM? A Guide for Sri Lanka – {{SITE_NAME}}",
+ "ogTitle": "What Is a CRM? A Guide for Businesses in Sri Lanka",
  "ogDescription": "What a CRM system does for a Sri Lankan business: leads, follow-ups, quotations and customer history in one place, and how to know when you need one.",
  "bodyClass": "wp-singular post-template-default single single-post postid-148 single-format-standard wp-embed-responsive wp-theme-nw-theme",
  "mainClass": "wp-block-group has-global-padding is-layout-constrained wp-block-group-is-layout-constrained",
@@ -19,13 +19,15 @@
    },
    "datePublished": "2026-03-18T10:16:10+05:30",
    "dateModified": "2026-11-23T20:49:11+05:30",
-   "inLanguage": "en-US",
+   "inLanguage": "en-LK",
    "publisher": {
     "@id": "{{SITE_URL}}/#organization"
    },
    "author": {
+    "@id": "{{SITE_URL}}/#founder",
     "@type": "Person",
     "name": "Rakesh Nandakumar",
+    "url": "{{SITE_URL}}/about/",
     "jobTitle": "Managing Director & CEO",
     "worksFor": {
      "@id": "{{SITE_URL}}/#organization"

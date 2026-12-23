@@ -1,9 +1,9 @@
 {
  "path": "/restaurant-pos-system-sri-lanka/",
- "title": "Restaurant POS System in Sri Lanka | {{PRODUCT_NAME}} POS – {{SITE_NAME}}",
+ "title": "Restaurant POS System in Sri Lanka | {{PRODUCT_NAME}} POS",
  "description": "Restaurant POS system in Sri Lanka: {{PRODUCT_NAME}} POS with table management, KOT to kitchen and bar printers, takeaway and delivery orders and split bills.",
  "ogType": "website",
- "ogTitle": "Restaurant POS System in Sri Lanka | {{PRODUCT_NAME}} POS – {{SITE_NAME}}",
+ "ogTitle": "Restaurant POS System in Sri Lanka | {{PRODUCT_NAME}} POS",
  "ogDescription": "Restaurant POS system in Sri Lanka: {{PRODUCT_NAME}} POS with table management, KOT to kitchen and bar printers, takeaway and delivery orders and split bills.",
  "bodyClass": "wp-singular page-template-default page page-id-221 wp-embed-responsive wp-theme-nw-theme",
  "mainClass": "wp-block-group is-layout-flow wp-block-group-is-layout-flow",
@@ -128,7 +128,7 @@
   }
  ],
  "published": "2026-11-26T08:16:19+05:30",
- "modified": "2026-11-26T08:16:19+05:30",
+ "modified": "2026-12-24T03:48:52+05:30",
  "h1": "Restaurant POS System in Sri Lanka",
  "wpId": 221,
  "breadcrumbs": [

@@ -1,9 +1,9 @@
 {
  "path": "/how-to-choose-hr-payroll-software-sri-lanka/",
- "title": "Choosing HR and Payroll Software in Sri Lanka – {{SITE_NAME}}",
+ "title": "How to Choose HR & Payroll Software in Sri Lanka",
  "description": "What HR and payroll software in Sri Lanka should handle: EPF, ETF and APIT, attendance devices, leave, payslips, access control and data export.",
  "ogType": "article",
- "ogTitle": "Choosing HR and Payroll Software in Sri Lanka – {{SITE_NAME}}",
+ "ogTitle": "How to Choose HR & Payroll Software in Sri Lanka",
  "ogDescription": "What HR and payroll software in Sri Lanka should handle: EPF, ETF and APIT, attendance devices, leave, payslips, access control and data export.",
  "bodyClass": "wp-singular post-template-default single single-post postid-211 single-format-standard wp-embed-responsive wp-theme-nw-theme",
  "mainClass": "wp-block-group has-global-padding is-layout-constrained wp-block-group-is-layout-constrained",
@@ -19,13 +19,15 @@
    },
    "datePublished": "2026-11-18T18:03:26+05:30",
    "dateModified": "2026-11-26T14:05:52+05:30",
-   "inLanguage": "en-US",
+   "inLanguage": "en-LK",
    "publisher": {
     "@id": "{{SITE_URL}}/#organization"
    },
    "author": {
+    "@id": "{{SITE_URL}}/#founder",
     "@type": "Person",
     "name": "Rakesh Nandakumar",
+    "url": "{{SITE_URL}}/about/",
     "jobTitle": "Managing Director & CEO",
     "worksFor": {
      "@id": "{{SITE_URL}}/#organization"

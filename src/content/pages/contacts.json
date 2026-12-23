@@ -1,9 +1,9 @@
 {
   "path": "/contacts/",
-  "title": "Contact {{SITE_NAME}}: Start a Project Enquiry",
+  "title": "Contact {{GROUP}}, Sri Lanka | Phone, WhatsApp & Email",
   "description": "Contact {{SITE_NAME}} through the enquiry form, by phone, WhatsApp or email. Our teams assist clients in Sri Lanka and worldwide.",
   "ogType": "website",
-  "ogTitle": "Contact {{SITE_NAME}}: Start a Project Enquiry",
+  "ogTitle": "Contact {{GROUP}}, Sri Lanka | Phone, WhatsApp & Email",
   "ogDescription": "Contact {{SITE_NAME}} through the enquiry form, by phone, WhatsApp or email. Our teams assist clients in Sri Lanka and worldwide.",
   "bodyClass": "wp-singular page-template-default page page-id-104 wp-embed-responsive wp-theme-nw-theme nw-is-contact",
   "mainClass": "wp-block-group is-layout-flow wp-block-group-is-layout-flow",
@@ -58,7 +58,7 @@
     }
   ],
   "published": "2026-10-11T17:22:48+05:30",
-  "modified": "2026-10-21T09:31:47+05:30",
+  "modified": "2026-12-24T03:48:52+05:30",
   "h1": "Contact {{SITE_NAME}}",
   "wpId": 104,
   "breadcrumbs": [

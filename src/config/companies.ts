@@ -7,7 +7,7 @@
  * WAITING FOR (search for "PENDING"):
  *   1. Nawora Media's email address
  *   2. Nawora Media's Facebook, Instagram and TikTok links
- *   3. The group logo and the Nawora Printing logo: replace the files named below in public/brand/
+ *   3. The group logo: replace the nawora-group-* files in public/brand/
  * A `null` email falls back to the group's address; a `null` social profile shows as a muted
  * icon marked "Launching soon", never as a link.
  */
@@ -40,13 +40,16 @@ export interface Company {
   logo: { onDark: string; onLight: string; stackedOnDark: string; stackedOnLight: string; schema: string };
 }
 
-/** Logo files follow one naming pattern: nawora[-company]-logo-on-dark.svg and so on. */
-const logo = (prefix: string) => ({
-  onDark: `/brand/${prefix}-logo-on-dark.svg`,
-  onLight: `/brand/${prefix}-logo-on-light.svg`,
-  stackedOnDark: `/brand/${prefix}-stacked-on-dark.svg`,
-  stackedOnLight: `/brand/${prefix}-stacked-on-light.svg`,
-  schema: `/brand/${prefix}-logo.png`,
+/**
+ * Logo files follow one naming pattern: nawora[-company]-logo-on-dark.svg and so on.
+ * Raise `version` when the artwork changes, so browsers that kept the old file fetch the new one.
+ */
+const logo = (prefix: string, version = '') => ({
+  onDark: `/brand/${prefix}-logo-on-dark.svg${version}`,
+  onLight: `/brand/${prefix}-logo-on-light.svg${version}`,
+  stackedOnDark: `/brand/${prefix}-stacked-on-dark.svg${version}`,
+  stackedOnLight: `/brand/${prefix}-stacked-on-light.svg${version}`,
+  schema: `/brand/${prefix}-logo.png${version}`,
 });
 
 const INNOVATIONS_EMAIL = 'naworainnovations@gmail.com';
@@ -118,7 +121,7 @@ export const COMPANIES: Record<CompanyKey, Company> = {
     href: '/services/printing/',
     email: INNOVATIONS_EMAIL, // shared with Nawora Innovations, on purpose
     socials: {}, // no social profiles, on purpose
-    logo: logo('nawora-printing'), // PENDING: placeholder artwork
+    logo: logo('nawora-printing', '?v=2'),
   },
 };
 

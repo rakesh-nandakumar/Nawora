@@ -1,9 +1,9 @@
 {
  "path": "/blog/",
- "title": "ERP, CRM & Website Guides for Sri Lanka – {{SITE_NAME}}",
+ "title": "ERP, CRM & Website Guides for Sri Lanka | {{GROUP}}",
  "description": "Practical guides from {{SITE_NAME}} for Sri Lankan businesses: what ERP and CRM systems do, what websites and online stores cost, and how to choose.",
  "ogType": "website",
- "ogTitle": "ERP, CRM & Website Guides for Sri Lanka – {{SITE_NAME}}",
+ "ogTitle": "ERP, CRM & Website Guides for Sri Lanka | {{GROUP}}",
  "ogDescription": "Practical guides from {{SITE_NAME}} for Sri Lankan businesses: what ERP and CRM systems do, what websites and online stores cost, and how to choose.",
  "bodyClass": "blog wp-embed-responsive wp-theme-nw-theme",
  "mainClass": "wp-block-group is-layout-flow wp-block-group-is-layout-flow",

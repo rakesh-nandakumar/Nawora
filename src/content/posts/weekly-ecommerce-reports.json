@@ -1,9 +1,9 @@
 {
  "path": "/weekly-ecommerce-reports/",
- "title": "Weekly E-commerce Reports: 10 Numbers to Track – {{SITE_NAME}}",
+ "title": "Weekly E-commerce Reports: 10 Numbers to Track",
  "description": "The ten numbers an online store owner should review every week, from sales and conversion rate to stock, returns and marketing return, and how to read them.",
  "ogType": "article",
- "ogTitle": "Weekly E-commerce Reports: 10 Numbers to Track – {{SITE_NAME}}",
+ "ogTitle": "Weekly E-commerce Reports: 10 Numbers to Track",
  "ogDescription": "The ten numbers an online store owner should review every week, from sales and conversion rate to stock, returns and marketing return, and how to read them.",
  "bodyClass": "wp-singular post-template-default single single-post postid-263 single-format-standard wp-embed-responsive wp-theme-nw-theme",
  "mainClass": "wp-block-group has-global-padding is-layout-constrained wp-block-group-is-layout-constrained",
@@ -19,13 +19,15 @@
    },
    "datePublished": "2026-11-26T14:06:15+05:30",
    "dateModified": "2026-11-26T14:06:15+05:30",
-   "inLanguage": "en-US",
+   "inLanguage": "en-LK",
    "publisher": {
     "@id": "{{SITE_URL}}/#organization"
    },
    "author": {
+    "@id": "{{SITE_URL}}/#founder",
     "@type": "Person",
     "name": "Rakesh Nandakumar",
+    "url": "{{SITE_URL}}/about/",
     "jobTitle": "Managing Director & CEO",
     "worksFor": {
      "@id": "{{SITE_URL}}/#organization"

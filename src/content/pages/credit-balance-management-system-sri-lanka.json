@@ -1,9 +1,9 @@
 {
  "path": "/credit-balance-management-system-sri-lanka/",
- "title": "Credit Balance Management System in Sri Lanka – {{SITE_NAME}}",
+ "title": "Credit Balance Management System in Sri Lanka | {{PRODUCT_NAME}} POS",
  "description": "Credit balance management in {{PRODUCT_NAME}} POS: credit sales, customer balances, credit limits, part payments with receipts, statements and returned cheques.",
  "ogType": "website",
- "ogTitle": "Credit Balance Management System in Sri Lanka – {{SITE_NAME}}",
+ "ogTitle": "Credit Balance Management System in Sri Lanka | {{PRODUCT_NAME}} POS",
  "ogDescription": "Credit balance management in {{PRODUCT_NAME}} POS: credit sales, customer balances, credit limits, part payments with receipts, statements and returned cheques.",
  "bodyClass": "wp-singular page-template-default page page-id-235 wp-embed-responsive wp-theme-nw-theme",
  "mainClass": "wp-block-group is-layout-flow wp-block-group-is-layout-flow",
@@ -120,7 +120,7 @@
   }
  ],
  "published": "2026-11-26T08:16:30+05:30",
- "modified": "2026-11-26T08:16:30+05:30",
+ "modified": "2026-12-24T03:48:52+05:30",
  "h1": "Credit Balance Management System for Credit Sales",
  "wpId": 235,
  "breadcrumbs": [

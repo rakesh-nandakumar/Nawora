@@ -34,7 +34,7 @@ const closes = longDate(d.closes);
 
 // ~160 characters for search results, cut at a word boundary.
 const metaDescription = (() => {
-	const full = `${d.type}, ${d.workplace.toLowerCase()} role at ${company.name}, ${d.location}. ${d.summary}`;
+	const full = `${d.title} job in Sri Lanka: ${d.type.toLowerCase()}, ${d.workplace.toLowerCase()} role at ${company.name}. ${d.summary}`;
 	if (full.length <= 160) return full;
 	return `${full.slice(0, 157).replace(/[\s,;:.]+\S*$/, '')}…`;
 })();
@@ -76,7 +76,7 @@ const waIcon =
 ---
 
 <BaseLayout
-	title={`${d.title} – Careers at ${SITE.shortName}`}
+	title={`${d.title} in Sri Lanka – ${SITE.shortName} Careers`}
 	description={metaDescription}
 	path={path}
 	breadcrumbs={breadcrumbs}

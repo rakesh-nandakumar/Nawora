@@ -58,7 +58,9 @@ function companyTokens(c: Company | null): Record<string, string> {
 /** `path` is the page the text appears on; without it the text speaks for the group. */
 export function brand(text = '', path = '/'): string {
   const own = companyTokens(companyForPath(path));
-  return text.replace(/\{\{[A-Z_]+\}\}/g, (token) => own[token] ?? TOKENS[token] ?? token);
+  return text
+    .replace(/\{\{[A-Z_]+\}\}/g, (token) => own[token] ?? TOKENS[token] ?? token)
+    .replaceAll('Innovations’s', 'Innovations’'); // {{SITE_NAME}}’s, for a name that ends in s
 }
 
 /** Replaces tokens in every string of a JSON value. */

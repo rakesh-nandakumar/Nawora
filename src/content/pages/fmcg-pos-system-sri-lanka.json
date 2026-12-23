@@ -1,9 +1,9 @@
 {
  "path": "/fmcg-pos-system-sri-lanka/",
- "title": "FMCG Point of Sale System in Sri Lanka – {{SITE_NAME}}",
+ "title": "FMCG POS & Distribution System in Sri Lanka | {{PRODUCT_NAME}} POS",
  "description": "FMCG point of sale and distribution in Sri Lanka: {{PRODUCT_NAME}} POS at your outlets, and {{PRODUCT_NAME}} ERP for price levels, van sales, free issues and market returns.",
  "ogType": "website",
- "ogTitle": "FMCG Point of Sale System in Sri Lanka – {{SITE_NAME}}",
+ "ogTitle": "FMCG POS & Distribution System in Sri Lanka | {{PRODUCT_NAME}} POS",
  "ogDescription": "FMCG point of sale and distribution in Sri Lanka: {{PRODUCT_NAME}} POS at your outlets, and {{PRODUCT_NAME}} ERP for price levels, van sales, free issues and market returns.",
  "bodyClass": "wp-singular page-template-default page page-id-230 wp-embed-responsive wp-theme-nw-theme",
  "mainClass": "wp-block-group is-layout-flow wp-block-group-is-layout-flow",
@@ -136,7 +136,7 @@
   }
  ],
  "published": "2026-11-26T08:16:26+05:30",
- "modified": "2026-11-26T08:16:26+05:30",
+ "modified": "2026-12-24T03:48:52+05:30",
  "h1": "FMCG Point of Sale and Distribution System",
  "wpId": 230,
  "breadcrumbs": [

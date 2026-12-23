@@ -19,8 +19,8 @@ const WHATSAPP = '9478885833';
 const CERTIFICATIONS: Array<{ name: string; issuer: string }> = [];
 
 export const SITE = {
-  /** TODO: production domain. One value controls every absolute URL. */
-  url: 'https://nawora.example',
+  /** Production domain. One value controls every absolute URL. */
+  url: 'https://nawora.lk',
 
   /** The group. Its three companies, with their emails and social profiles, are in companies.ts. */
   name: GROUP.name,
@@ -48,7 +48,7 @@ export const SITE = {
   phone: { tel: PHONE_TEL, display: PHONE_DISPLAY, whatsapp: WHATSAPP },
 
   /** Local search content uses this as a service area, not as a visit address. */
-  serviceAreaCity: 'Kandana',
+  serviceAreaCity: 'Kandana', // in Gampaha District
 
   areaServed: ['Sri Lanka', 'United Kingdom', 'Canada', 'Australia', 'United States', 'Spain', 'UAE (Dubai)', 'Singapore', 'Malaysia', 'France', 'Maldives'],
   knowsLanguage: ['en', 'si'],
@@ -62,7 +62,7 @@ export const SITE = {
     ga4: '',
   },
   indexnow: {
-    key: '',
+    key: '3f36b7a0116f6d5609532649f929d84d', // public by design: served at /<key>.txt, sent by `npm run indexnow`
   },
 
   brand: {

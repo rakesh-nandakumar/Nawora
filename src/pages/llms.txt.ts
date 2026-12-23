@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import { SITE } from '../config/site';
 import { COMPANY_LIST, NETWORK_NAMES, type Network } from '../config/companies';
 import { brand } from '../lib/brand';
-import { absolute } from '../lib/urls';
+import { absolute, isDuplicate } from '../lib/urls';
 import { CAREERS_PATH, VACANCIES_PATH, openVacancies, vacancyPath } from '../lib/careers';
 
 const sections = [
@@ -33,7 +33,7 @@ export const GET: APIRoute = async () => {
   ];
 
   for (const section of sections) {
-    const entries = (await getCollection(section.collection)).sort((a, b) =>
+    const entries = (await getCollection(section.collection)).filter((e) => !isDuplicate(e.data.path)).sort((a, b) =>
       a.data.path.localeCompare(b.data.path)
     );
     lines.push(`## ${section.title}`, '');

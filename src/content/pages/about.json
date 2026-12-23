@@ -1,9 +1,9 @@
 {
   "path": "/about/",
-  "title": "About {{GROUP_FULL}}, Sri Lanka",
+  "title": "About {{GROUP_FULL}} | IT, Media & Printing",
   "description": "{{GROUP_FULL}}: a Sri Lankan group in technology, media and print. Our story, our three companies and our leadership.",
   "ogType": "website",
-  "ogTitle": "About {{GROUP_FULL}}, Sri Lanka",
+  "ogTitle": "About {{GROUP_FULL}} | IT, Media & Printing",
   "ogDescription": "{{GROUP_FULL}}: a Sri Lankan group in technology, media and print. Our story, our three companies and our leadership.",
   "bodyClass": "wp-singular page-template-default page page-id-91 wp-embed-responsive wp-theme-nw-theme",
   "mainClass": "wp-block-group is-layout-flow wp-block-group-is-layout-flow",
@@ -11,7 +11,7 @@
   "styles": [],
   "jsonLd": [],
   "published": "2026-10-11T17:22:48+05:30",
-  "modified": "2026-10-11T17:22:48+05:30",
+  "modified": "2026-12-24T03:48:52+05:30",
   "h1": "About {{GROUP_FULL}}",
   "wpId": 91,
   "breadcrumbs": [

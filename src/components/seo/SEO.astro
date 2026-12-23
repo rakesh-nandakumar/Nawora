@@ -59,7 +59,8 @@ const jsonLd = JSON.stringify(brandDeep(graph, path)).replace(/</g, '\\u003c');
 <link rel="alternate" type="application/rss+xml" title={`${SITE.name} » Feed`} href={absolute('/feed/')} />
 <meta name="theme-color" content={SITE.brand.themeColor} />
 <link rel="manifest" href="/site.webmanifest" />
-<link rel="icon" href="/favicon.ico" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" href="/icon-96.png" sizes="96x96" type="image/png" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

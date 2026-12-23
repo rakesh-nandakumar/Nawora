@@ -1,9 +1,9 @@
 {
  "path": "/solutions/nawora-hrm/",
- "title": "HR Solution & Payroll Software in Sri Lanka | {{PRODUCT_NAME}} HRM",
+ "title": "HR & Payroll Software in Sri Lanka | {{PRODUCT_NAME}} HRM",
  "description": "HR and payroll software for Sri Lanka: {{PRODUCT_NAME}} HRM runs attendance, leave and payroll with EPF, ETF and APIT, the C-Form and Form II returns, and bank files.",
  "ogType": "website",
- "ogTitle": "HR Solution & Payroll Software in Sri Lanka | {{PRODUCT_NAME}} HRM",
+ "ogTitle": "HR & Payroll Software in Sri Lanka | {{PRODUCT_NAME}} HRM",
  "ogDescription": "HR and payroll software for Sri Lanka: {{PRODUCT_NAME}} HRM runs attendance, leave and payroll with EPF, ETF and APIT, the C-Form and Form II returns, and bank files.",
  "bodyClass": "wp-singular nw_solution-template-default single single-nw_solution postid-84 wp-embed-responsive wp-theme-nw-theme",
  "mainClass": "wp-block-group is-layout-flow wp-block-group-is-layout-flow",
@@ -205,7 +205,7 @@
   }
  ],
  "published": "2026-10-11T17:22:48+05:30",
- "modified": "2026-11-26T14:05:52+05:30",
+ "modified": "2026-12-24T03:48:52+05:30",
  "h1": "{{PRODUCT_NAME}} HRM: HR Solution and Payroll Software for Sri Lanka",
  "wpId": 84,
  "breadcrumbs": [

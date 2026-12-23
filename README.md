@@ -23,12 +23,12 @@ One website for the **Nawora Group of Companies**, built and run by Nawora Innov
 |---|---|---|---|---|
 | Nawora Innovations | IT and technical services | naworainnovations@gmail.com | LinkedIn, Facebook, Instagram, TikTok | final |
 | Nawora Media | Social media, posts, banners, publicity, branding | **pending** | Facebook, Instagram, TikTok: **pending** | final (`brand/nawora-media-*`) |
-| Nawora Printing | Printing and signage | uses the Innovations address | none, on purpose | **placeholder** (`brand/nawora-printing-*`) |
+| Nawora Printing | Printing and signage | uses the Innovations address | none, on purpose | final, “Dots become ink” (`brand/nawora-printing-*`) |
 | Group | Header, footer, share image | general enquiries go to Innovations | none | **placeholder** (`brand/nawora-group-*`) |
 
 - **To add a pending email or link**, replace the `null` marked `PENDING` in `src/config/companies.ts`. Every card, page, enquiry and structured-data entry follows.
 - **Until then**, a company with no email of its own shows the group address, and a social link still to come shows as a faded icon marked “Launching soon”.
-- **To add the real group or Printing logo**, replace the files of that name in `public/brand/` and remove its entry from `placeholders` in `scripts/brand/build-brand.mjs`, so `npm run brand` does not overwrite it.
+- **To add the real group logo**, replace the `nawora-group-*` files in `public/brand/` and remove the group lines from `scripts/brand/build-brand.mjs`, so `npm run brand` does not overwrite it.
 - **Which company a page speaks for** is decided by `companyForPath` in the same config file. `{{SITE_NAME}}`, `{{LEGAL_NAME}}` and `{{EMAIL}}` in the content follow it; `{{GROUP}}`, `{{INNOVATIONS}}`, `{{MEDIA}}` and `{{PRINTING}}` always name that one.
 
 ---
@@ -82,7 +82,7 @@ The halftone N identity is approved, and all files are generated (see above).
 ### Phase 1: Project foundation ✅
 - Rename the package to `nawora-innovations`. Add `@astrojs/vercel`, `@astrojs/sitemap`, `@astrojs/rss`, `satori`, and as dev dependencies `cheerio` and `playwright`.
 - **`src/config/site.ts` is the single source of truth.** It holds:
-  - the site URL (a placeholder until launch)
+  - the site URL (`https://nawora.lk`)
   - name, legal name, registration number, slogan
   - emails, phones, WhatsApp
   - address, geo coordinates, opening hours
@@ -214,3 +214,16 @@ The halftone N identity is approved, and all files are generated (see above).
 - [ ] Add the Google Search Console and Bing Webmaster verification codes.
 - [ ] Deploy, then submit the sitemap to Google and Bing and run the IndexNow ping.
 - [ ] Update the Google Business Profile and social profiles with the new name and logo.
+
+## Search (SEO)
+
+- `scripts/seo-keywords.json` gives each main page one target keyword, with its average monthly Google searches in Sri Lanka (Google Ads data, December 2026). `npm run audit:seo` checks that the keyword is in the page's title, description, H1 and opening text, and also checks links, orphan pages, sitemaps, empty image files and structured data. Run it after `npm run build`.
+- FAQ structured data is read from the visible FAQ (`src/lib/faq.ts`), so edit only the visible text.
+- `/category/` repeats `/blog/`, so it is `noindex` and left out of the sitemap.
+- When a file in `public/images/uploads/` is replaced under the same name, raise `VERSION` in `src/lib/images.ts`. For a logo, raise its `?v=` in `src/config/companies.ts`.
+
+To do once `nawora.lk` is connected in Vercel:
+
+1. Add `nawora.lk` and `www.nawora.lk`, make `nawora.lk` the primary domain, and set `nawora.rakeshn.com` to redirect (301) to it.
+2. Fill `verification.google`, `verification.bing` and `analytics.ga4` in `src/config/site.ts`, then submit `https://nawora.lk/sitemap-index.xml` in Search Console and Bing Webmaster Tools.
+3. Run `npm run build && npm run indexnow` to tell Bing about every page.
