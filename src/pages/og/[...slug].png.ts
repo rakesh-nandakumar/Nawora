@@ -5,6 +5,7 @@ import sharp from 'sharp';
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { SITE } from '../../config/site';
+import { companyForPath } from '../../config/companies';
 import { brand } from '../../lib/brand';
 import { ogSlug } from '../../lib/urls';
 import { APPLY_PATH, CAREERS_PATH, VACANCIES_PATH, openVacancies, vacancyPath } from '../../lib/careers';
@@ -25,7 +26,7 @@ export async function getStaticPaths() {
   return [
     ...[...pages, ...posts, ...solutions].map((entry) => ({
       params: { slug: ogSlug(entry.data.path) },
-      props: { title: brand(entry.data.title), pagePath: entry.data.path },
+      props: { title: brand(entry.data.title, entry.data.path), pagePath: entry.data.path },
     })),
     ...careers.map((c) => ({
       params: { slug: ogSlug(c.path) },
@@ -82,6 +83,7 @@ function wrap(text: string, maxChars: number): string[] {
 }
 
 function card(title: string, pagePath: string): VNode {
+  const owner = companyForPath(pagePath);
   const clipped = title.length > 120 ? `${title.slice(0, 117).trimEnd()}…` : title;
   const fontSize = clipped.length > 100 ? 44 : clipped.length > 60 ? 52 : 64;
   const lines = wrap(clipped, Math.floor(1056 / (fontSize * 0.56)));
@@ -129,7 +131,7 @@ function card(title: string, pagePath: string): VNode {
               letterSpacing: '0.22em',
               color: 'rgba(245,242,237,0.74)',
             },
-            'INNOVATIONS'
+            (owner ? owner.name.replace('Nawora ', '') : 'Group of Companies').toUpperCase()
           ),
         ]),
       ]),

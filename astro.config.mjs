@@ -63,7 +63,7 @@ export default defineConfig({
   adapter: vercel(),
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/404') && !page.endsWith('/feed/') && !page.endsWith('/careers/apply/'),
+      filter: (page) => !page.includes('/404') && !page.endsWith('/feed/') && !page.endsWith('/careers/apply/') && !page.includes('/category/'),
       serialize(item) {
         const pathname = new URL(item.url).pathname;
         const lastmod = dates.get(pathname);

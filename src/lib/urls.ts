@@ -25,6 +25,12 @@ export function ogImage(path: string): string {
   return `/og/${ogSlug(path)}.png`;
 }
 
+/**
+ * The Answer Hub category lists the same guides as /blog/. It stays for visitors, but only /blog/
+ * is offered to search engines, so the two do not compete.
+ */
+export const isDuplicate = (path: string): boolean => path.startsWith('/category/');
+
 /** Absolute schema @id for a page fragment: pageUrl + '#webpage'. */
 export function pageId(path: string, fragment: string): string {
   return `${absolute(path)}#${fragment}`;

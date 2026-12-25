@@ -66,16 +66,10 @@ const browser = await chromium.launch();
   await context.close();
 }
 
-// --- contact page: map and client validation ----------------------------------
+// --- contact page: client validation ---------------------------------------
 {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(BASE + '/contacts/', { waitUntil: 'networkidle' });
-  const before = await page.locator('[data-nw-map] iframe').count();
-  await page.click('[data-nw-map-show]');
-  await page.waitForTimeout(300);
-  const after = await page.locator('[data-nw-map] iframe').count();
-  check('contact map loads on demand', after === before + 1);
-
   await page.click('.nw-enquiry__form button[type="submit"]');
   check('empty form is blocked client-side', await page.locator('.nw-enquiry__form .nw-err').count() > 0);
   await page.close();

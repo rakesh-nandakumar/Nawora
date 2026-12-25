@@ -45,7 +45,7 @@ const COPY: Record<string, Copy> = {
 	},
 	proof: {
 		title: 'Proof, not promises.',
-		line: 'Most of our work comes back to us. Clients return, and they send their friends.',
+		line: 'Most of our work is repeat business, supported by strong client referrals.',
 		stats: [
 			{ value: '200+', label: 'Completed projects' },
 			{ value: '100+', label: 'Clients' },
@@ -120,7 +120,7 @@ const stills = `--th-end-l:url(${VIDEO.landscape.end});--th-end-p:url(${VIDEO.po
 
 		<div class="th-ui">
 			<div class="th-top">
-				<span class="th-mark mono"><i class="th-mark-line" aria-hidden="true"></i>Nawora Innovations<span class="th-mark-place"> · Sri Lanka</span></span>
+				<span class="th-mark mono"><i class="th-mark-line" aria-hidden="true"></i>Nawora Group<span class="th-mark-place"> · Sri Lanka</span></span>
 				<div class="th-counter mono" aria-hidden="true">
 					<span data-th-now>00</span><span class="th-sep">/</span><span>{pad(chapters.length)}</span>
 				</div>
@@ -147,7 +147,7 @@ const stills = `--th-end-l:url(${VIDEO.landscape.end});--th-end-p:url(${VIDEO.po
 
 			<div class="th-beat th-beat--intro" data-beat-id="intro" data-side="l">
 				<p class="th-kicker mono th-layer" style="--k:0.6">Web design &amp; software development · ERP systems · digital marketing · branding · printing</p>
-				<h1 class="th-intro-title th-layer" id="th-title" style="--k:1">Accelerating your business success: software, systems and design, by one team.</h1>
+				<h1 class="th-intro-title th-layer" id="th-title" style="--k:1">Accelerating your business success: software, marketing and print, from one group.</h1>
 				<p class="th-hint mono" data-th-hint aria-hidden="true">
 					<span class="th-hint-ico"><i></i></span>
 					<span class="th-hint-load" data-th-hint-load>The story is loading</span>
@@ -231,6 +231,9 @@ const stills = `--th-end-l:url(${VIDEO.landscape.end});--th-end-p:url(${VIDEO.po
 			// again. (Same rule: thread-hero.ts.)
 			try {
 				var th = document.getElementById('th');
+				// Already under the header, as thread-hero.ts keeps it, so the page does not jump when that arrives.
+				var bar = document.querySelector('.nw-header');
+				if (bar) { th.style.setProperty('--hh', bar.offsetHeight + 'px'); bar.classList.add('th-over'); }
 				var nav = performance.getEntriesByType('navigation')[0];
 				var fromSite = !!document.referrer && new URL(document.referrer).origin === location.origin;
 				var still = localStorage.getItem('nw-story') === 'done' && (nav && nav.type === 'back_forward' || (!nav || nav.type === 'navigate') && fromSite);

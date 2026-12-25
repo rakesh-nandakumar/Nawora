@@ -2,6 +2,8 @@
 import { getCollection } from 'astro:content';
 import PageView from '../components/layout/PageView.astro';
 import ThreadHero from '../components/home/ThreadHero.astro';
+import VIDEO from '../scripts/thread/video.json';
+import { SITE } from '../config/site';
 
 const home = (await getCollection('pages')).find((entry) => entry.data.path === '/');
 if (!home) throw new Error('No home page in src/content/pages');
@@ -13,8 +15,21 @@ const from = home.data.main.indexOf(HERO_START);
 const to = home.data.main.indexOf(NEXT_BLOCK);
 if (from < 0 || to < from) throw new Error('Home hero block not found in src/content/pages/home.json');
 const main = home.data.main.slice(0, from) + home.data.main.slice(to);
+
+const film = {
+  '@type': 'VideoObject',
+  '@id': `${SITE.url}/#film`,
+  name: `${SITE.name}: the film`,
+  description: `A short film about how ${SITE.name} in Sri Lanka brings websites, business software, marketing and printing together for growing businesses.`,
+  thumbnailUrl: `${SITE.url}/video/hero/poster-landscape.31fcb243.webp`,
+  uploadDate: '2026-12-23T11:51:22+05:30',
+  duration: `PT${Math.floor(VIDEO.duration / 60)}M${Math.floor(VIDEO.duration % 60)}S`,
+  contentUrl: SITE.url + VIDEO.landscape.sources.find((s) => s.codec === 'h264')!.src,
+  inLanguage: 'en',
+  publisher: { '@id': `${SITE.url}/#organization` },
+};
 ---
 
-<PageView entry={home} main={main}>
+<PageView entry={home} main={main} extraLd={[film]}>
 	<ThreadHero slot="before" />
 </PageView>

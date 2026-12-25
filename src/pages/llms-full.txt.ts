@@ -12,7 +12,7 @@ const sections = [
 ] as const;
 
 export const GET: APIRoute = async () => {
-  const lines = [`# ${SITE.name}`, '', `> ${SITE.description}`, `- Website: ${SITE.url}/`, ''];
+  const lines = [`# ${SITE.fullName}`, '', `> ${SITE.description}`, `- Website: ${SITE.url}/`, ''];
 
   for (const section of sections) {
     const entries = (await getCollection(section.collection)).sort((a, b) =>
@@ -21,9 +21,9 @@ export const GET: APIRoute = async () => {
     lines.push(`# ${section.title}`, '');
     for (const entry of entries) {
       const d = entry.data;
-      lines.push(`## ${brand(d.title)}`, '', `${absolute(d.path)}`, '');
-      if (d.description) lines.push(brand(d.description), '');
-      lines.push(htmlToText(brand(d.main)), '');
+      lines.push(`## ${brand(d.title, d.path)}`, '', `${absolute(d.path)}`, '');
+      if (d.description) lines.push(brand(d.description, d.path), '');
+      lines.push(htmlToText(brand(d.main, d.path)), '');
     }
   }
 

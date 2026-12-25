@@ -1,11 +1,16 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { SITE } from '../config/site';
+import { companyForDepartment } from '../config/companies';
+import { companyId } from './schema';
 import { absolute } from './urls';
 
 export type Vacancy = CollectionEntry<'vacancies'>;
 
 export const CAREERS_PATH = '/careers/';
 export const VACANCIES_PATH = '/careers/vacancies/';
+
+/** The company that is hiring for a role. */
+export const companyOf = (v: Vacancy) => companyForDepartment(v.data.department);
 
 export const vacancyPath = (v: Vacancy) => `${VACANCIES_PATH}${v.id}/`;
 
@@ -61,8 +66,8 @@ export const applyPath = (v?: Vacancy) => (v ? `${APPLY_PATH}?role=${v.id}` : AP
  */
 export function askWhatsApp(v?: Vacancy): string {
   const text = v
-    ? `Hello Nawora Innovations, I have a question about the ${v.data.title} role (${v.data.ref}).`
-    : 'Hello Nawora Innovations, I have a question about careers at Nawora.';
+    ? `Hello ${companyOf(v).name}, I have a question about the ${v.data.title} role (${v.data.ref}).`
+    : 'Hello Nawora Group, I have a question about careers at Nawora.';
   return `https://wa.me/${CAREERS_WHATSAPP}?text=${encodeURIComponent(text)}`;
 }
 
@@ -91,23 +96,26 @@ export function jobPostingLd(v: Vacancy) {
     '@id': `${absolute(vacancyPath(v))}#job`,
     title: d.title,
     description,
-    identifier: { '@type': 'PropertyValue', name: SITE.name, value: d.ref },
+    identifier: { '@type': 'PropertyValue', name: companyOf(v).name, value: d.ref },
     datePosted: d.posted,
     ...(d.closes ? { validThrough: `${d.closes}T23:59:59+05:30` } : {}),
     employmentType: EMPLOYMENT_TYPE[d.type],
     hiringOrganization: {
       '@type': 'Organization',
-      '@id': `${SITE.url}/#organization`,
-      name: SITE.legalName,
+      '@id': companyId(companyOf(v).key),
+      name: companyOf(v).legalName ?? companyOf(v).name,
       sameAs: `${SITE.url}/`,
-      logo: absolute(SITE.brand.logoSchema),
+      logo: absolute(companyOf(v).logo.schema),
     },
     ...(d.workplace === 'Remote'
       ? {
           jobLocationType: 'TELECOMMUTE',
           applicantLocationRequirements: { '@type': 'Country', name: 'Sri Lanka' },
         }
-      : {}),
+      : {
+          // Google needs a place for on-site and hybrid roles; the country is the part we publish.
+          jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressCountry: 'LK' } },
+        }),
     directApply: false,
     url: absolute(vacancyPath(v)),
   };

@@ -1,8 +1,9 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { SITE } from '../config/site';
+import { COMPANY_LIST, NETWORK_NAMES, type Network } from '../config/companies';
 import { brand } from '../lib/brand';
-import { absolute } from '../lib/urls';
+import { absolute, isDuplicate } from '../lib/urls';
 import { CAREERS_PATH, VACANCIES_PATH, openVacancies, vacancyPath } from '../lib/careers';
 
 const sections = [
@@ -13,7 +14,7 @@ const sections = [
 
 export const GET: APIRoute = async () => {
   const lines = [
-    `# ${SITE.name}`,
+    `# ${SITE.fullName}`,
     '',
     `> ${SITE.description}`,
     '',
@@ -22,16 +23,23 @@ export const GET: APIRoute = async () => {
     '- Service area: Sri Lanka and international markets',
     `- Contact: ${SITE.email} · ${SITE.phone.display}`,
     '',
+    '## The companies',
+    '',
+    ...COMPANY_LIST.map((c) => {
+      const social = Object.entries(c.socials).filter(([, href]) => href).map(([n, href]) => `${NETWORK_NAMES[n as Network]} ${href}`);
+      return `- [${c.name}](${absolute(c.href)}): ${c.role}. ${c.summary}${c.email ? ` Email: ${c.email}.` : ''}${social.length ? ` ${social.join(' · ')}` : ''}`;
+    }),
+    '',
   ];
 
   for (const section of sections) {
-    const entries = (await getCollection(section.collection)).sort((a, b) =>
+    const entries = (await getCollection(section.collection)).filter((e) => !isDuplicate(e.data.path)).sort((a, b) =>
       a.data.path.localeCompare(b.data.path)
     );
     lines.push(`## ${section.title}`, '');
     for (const entry of entries) {
       const d = entry.data;
-      lines.push(`- [${brand(d.title)}](${absolute(d.path)}): ${brand(d.description)}`);
+      lines.push(`- [${brand(d.title, d.path)}](${absolute(d.path)}): ${brand(d.description, d.path)}`);
     }
     lines.push('');
   }

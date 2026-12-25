@@ -102,7 +102,7 @@ if (form) {
 	function whatsappMessage(): string {
 		const about = (field('message')?.value ?? '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
 		const lines = [
-			'*Job application: Nawora Innovations*',
+			`*Job application: ${selected()?.dataset.company ?? 'Nawora Group'}*`,
 			'',
 			line('Role', roleLabel()),
 			'',

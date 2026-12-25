@@ -1,6 +1,9 @@
 // Post-build SEO audit of the static output.
 // Checks titles, descriptions, canonicals, Open Graph, JSON-LD, headings, alt text,
-// internal links and images, leftover "ants" branding, and sitemap coverage.
+// internal links and images (including srcset and empty files), leftover "ants" branding,
+// orphan pages, FAQ data against the visible FAQ, target keywords and sitemap coverage.
+// Keywords: scripts/seo-keywords.json, one main keyword per page with its average monthly
+// Google searches in Sri Lanka (Google Ads data, December 2026).
 import fs from 'node:fs';
 import path from 'node:path';
 import * as cheerio from 'cheerio';
@@ -31,6 +34,28 @@ const routes = new Set(htmlFiles.map(routeOf));
 const titles = new Map();
 const descriptions = new Map();
 const indexable = [];
+const linkedFrom = new Map(); // page -> number of other pages that link to it
+const keywords = new Map(
+  JSON.parse(fs.readFileSync(new URL('./seo-keywords.json', import.meta.url), 'utf8')).map((k) => [k.path, k.keyword])
+);
+
+/** Words that carry the meaning, in one spelling: "E-commerce Developers" -> ecommerc, developer. */
+const words = (text) =>
+  new Set(
+    (text.toLowerCase().replace(/e-commerce/g, 'ecommerce').replace(/cybersecurity/g, 'cyber security').replace(/lankan/g, 'lanka').match(/[a-z0-9]+/g) ?? [])
+      .map((w) => (w.length > 3 ? w.replace(/s$/, '') : w))
+  );
+const missingWords = (keyword, text) => {
+  const have = words(text);
+  return [...words(keyword)].filter((w) => !['in', 'a', 'an', 'is', 'the'].includes(w) && !have.has(w));
+};
+/** Checks that a file of the site exists and is not empty. */
+const checkImage = (label, src) => {
+  if (!src.startsWith('/') || src.startsWith('//')) return;
+  const p = decodeURI(src.split(/[?#]/)[0]);
+  if (!fileSet.has(p)) errors.push(`${label}: missing image ${p}`);
+  else if (!fs.statSync(path.join(DIST, p)).size) errors.push(`${label}: empty image file ${p}`);
+};
 
 const leftover = /\bAnts\b|\bANTS\b|\bVero\b|ants\.lk|ants-|ants_|Ants Creation|ISO 9001|RoyalCert/;
 
@@ -108,11 +133,9 @@ for (const file of htmlFiles) {
   $('img').each((_, el) => {
     const $img = $(el);
     if ($img.attr('alt') == null) errors.push(`${label}: img without alt: ${$img.attr('src')}`);
-    const src = $img.attr('src') ?? '';
-    if (src.startsWith('/') && !src.startsWith('//')) {
-      const p = src.split(/[?#]/)[0];
-      if (!fileSet.has(p)) errors.push(`${label}: missing image ${p}`);
-    }
+    checkImage(label, $img.attr('src') ?? '');
+    for (const part of ($img.attr('srcset') ?? '').split(',')) checkImage(label, part.trim().split(/\s+/)[0] ?? '');
+    if (!$img.attr('width') || !$img.attr('height')) warnings.push(`${label}: img without width and height: ${$img.attr('src')}`);
   });
 
   // Links
@@ -123,12 +146,42 @@ for (const file of htmlFiles) {
     const url = new URL(href, SITE.url + rel);
     const p = decodeURIComponent(url.pathname);
     if (!fileSet.has(p) && !routes.has(p)) errors.push(`${label}: broken link ${href}`);
+    else if (p !== rel) linkedFrom.set(p, (linkedFrom.get(p) ?? new Set()).add(rel));
   });
+
+  // Target keyword: its words belong in the title, the description, the H1 and the opening text
+  const keyword = keywords.get(rel);
+  if (keyword) {
+    const main = $('main').clone();
+    main.find('script,style,svg').remove();
+    const h1Text = h1.text();
+    const opening = main.text().replace(/\s+/g, ' ').slice(0, rel === '/' ? undefined : 2500); // the home page opens with its film
+    for (const [where, text, list] of [['title', title, errors], ['description', desc, errors], ['opening text', opening, errors], ['H1', h1Text, warnings]]) {
+      const gone = missingWords(keyword, text);
+      if (gone.length) list.push(`${label}: "${keyword}" is missing "${gone.join(' ')}" in the ${where}`);
+    }
+  }
+
+  // FAQ data must repeat the visible questions and answers
+  const visible = $('main').text().replace(/\s+/g, '');
+  for (const script of $('script[type="application/ld+json"]').toArray()) {
+    for (const node of JSON.parse($(script).text())['@graph'] ?? []) {
+      if (node['@type'] !== 'FAQPage') continue;
+      for (const q of node.mainEntity) {
+        if (!visible.includes(q.name.replace(/\s+/g, '')) || !visible.includes(q.acceptedAnswer.text.replace(/\s+/g, ''))) {
+          errors.push(`${label}: FAQ data differs from the page: ${q.name}`);
+        }
+      }
+    }
+  }
 
   // Leftover branding (image filenames are allowed to keep their old names)
   const m = html.replace(/\/images\/[^"'\s\\]+/g, '').match(leftover);
   if (m) errors.push(`${label}: leftover branding "${m[0]}"`);
 }
+
+for (const rel of indexable) if (rel !== '/' && !linkedFrom.has(rel)) errors.push(`${rel}: orphan page, nothing links to it`);
+for (const rel of keywords.keys()) if (!routes.has(rel)) errors.push(`seo-keywords.json: no page ${rel}`);
 
 // Sitemap coverage
 const sitemapFile = path.join(DIST, 'sitemap-0.xml');
@@ -137,10 +190,15 @@ if (fs.existsSync(sitemapFile)) {
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
   const inSitemap = new Set(locs);
   for (const rel of indexable) if (!inSitemap.has(rel)) errors.push(`sitemap: missing ${rel}`);
+  if (inSitemap.size !== locs.length) errors.push('sitemap: duplicate URLs');
+  for (const loc of locs) if (!indexable.includes(loc)) errors.push(`sitemap: ${loc} is not indexable`);
   for (const loc of locs) if (!routes.has(loc)) errors.push(`sitemap: ${loc} has no page`);
   console.log(`sitemap: ${locs.length} URLs, ${indexable.length} indexable pages`);
 } else {
   errors.push('sitemap-0.xml not found');
+}
+for (const m of fs.readFileSync(path.join(DIST, 'sitemap-images.xml'), 'utf8').matchAll(/<image:loc>([^<]+)</g)) {
+  checkImage('sitemap-images', m[1].replace(SITE.url, ''));
 }
 
 console.log(`\n${htmlFiles.length} HTML pages checked`);
