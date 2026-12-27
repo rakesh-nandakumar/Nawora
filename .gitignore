@@ -28,3 +28,6 @@ scripts/pitch/.build/
 
 # hero video render cache (scripts/hero-video)
 scripts/hero-video/.build/
+
+# Nawora Media film working files (scripts/media-film)
+scripts/media-film/.build/

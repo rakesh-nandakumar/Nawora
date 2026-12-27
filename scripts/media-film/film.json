@@ -1,0 +1,14 @@
+{
+ "fps": 30, "bpm": 120, "end": 58, "impact": 52,
+ "at": {
+  "scroll": 0.30, "stopped": 2.31, "accident": 4.15, "second": 5.75,
+  "posts": 8.25, "plan": 10.03, "behind": 12.20, "never": 14.25,
+  "who": 16.70, "what": 18.25, "when": 19.85,
+  "make": 22.10, "cut": 24.10, "colour": 25.12, "caption": 26.14,
+  "month": 28.20, "screen": 29.60, "people": 32.15, "stories": 34.32, "yours": 36.36,
+  "anyone": 38.20, "few": 40.00, "hand": 42.20,
+  "planned": 43.94, "designed": 44.92, "posted": 45.93, "measured": 46.86,
+  "run": 48.25, "feed": 49.75, "nawora": 52.45, "worth": 54.20
+ },
+ "worlds": [[0, "ink"], [4, "paper"], [8, "red"], [12, "ink"], [16.5, "paper"], [22, "ink"], [25.5, "red", "flood"], [28, "ink"], [32, "paper"], [38, "red"], [42, "paper"], [48, "ink"]]
+}
