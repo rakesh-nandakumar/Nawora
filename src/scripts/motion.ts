@@ -20,63 +20,62 @@
 		return;
 	}
 
-	var groups = [
-		/* Homepage. */
-		[ '.nw-hp-intro__media, .nw-hp-print__media, .nw-about-who__media', 'img' ],
-		[ '.nw-hp-intro__grid > div:last-child > *:not(ol)', 'up' ],
-		[ '.nw-hp-points li', 'left' ],
-		[ '.nw-hp-card, .nw-hp-case', 'up' ],
-		[ '.nw-hp-print__grid > div:first-child > *:not(ul)', 'up' ],
-		[ '.nw-ticklist li', 'left' ],
-		[ 'main .nw-tree', 'up' ],
-		[ 'main .nw-story__thread li', 'left' ],
-		[ '.nw-statbar li', 'up' ],
-		[ '.nw-cta__panel', 'zoom' ],
-		/* Section heads and split headings, site-wide. */
-		[ 'main .nw-sechead > *', 'up' ],
-		[ 'main .nw-split > .nw-stack > .nw-eyebrow, main .nw-split > .nw-stack > h2, main .nw-split > div > .nw-eyebrow, main .nw-split > div > h2', 'up' ],
-		/* Cards and rows, site-wide. */
-		[ 'main .nw-hairgrid > *', 'up' ],
-		[ 'main .nw-tile', 'up' ],
-		[ 'main figure.nw-quote', 'up' ],
-		[ 'main .nw-qa__item', 'up' ],
-		[ 'main .nw-iso, main .nw-credential', 'up' ],
-
-		[ 'main .nw-rows > .nw-row', 'left' ],
-		[ 'main .nw-insights__grid > li', 'up' ],
-		[ 'main .nw-result', 'up' ],
-		[ 'main .nw-bigfigures li', 'up' ]
-	];
-	var skip = '.nw-process, .nw-reason, .nw-wa__events, .nw-header, .nw-footer, .nw-nav';
+	/* One motion for everything below the fold. It follows the page structure rather than a
+	   list of selectors, so a section never has some parts moving and others static. */
+	var bands = Array.prototype.filter.call( document.querySelectorAll( 'main .alignfull' ), function ( el ) {
+		return ! el.parentElement.closest( 'main .alignfull' ) && ! el.matches( '.nw-pagehead, .nw-hp-hero' );
+	} );
+	/* These already move with the scroll in CSS. */
+	var own = '.nw-process, .nw-reason, .nw-wa__events, .nw-chrono, .nw-trophy, .nw-certs__iso, .nw-certs__card';
+	/* Layout wrappers: step inside, so their contents arrive in reading order. */
+	var wrappers = '.nw-container, .nw-split, .nw-stack, .nw-sechead, .nw-grid, .nw-hairgrid, .nw-bento, .nw-certs, ul, ol, ' +
+		'.nw-rows, .nw-insights, .nw-qa, .nw-faqlist, ' +
+		'[class*="__grid"], [class*="__head"], [class*="__copy"], [class*="__side"], [class*="__main"], [class*="__items"]';
+	var photos = '.nw-hp-intro__media, .nw-hp-print__media, .nw-about-who__media';
 	var fold = window.innerHeight * 0.92;
-
 	var seen = new Set();
-	groups.forEach( function ( g ) {
-		var list;
-		try {
-			list = document.querySelectorAll( g[ 0 ] );
-		} catch ( e ) {
+
+	function optIn( el, kind ) {
+		/* Hidden, or on screen at load: leave it exactly as painted. */
+		if ( ! el.getClientRects().length || el.getBoundingClientRect().top < fold ) {
 			return;
 		}
-		list.forEach( function ( el ) {
-			if ( seen.has( el ) || el.closest( skip ) || ! el.getClientRects().length ) {
+		seen.add( el );
+		el.classList.add( 'nw-reveal', 'nw-reveal--' + kind );
+		if ( 'up' !== kind ) {
+			return;
+		}
+		/* Once it has arrived, hand the element back to its own styles (hover lift and timing). */
+		el.addEventListener( 'transitionend', function done( e ) {
+			if ( e.target !== el || 'opacity' !== e.propertyName ) {
 				return;
 			}
-			/* On screen at load: leave it exactly as painted. */
-			if ( el.getBoundingClientRect().top < fold ) {
-				return;
-			}
-			seen.add( el );
-			var i = 0, s = el.previousElementSibling;
-			while ( s ) {
-				if ( seen.has( s ) ) {
-					i++;
-				}
-				s = s.previousElementSibling;
-			}
-			el.classList.add( 'nw-reveal', 'nw-reveal--' + g[ 1 ] );
-			el.style.setProperty( '--d', Math.min( i, 7 ) );
+			el.removeEventListener( 'transitionend', done );
+			el.classList.remove( 'nw-reveal', 'nw-reveal--up', 'is-in' );
+			el.style.removeProperty( '--d' );
+			seen.delete( el );
 		} );
+	}
+	function walk( el ) {
+		if ( el.matches( own + ', script, style, template' ) ) {
+			return;
+		}
+		if ( el.matches( photos ) ) {
+			optIn( el, 'img' );
+		} else if ( el.children.length && ( el.matches( wrappers ) || el.querySelector( own + ', ' + photos ) ) ) {
+			Array.prototype.forEach.call( el.children, walk );
+		} else {
+			optIn( el, 'up' );
+		}
+	}
+	bands.forEach( function ( band ) {
+		Array.prototype.forEach.call( band.children, walk );
+	} );
+	/* Article pages keep their questions outside the full-width bands. */
+	document.querySelectorAll( 'main .nw-qa' ).forEach( function ( el ) {
+		if ( ! el.closest( '.alignfull' ) ) {
+			walk( el );
+		}
 	} );
 
 	/* Count-up, for figures that start below the fold. */
@@ -108,17 +107,20 @@
 	}
 
 	var io = new IntersectionObserver( function ( entries ) {
-		entries.forEach( function ( e ) {
-			if ( ! e.isIntersecting ) {
-				return;
-			}
+		/* Stagger only what arrives together, top to bottom then left to right. */
+		entries.filter( function ( e ) {
+			return e.isIntersecting;
+		} ).sort( function ( a, b ) {
+			return a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left;
+		} ).forEach( function ( e, i ) {
+			e.target.style.setProperty( '--d', Math.min( i, 5 ) );
 			e.target.classList.add( 'is-in' );
 			if ( e.target.dataset.countTo ) {
 				count( e.target );
 			}
 			io.unobserve( e.target );
 		} );
-	}, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 } );
+	}, { rootMargin: '0px 0px -8% 0px' } );
 	seen.forEach( function ( el ) { io.observe( el ); } );
 	counters.forEach( function ( el ) { count( el ); } );
 
