@@ -15,7 +15,8 @@ const MIME = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'applica
 const sinks = new Map();
 const server = http.createServer((req, res) => {
 	const u = new URL(req.url, 'http://x');
-	if (req.method === 'POST') { const ff = sinks.get(u.searchParams.get('id')), parts = []; req.on('data', (d) => parts.push(d)); req.on('end', () => { const b = Buffer.concat(parts); const done = () => res.end('ok'); if (ff.stdin.write(b)) done(); else ff.stdin.once('drain', done); }); return; }
+	// A frame streams straight into its encoder: gathering it first let node hold gigabytes of old frames.
+	if (req.method === 'POST') { const ff = sinks.get(u.searchParams.get('id')); if (!ff) { res.statusCode = 500; return res.end(); } req.on('end', () => res.end('ok')); req.pipe(ff.stdin, { end: false }); return; }
 	const f = u.pathname.startsWith('/brand/') ? path.join(root, 'public', u.pathname) : path.join(here, u.pathname === '/' ? 'index.html' : u.pathname);
 	fs.readFile(f, (e, d) => { if (e) { res.statusCode = 404; return res.end(); } res.setHeader('content-type', MIME[path.extname(f)] || 'application/octet-stream'); res.end(d); });
 }).listen(0);
@@ -38,12 +39,20 @@ if (mode === 'stills') {
 	const total = Math.round(end * fps), SEG = Math.round(fps * .8), jobs = []; // two beats a segment
 	for (let s = 0; s * SEG < total; s++) { const f = path.join(out, `seg-${String(s).padStart(3, '0')}.mkv`); if (!fs.existsSync(f)) jobs.push([s, f]); }
 	const t0 = Date.now(); let done = 0; const n = jobs.length;
-	await Promise.all(Array.from({ length: workers }, async () => { const { b, p } = await open();
-		for (let j; (j = jobs.shift());) { const [s, f] = j, id = String(s), a = s * SEG, z = Math.min(total, a + SEG);
+	await Promise.all(Array.from({ length: workers }, async () => { let w = await open();
+		for (let j; (j = jobs.shift());) { const [s, f, tries = 0] = j, id = String(s), a = s * SEG, z = Math.min(total, a + SEG);
 			const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${H}`, '-r', String(fps), '-i', '-', '-vf', 'vflip,scale=out_color_matrix=bt709:out_range=tv,format=yuv444p', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '6', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', f + '.part.mkv'], { stdio: ['pipe', 'inherit', 'inherit'] }); sinks.set(id, ff);
-			await p.evaluate(([a, z, fps, id]) => render(a, z, fps, id), [a, z, fps, id]);
-			await new Promise((ok) => { ff.on('close', ok); ff.stdin.end(); }); fs.renameSync(f + '.part.mkv', f); sinks.delete(id); done++;
-			console.log(`${done}/${n} segment ${s}  ${((Date.now() - t0) / 60000).toFixed(1)} min, about ${((Date.now() - t0) / 60000 / done * (n - done)).toFixed(0)} left`); }
-		await b.close(); }));
+			ff.stdin.on('error', () => {}); const closed = new Promise((ok) => ff.on('close', ok));
+			try {
+				await w.p.evaluate(([a, z, fps, id]) => render(a, z, fps, id), [a, z, fps, id]);
+				ff.stdin.end(); const code = await closed; if (code !== 0) throw new Error('ffmpeg exit ' + code);
+				fs.renameSync(f + '.part.mkv', f); done++;
+				console.log(`${done}/${n} segment ${s}  ${((Date.now() - t0) / 60000).toFixed(1)} min, about ${((Date.now() - t0) / 60000 / done * (n - done)).toFixed(0)} left`);
+			} catch (e) { // a browser that runs out of memory takes its tab with it: start a fresh one and redo the segment
+				ff.kill('SIGKILL'); await closed; console.log(`segment ${s} failed: ${e.message.split('\n')[0]}`);
+				if (tries >= 2) throw e;
+				jobs.unshift([s, f, tries + 1]); await w.b.close().catch(() => {}); w = await open();
+			} finally { sinks.delete(id); } }
+		await w.b.close(); }));
 }
 server.close();

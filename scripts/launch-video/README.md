@@ -32,8 +32,8 @@ mark is an N made of dots with one in red. So everything in the film is made of 
 npm install
 pip install numpy scipy soundfile pedalboard pyloudnorm
 node scripts/launch-video/render.mjs stills landscape 7.6,15.2,48 0.5 4   # quick look at single moments
-node scripts/launch-video/render.mjs film landscape 60 4                  # about 45 min on 4 CPU cores, no GPU; resumes
-node scripts/launch-video/render.mjs film portrait 60 4
+node scripts/launch-video/render.mjs film landscape 60 3                  # about 50 min on 4 CPU cores, no GPU; resumes
+node scripts/launch-video/render.mjs film portrait 60 3                   # 3 workers need about 9 GB of memory
 python3 scripts/launch-video/score.py
 scripts/launch-video/encode.sh landscape && scripts/launch-video/encode.sh portrait
 ```
