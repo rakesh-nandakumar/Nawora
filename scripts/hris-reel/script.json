@@ -1,0 +1,297 @@
+{
+ "voice": "si-LK-SameeraNeural",
+ "rate": "+1%",
+ "pitch": "+10Hz",
+ "lively": 1.35,
+ "pron": {
+  "HR": "එච් ආර්",
+  "team": "ටීම්",
+  "Attendance": "ඇටෙන්ඩන්ස්",
+  "attendance": "ඇටෙන්ඩන්ස්",
+  "Excel": "එක්සෙල්",
+  "Leave": "ලීව්",
+  "leave": "ලීව්",
+  "WhatsApp": "වට්ස්ඇප්",
+  "OT": "ඕ ටී",
+  "salary": "සැලරි",
+  "Salary": "සැලරි",
+  "Nawora": "නවෝරා",
+  "HRIS": "එච් ආර් අයි එස්",
+  "payroll": "පේරෝල්",
+  "system": "සිස්ටම්",
+  "branches": "බ්‍රාන්චස්",
+  "employee": "එම්ප්ලෝයි",
+  "fingerprint": "ෆින්ගප්‍රින්ට්",
+  "record": "රෙකෝඩ්",
+  "Face": "ෆේස්",
+  "recognition": "රෙකග්නිෂන්",
+  "GPS": "ජී පී එස්",
+  "location": "ලොකේෂන්",
+  "Shift": "ෂිෆ්ට්",
+  "late": "ලේට්",
+  "online": "ඔන්ලයින්",
+  "Manager": "මැනේජර්",
+  "approve": "ඇප්‍රූව්",
+  "balance": "බැලන්ස්",
+  "update": "අප්ඩේට්",
+  "run": "රන්",
+  "Allowances": "අලවන්සස්",
+  "deductions": "ඩිඩක්ෂන්ස්",
+  "overtime": "ඕවර්ටයිම්",
+  "EPF": "ඊ පී එෆ්",
+  "ETF": "ඊ ටී එෆ්",
+  "APIT": "ඒ පී අයි ටී",
+  "calculate": "කැල්කියුලේට්",
+  "C-Form": "සී ෆෝම්",
+  "Form": "ෆෝම්",
+  "II": "ටූ",
+  "bank": "බෑන්ක්",
+  "file": "ෆයිල්",
+  "data": "ඩේටා",
+  "Staff": "ස්ටාෆ්",
+  "payslip": "පේස්ලිප්",
+  "log": "ලොග්",
+  "free": "ෆ්‍රී",
+  "demo": "ඩෙමෝ",
+  "book": "බුක්",
+  "Nawora_dot_L_K": "නවෝරා ඩොට් එල් කේ"
+ },
+ "lead": 0.5,
+ "tail": 3.4,
+ "lines": [
+  {
+   "id": "a1",
+   "scene": "hook",
+   "say": "මාසෙ අන්තිම වෙනකොට,",
+   "show": "මාසෙ *අන්තිම* වෙනකොට",
+   "pause": 0.17,
+   "rate": "-5%",
+   "pitch": "+4Hz"
+  },
+  {
+   "id": "a2",
+   "scene": "hook",
+   "say": "ඔයාගෙ HR team එකට නින්දක් නැද්ද?",
+   "show": "ඔයාගෙ HR team එකට *නින්දක්* නැද්ද?",
+   "pause": 0.61,
+   "rate": "-3%",
+   "pitch": "+16Hz"
+  },
+  {
+   "id": "b1",
+   "scene": "chaos",
+   "say": "Attendance එක Excel එකේ.",
+   "show": "Attendance එක *Excel* එකේ",
+   "pause": 0.27,
+   "rate": "+5%",
+   "pitch": "+8Hz"
+  },
+  {
+   "id": "b2",
+   "scene": "chaos",
+   "say": "Leave ඉල්ලීම් WhatsApp එකේ.",
+   "show": "Leave ඉල්ලීම් *WhatsApp* එකේ",
+   "pause": 0.27,
+   "rate": "+5%",
+   "pitch": "+12Hz"
+  },
+  {
+   "id": "b3",
+   "scene": "chaos",
+   "say": "OT ගාණ, කොළ කෑල්ලක.",
+   "show": "OT ගාණ *කොළ* *කෑල්ලක*",
+   "pause": 0.51,
+   "rate": "+3%",
+   "pitch": "+16Hz"
+  },
+  {
+   "id": "b4",
+   "scene": "chaos",
+   "say": "අන්තිමට, salary හදන්නෙ කොහොමද?",
+   "show": "අන්තිමට *salary* හදන්නෙ කොහොමද?",
+   "pause": 0.71,
+   "rate": "-3%",
+   "pitch": "+20Hz"
+  },
+  {
+   "id": "b5",
+   "scene": "chaos",
+   "say": "ඒ කරදරේ, දැන් ඉවරයි.",
+   "show": "ඒ කරදරේ දැන් *ඉවරයි*",
+   "pause": 0.91,
+   "rate": "-11%",
+   "pitch": "-2Hz"
+  },
+  {
+   "id": "c1",
+   "scene": "logo",
+   "say": "මේ තමයි, Nawora HRIS.",
+   "show": "මේ තමයි Nawora HRIS",
+   "pause": 0.61,
+   "rate": "-7%",
+   "pitch": "+14Hz"
+  },
+  {
+   "id": "c2",
+   "scene": "logo",
+   "say": "HR සහ payroll, ඔක්කොම එකම system එකක.",
+   "show": "HR සහ payroll ඔක්කොම *එකම* *system* එකක",
+   "pause": 0.76,
+   "rate": "+1%",
+   "pitch": "+10Hz"
+  },
+  {
+   "id": "d1",
+   "scene": "map",
+   "say": "ඔයාගෙ branches, ලංකාවෙ කොහෙ තිබුණත්,",
+   "show": "ඔයාගෙ branches *ලංකාවෙ* කොහෙ තිබුණත්",
+   "pause": 0.25
+  },
+  {
+   "id": "d2",
+   "scene": "finger",
+   "say": "employee කෙනෙක් fingerprint එක තියපු ගමන්,",
+   "show": "employee කෙනෙක් *fingerprint* එක තියපු ගමන්",
+   "pause": 0.17,
+   "rate": "+7%",
+   "pitch": "+12Hz"
+  },
+  {
+   "id": "d3",
+   "scene": "finger",
+   "say": "ඒ තත්පරේම attendance එක record වෙනවා.",
+   "show": "ඒ *තත්පරේම* attendance එක record වෙනවා",
+   "pause": 0.51,
+   "rate": "+3%",
+   "pitch": "+16Hz"
+  },
+  {
+   "id": "d4",
+   "scene": "finger",
+   "say": "Face recognition, GPS location, ඒ ඔක්කොමත් පුළුවන්.",
+   "show": "*Face* *recognition* *GPS* *location* ඒ ඔක්කොමත් පුළුවන්",
+   "pause": 0.71
+  },
+  {
+   "id": "e1",
+   "scene": "shift",
+   "say": "Shift, late, OT, ඔක්කොම system එකෙන්ම ගණන් හැදෙනවා.",
+   "show": "Shift, late, OT ඔක්කොම *system* *එකෙන්ම* ගණන් හැදෙනවා",
+   "pause": 0.76
+  },
+  {
+   "id": "f1",
+   "scene": "leave",
+   "say": "Leave ඉල්ලන්නෙත් online.",
+   "show": "Leave ඉල්ලන්නෙත් *online*",
+   "pause": 0.51
+  },
+  {
+   "id": "f2",
+   "scene": "leave",
+   "say": "Manager approve කළාම, leave balance එකයි payroll එකයි ඉබේම update වෙනවා.",
+   "show": "Manager *approve* කළාම leave balance එකයි payroll එකයි *ඉබේම* update වෙනවා",
+   "pause": 0.71
+  },
+  {
+   "id": "g1",
+   "scene": "pay",
+   "say": "දැන් payroll එක run කරන්න.",
+   "show": "දැන් *payroll* එක run කරන්න",
+   "pause": 0.51,
+   "rate": "-3%",
+   "pitch": "+16Hz"
+  },
+  {
+   "id": "g2",
+   "scene": "pay",
+   "say": "Allowances, deductions, overtime, ඔක්කොම හරියටම.",
+   "show": "Allowances, deductions, overtime ඔක්කොම *හරියටම*",
+   "pause": 0.76
+  },
+  {
+   "id": "h1",
+   "scene": "stat",
+   "say": "EPF, ETF, APIT, ඉබේම calculate වෙනවා.",
+   "show": "EPF, ETF, APIT *ඉබේම* calculate වෙනවා",
+   "pause": 0.51
+  },
+  {
+   "id": "h2",
+   "scene": "stat",
+   "say": "C-Form, Form II, bank file එකත්, ඒ data වලින්ම.",
+   "show": "C-Form, Form II, bank file එකත් *ඒ* *data* *වලින්ම*",
+   "pause": 0.76
+  },
+  {
+   "id": "i1",
+   "scene": "self",
+   "say": "Staff එකටත් ලේසියි.",
+   "show": "Staff එකටත් *ලේසියි*",
+   "pause": 0.46,
+   "rate": "-3%",
+   "pitch": "+20Hz"
+  },
+  {
+   "id": "i2",
+   "scene": "self",
+   "say": "තමන්ගෙ payslip එකයි, leave balance එකයි, online බලාගන්න පුළුවන්.",
+   "show": "තමන්ගෙ *payslip* එකයි *leave* *balance* එකයි online බලාගන්න පුළුවන්",
+   "pause": 0.71
+  },
+  {
+   "id": "j1",
+   "scene": "secure",
+   "say": "Salary data දකින්නෙ, ඔයා අවසර දුන්න අය විතරයි.",
+   "show": "Salary data දකින්නෙ ඔයා *අවසර* දුන්න අය විතරයි",
+   "pause": 0.51,
+   "rate": "-1%",
+   "pitch": "+2Hz"
+  },
+  {
+   "id": "j2",
+   "scene": "secure",
+   "say": "හැම වෙනසක්ම log වෙනවා.",
+   "show": "හැම වෙනසක්ම *log* වෙනවා",
+   "pause": 0.81,
+   "rate": "-3%",
+   "pitch": "+6Hz"
+  },
+  {
+   "id": "k1",
+   "scene": "cta",
+   "say": "ඉතින්, තවත් Excel එක්ක ඔට්ටු වෙන්න ඕනද?",
+   "show": "ඉතින් තවත් *Excel* එක්ක ඔට්ටු වෙන්න ඕනද?",
+   "pause": 0.61,
+   "rate": "-1%",
+   "pitch": "+18Hz"
+  },
+  {
+   "id": "k2",
+   "scene": "cta",
+   "say": "අදම free demo එකක් book කරගන්න.",
+   "show": "අදම *free* *demo* එකක් book කරගන්න",
+   "pause": 0.56,
+   "rate": "-3%",
+   "pitch": "+14Hz"
+  },
+  {
+   "id": "k3",
+   "scene": "cta",
+   "say": "Nawora_dot_L_K.",
+   "show": "nawora.lk",
+   "pause": 0.61,
+   "rate": "-9%",
+   "pitch": "+8Hz"
+  },
+  {
+   "id": "k4",
+   "scene": "cta",
+   "say": "Nawora HRIS.",
+   "show": "Nawora HRIS",
+   "pause": 0,
+   "rate": "-11%",
+   "pitch": "+6Hz"
+  }
+ ]
+}
