@@ -13,6 +13,7 @@ const [mode, shape, a3, a4, a5] = process.argv.slice(2);
 const [W, H] = shape === 'portrait' ? [1080, 1920] : [1920, 1080];
 const MIME = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 const sinks = new Map();
+for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => process.exit(130)); // or the retry below would take its closed browsers for a crash and start again
 const server = http.createServer((req, res) => {
 	const u = new URL(req.url, 'http://x');
 	// A frame streams straight into its encoder: gathering it first let node hold gigabytes of old frames.
