@@ -82,7 +82,7 @@ export async function prepare(eng) {
 }
 
 // --- helpers for type standing in the scene ---
-const say = (text, pos, height, o = {}) => { const w = word(ENG, text, { wdth: o.wdth ?? 112, wght: o.wght ?? 900, track: o.track ?? -.01 }); ENG.panel({ type: 1, tex: w.tex, col: [...(o.col || PAPER), 1], gain: o.gain ?? 1, top: o.top, m: model(pos, o.rot || [0, 0, 0], [height * w.aspect * (o.sx ?? 1), height]) }); return height * w.aspect; };
+const say = (text, pos, height, o = {}) => { const w = word(ENG, text, { wdth: o.wdth ?? 112, wght: o.wght ?? 900, track: o.track ?? -.01, halo: o.halo, line: o.line }); ENG.panel({ type: 1, tex: w.tex, col: [...(o.col || PAPER), 1], gain: o.gain ?? 1, top: o.top, m: model(pos, o.rot || [0, 0, 0], [height * w.aspect * (o.sx ?? 1), height]) }); return height * w.aspect; };
 /** Height that makes the word `width` wide. */
 const sized = (text, width, o = {}) => width / word(ENG, text, { wdth: o.wdth ?? 112, wght: o.wght ?? 900, track: o.track ?? -.01 }).aspect;
 const viewW = (dist, fov) => 2 * dist * Math.tan(fov * Math.PI / 360) * A;
@@ -209,9 +209,9 @@ function island(t, e) {
 	for (let j = 0; j < sz; j += 1) for (let i = 0; i < sx; i += 1) { const x = (i - sx / 2 + .5) * .5, z = (j - sz / 2 + .5) * .5; const d = Math.hypot(x - D.pin[0], z - D.pin[2]); const rr = t > wash ? .8 * Math.exp(-(((d - (t - wash) * 17) / 2) ** 2)) : 0; e.ball(x, -.75 + .16 * Math.sin(x * .7 + t * 3) * Math.cos(z * .6 - t * 2) + rr, z, .1 + rr * .12, mixv([.03, .03, .034], RED, clamp(rr * 1.3))); }
 	const f = seg(t, B(8) + .5, wash), dx = mix(24, D.pin[0], f), dz = mix(-6, D.pin[2], f), dy = .95 + 14 * (4 * f * (1 - f)) * (1 - f * .4) + (t > wash ? 1.6 * Math.abs(Math.sin((t - wash) / BEAT * Math.PI)) * Math.exp(-(t - wash) * 1.2) : 0);
 	e.ball(dx, dy, dz, .8, RED, 0, 1.9);
-	const a = mix(-.55, .32, sm(k)), R = V(40, 50), tx = V(8.5, 0), cam = { eye: [Math.sin(a) * R * .72 + tx * .4, mix(31, 27, k), Math.cos(a) * R * .72], at: [tx, 0, V(1.6, 8)], fov: V(46, 50), aperture: .2, focus: V(39, 46) };
+	const a = mix(-.55, .32, sm(k)), R = V(40, 50), tx = V(8.5, 0), cam = { eye: [Math.sin(a) * R * .72 + tx * .4, mix(31, 27, k), Math.cos(a) * R * .72], at: [tx, 0, V(1.6, 12.5)], fov: V(46, 50), aperture: .2, focus: V(39, 46) };
 	const st = t - B(8, 3); // the words sit on the water, beside the island
-	const ov = st > 0 ? (x, w, h) => { x.fillStyle = '#F5F2ED'; const o = { wdth: V(100, 90) }, s = V(h * .2, w * .19), L = [['BUILT', 0], ['IN SRI', .1], ['LANKA', .2]]; L.forEach(([a, d], i) => { const p = outExpo(seg(st, d, d + .5)); if (p <= 0) return; x.save(); const by = V(h * .37, h * .785) + i * s * .82; x.beginPath(); x.rect(0, by - s * .74, w, s * .78); x.clip(); draw(x, a, V(w * .55, w * .08), by + s * .8 * (1 - p), s, { ...o, track: -.015 }); x.restore(); }); } : null;
+	const ov = st > 0 ? (x, w, h) => { x.fillStyle = '#F5F2ED'; const o = { wdth: V(100, 90) }, s = V(h * .2, w * .15), L = [['BUILT', 0], ['IN SRI', .1], ['LANKA', .2]]; L.forEach(([a, d], i) => { const p = outExpo(seg(st, d, d + .5)); if (p <= 0) return; x.save(); const by = V(h * .37, h * .665) + i * s * .82; x.beginPath(); x.rect(0, by - s * .74, w, s * .78); x.clip(); draw(x, a, V(w * .55, w * .08), by + s * .8 * (1 - p), s, { ...o, track: -.015 }); x.restore(); }); } : null;
 	return { ...seaLook, cam, dot: [dx, dy, dz, .8], dotC: mul(RED, 3), glow: .45, shadow: { at: [0, 0, 0], r: 26 }, overlay: ov, post: { bloom: .7, ca: .015, vig: .5, shake: shakeAt(t, wash, .02), wipe: 0 } };
 }
 
@@ -229,7 +229,8 @@ function tunnel(t, e) {
 	const names = ['solutions-nawora-erp', 'services-web-development', 'solutions-pos-inventory', 'solutions', 'cybersecurity-solutions', 'home']; 
 	for (let i = 0; i < 24; i++) { const z = -16 - i * 7.5; if (z > z0 - .4 || z < z0 - 75) continue; const p = D.pages[names[i % 6]], side = i % 2 ? 1 : -1, [bx, by] = bend(z), y0 = (i % 6) === 5 ? 0 : [.0, .0, 0, 0, 0][i % 5]; const h = p.w * .5625 / p.h; e.panel({ tex: p.tex, uv: [0, y0, 1, y0 + h], aspect: 16 / 9, round: .03, gain: 1, m: model([bx + side * V(3.3, 2.1), by + Math.sin(i * 2.1) * V(1.2, 2.6), z], [0, -side * .75, side * .06], [3.4, 1.9]) }); }
 	const bt = u / BEAT + 1e-6; let w = TECH.find(([, a, l]) => bt >= a && bt < a + l);
-	if (w) { const [s, a, l, wd] = w, k = (bt - a) / l, d = k < .72 ? mix(17, 8.4, outExpo(k / .5)) - k * .8 : mix(7.8, 3.4, inCubic((k - .72) / .28)); const z = z0 - d, [bx, by] = bend(z), W = Math.min(viewW(8.4, 62) * V(.62, .86), 11); const wdp = V(wd, Math.max(62, wd - 30)), h = Math.min(sized(s, W, { wdth: wdp }), V(3.2, 3.4)); say(s, [bx * .3, by * .3, z], h, { wdth: wdp, rot: [0, 0, -.05 + .1 * k], top: 1 }); }
+	if (w) { const [s, a, l, wd] = w, k = (bt - a) / l, d = k < .72 ? mix(17, 8.4, outExpo(k / .5)) - k * .8 : mix(7.8, 3.4, inCubic((k - .72) / .28)); const z = z0 - d, [bx, by] = bend(z), W = Math.min(viewW(8.4, 62) * V(.62, .86), 11); const wdp = V(wd, Math.max(62, wd - 30)), h = Math.min(sized(s, W, { wdth: wdp }), V(3.2, 3.4)); const at = [bx * .3, by * .3, z], o = { wdth: wdp, rot: [0, 0, -.05 + .1 * k], top: 1 };
+		if (!P) say(s, at, h, o); else { const e2 = { ...o, halo: .06 }; say(s, at, h * 1.1, { ...e2, line: true, col: INK }); say(s, at, h * 1.1, e2); } } // on a tall screen the pages sit right behind the words: outline them
 	const [ax, ay] = bend(z0 - 9);
 	const p = beatPulse(t), last = seg(u, 4.5, 4.8);
 	return { bgA: [.03, .003, .002], bgB: [.03, .003, .002], envLo: [.03, .01, .012], envHi: [.12, .1, .11], key: [1.2, 1.1, 1.1], rim: [2.4, .35, .25], keyDir: [.1, .6, .6], keyI: .2, fog: .021, aoR: .5, aoI: 1.5, cam: { eye: [0, 0, z0], at: [ax * .5, ay * .5, z0 - 9], fov: 62 + 14 * p, up: [Math.sin(u * 1.3) * .35, 1, 0], aperture: .012, focus: 9 }, dot: [...bend(z0 - 70), z0 - 70, 1.6], dotC: mul(RED, 4), glow: 1.1, post: { bloom: .75, ca: .03 + .04 * p, vig: .45, zoom: .1 * p + .4 * inCubic(last), shake: shakeAt(t, B(10), .02), flash: .8 * Math.exp(-u * 12), flashC: [.88, .14, .1] } };
@@ -241,12 +242,12 @@ function media(t, e) {
 	const u = t - B(13), bt = u / BEAT, i = Math.min(4, Math.floor(bt / 2 + 1e-6)), f = (bt - i * 2) * BEAT, cur = D.icons[MEDIA[i][0]], prev = D.icons[MEDIA[Math.max(0, i - 1)][0]];
 	const gx = V(76, 44), gy = V(44, 76), sp = .62, burst = f * 15;
 	for (let j = 0; j < gy; j++) for (let q = 0; q < gx; q++) { const x = (q - gx / 2 + .5) * sp, y = (j - gy / 2 + .5) * sp, d = Math.hypot(x, y); const w = 1.5 * Math.exp(-(((d - burst) / 1.7) ** 2)) * Math.exp(-f * 1.6) + .22 * Math.sin(d * .9 - t * 9); e.ball(x, y, -4.2 + w, .33, RED); }
-	const S = V(i === 1 || i === 2 || i === 4 ? .6 : .88, .53) * (1 + .1 * beatPulse(t)), ang = .55 * Math.sin(u * 2.1) + (1 - outExpo(seg(f, 0, .6))) * 3.14, c = Math.cos(ang), s = Math.sin(ang), ix = 0, low = !P && (i === 1 || i === 2 || i === 4), iy = V(low ? 2.1 * outExpo(seg(f, 0, .4)) : 0, 1.5);
+	const S = V(i === 1 || i === 2 || i === 4 ? .6 : .88, .53) * (1 + .1 * beatPulse(t)), ang = .55 * Math.sin(u * 2.1) + (1 - outExpo(seg(f, 0, .6))) * 3.14, c = Math.cos(ang), s = Math.sin(ang), ix = 0, low = !P && (i === 1 || i === 2 || i === 4), iy = V(low ? 2.1 * outExpo(seg(f, 0, .4)) : 0, 2.2);
 	for (let n = 0; n < D.icoN; n++) { const a = i === 0 ? outBack(seg(f, hash(n) * .1, .45 + hash(n) * .1), 1.2) : outBack(seg(f, hash(n) * .08, .36 + hash(n) * .1), 1.4), p = prev[n], q = cur[n]; const r0 = i === 0 ? 0 : p[3]; const sc = Math.sin(clamp(a) * Math.PI), h1 = hash(n + .3) * 6.28;
 		const src = i === 0 ? [Math.cos(h1) * 12, Math.sin(h1) * 12, 6] : p; let x = mix(src[0], q[0], a) + Math.cos(h1) * sc * 1.6, y = mix(src[1], q[1], a) + Math.sin(h1) * sc * 1.6, z = mix(src[2], q[2], a) + sc * 2.2 * hash(n + 6); x *= S; y *= S; z *= S;
 		e.ball(ix + x * c + z * s, iy + y, -x * s + z * c, mix(r0, q[3], clamp(a)) * S * 1.02, i === 4 && q[0] > 3.6 && q[1] > 3.6 ? RED : WHITE); }
 	const txt = MEDIA[i][1], W = viewW(16.4, 46), k = outExpo(seg(f, 0, .3)); // the word is behind the icon, on a slab of its own
-	if (P) { const h = Math.min(sized(txt, W * .8, { wdth: 100 }), 2.6); say(txt, [0, -3.6 + (1 - k) * -3, .2], h, { wdth: 100, col: PAPER }); }
+	if (P) { const h = Math.min(sized(txt, W * .8, { wdth: 100 }), 2.6); say(txt, [0, -2.5 + (1 - k) * -3, .2], h, { wdth: 100, col: PAPER }); }
 	else if (i === 0) { const h = sized('NAWORA', W * .31, { wdth: 112 }); say('NAWORA', [-W * .29 - (1 - k) * 6, 0, -1.9], h, { col: INK }); say('MEDIA', [W * .3 + (1 - k) * 6, 0, -1.9], h, { col: INK }); }
 	else { const wd = { SOCIAL: 104, ADS: 125, SEO: 125, BRANDING: 74 }[txt], h = Math.min(sized(txt, W * (low ? .76 : .88), { wdth: wd }), low ? 3.9 : 8.6); say(txt, [(1 - k) * (i % 2 ? 14 : -14), low ? -3.7 : 0, low ? .6 : -1.9], h, { wdth: wd, col: low ? PAPER : INK }); }
 	const cx = Math.sin(u * 1.4) * V(2.4, 1);
@@ -265,8 +266,8 @@ function inkRoom(t, e) {
 	return { bgA: PAPER, bgB: PAPER, envLo: [.62, .6, .58], envHi: [1, 1, 1], key: [1.5, 1.5, 1.5], rim: [1, 1, 1], spec: 1.6, keyI: .35, keyDir: [-.4, .8, .5], aoR: .5, aoI: 1.2, shadow: { at: [0, 0, 0], r: 11 }, cam: { eye: [Math.sin(u * 1.6) * V(3, 1.2), 1, 14], at: [0, 0, 0], fov: 46, aperture: .07, focus: 14 }, post: { exp: 1, con: 0, bloom: 0, vig: .12, ca: .01, grain: .015, shake: shakeAt(t, B(16), .012) } };
 }
 function plates(t) {
-	const u = t - B(17), n = u / BEAT, on = [0, 1, 2, 3].map((i) => (n >= i ? 1 : 0)), sl = [0, 1, 2, 3].map((i) => 1 - outExpo(seg(u, i * BEAT, i * BEAT + .3))), z = Math.exp(mix(Math.log(9), 0, io(seg(u, .5, 1.6))));
-	return { shader: inks(D.print.press, { uOn: on, uZoom: z, uC: [mix(V(-.27, -.05), 0, sm(u, .5, 1.6)), mix(.2, 0, sm(u, .5, 1.6))], uRot: .35 * (1 - io(seg(u, .4, 1.6))), uLpi: V(96, 150), uOx: [sl[0] * .5 / z + .004, -sl[1] * .5 / z - .003, 0, sl[3] * .5 / z], uOy: [0, .003, sl[2] * .4 / z, -sl[3] * .2 / z] }), post: { exp: 1, con: 0, bloom: 0, vig: .15, ca: .004, grain: .015, shake: shakeAt(t, B(17) + Math.floor(n) * BEAT, .01) } };
+	const u = t - B(17), n = u / BEAT, on = [0, 1, 2, 3].map((i) => (n >= i ? 1 : 0)), sl = [0, 1, 2, 3].map((i) => 1 - outExpo(seg(u, i * BEAT, i * BEAT + .3))), z = Math.exp(mix(Math.log(V(9, 4.5)), 0, io(seg(u, .5, 1.6))));
+	return { shader: inks(D.print.press, { uOn: on, uZoom: z, uC: [mix(V(-.27, .119), 0, sm(u, .5, 1.6)), mix(V(.2, .079), 0, sm(u, .5, 1.6))], uRot: .35 * (1 - io(seg(u, .4, 1.6))), uLpi: V(96, 150), uOx: [sl[0] * .5 / z + .004, -sl[1] * .5 / z - .003, 0, sl[3] * .5 / z], uOy: [0, .003, sl[2] * .4 / z, -sl[3] * .2 / z] }), post: { exp: 1, con: 0, bloom: 0, vig: .15, ca: .004, grain: .015, shake: shakeAt(t, B(17) + Math.floor(n) * BEAT, .01) } };
 }
 function jobs(t) {
 	const u = t - B(18), i = Math.min(3, Math.floor(u / BEAT + 1e-6)), f = u - i * BEAT, k = 1 - outExpo(seg(f, 0, .32)), s = i % 2 ? -1 : 1;
@@ -275,13 +276,13 @@ function jobs(t) {
 
 // ---------------------------------------------------------------- 10. three companies, one group (30.4 – 33.6 s)
 function trio(t, e) {
-	const u = t - B(19), merge = inExpo(seg(u, 2.3, 3.15)), sp = V(9.4, 0), sy = V(0, 7.3); const names = ['INNOVATIONS', 'MEDIA', 'PRINTING'];
-	D.marks.forEach((m, i) => { const st = i * BEAT, v = u - st; if (v < 0) return; const ox = (i - 1) * sp * (1 - merge), oy = (1 - i) * sy * (1 - merge) + V(1, .6), turn = (1 - outExpo(seg(v, 0, 1))) * 4.2 + .32 * Math.sin(u * 1.7 + i) + merge * 6, c = Math.cos(turn), s = Math.sin(turn), S = V(.72, .5) * (1 - merge * .9) * (1 + .05 * beatPulse(t));
+	const u = t - B(19), merge = inExpo(seg(u, 2.3, 3.15)), sp = V(9.4, 0), sy = V(0, 6.2); const names = ['INNOVATIONS', 'MEDIA', 'PRINTING'];
+	D.marks.forEach((m, i) => { const st = i * BEAT, v = u - st; if (v < 0) return; const ox = (i - 1) * sp * (1 - merge), oy = (1 - i) * sy * (1 - merge) + V(1, 2.2), turn = (1 - outExpo(seg(v, 0, 1))) * 4.2 + .32 * Math.sin(u * 1.7 + i) + merge * 6, c = Math.cos(turn), s = Math.sin(turn), S = V(.72, .47) * (1 - merge * .9) * (1 + .05 * beatPulse(t));
 		m.forEach(([x, y, r, red], n) => { const a = spring(v - hash(n + i * 50) * .16, 1.5, 6.5), h = hash(n * 3 + i) * 6.28, x1 = (x * a + Math.cos(h) * 9 * (1 - a)) * S, y1 = (y * a + Math.sin(h) * 9 * (1 - a)) * S, z1 = (1 - a) * 8 * hash(n + 2); e.ball(ox + x1 * c + z1 * s, oy + y1, -x1 * s + z1 * c, r * S * clamp(a * 1.4), red ? RED : WHITE, 0, red ? 1.5 : 0); });
-		if (merge < .02) { const k = outExpo(seg(v, .15, .55)); const h = .78; say(names[i], [ox, oy - V(5.1, 3.4) - (1 - k) * 1, .5], h * k + .001, { wdth: 112, wght: 700, track: .06, col: mul(PAPER, .9) }); } });
-	if (u > 2.3) e.ball(0, V(1, .6), 0, 1.0 * sm(u, 2.6, 3.15), RED, 0, 3);
+		if (merge < .02) { const k = outExpo(seg(v, .15, .55)); const h = .78; say(names[i], [ox, oy - V(5.1, 3.1) - (1 - k) * 1, .5], h * k + .001, { wdth: 112, wght: 700, track: .06, col: mul(PAPER, .9) }); } });
+	if (u > 2.3) e.ball(0, V(1, 2.2), 0, 1.0 * sm(u, 2.6, 3.15), RED, 0, 3);
 	for (let j = 0; j < 46; j++) for (let i = 0; i < V(100, 60); i++) { const x = (i - V(50, 30)) * .7, z = 8 - j * .8, d = Math.hypot(x, z); e.ball(x, V(-6.3, -13) + .3 * Math.sin(d * .8 - t * 7) + .5 * Math.exp(-(((d - ((t / BEAT) % 1) * 22) / 1.5) ** 2)), z, .27, [.03, .03, .034]); }
-	return { ...seaLook, spec: 2.2, bgB: [.014, .002, .002], fog: .014, cam: { eye: [Math.sin(u * .8) * 2, 1.4, V(21, 28) - u * .6], at: [0, V(0, 0), 0], fov: 46, aperture: .06, focus: V(21, 27) }, dot: [0, V(1, .6), 1, .5 + merge], dotC: mul(RED, 1.5 + merge * 9), glow: .15 + merge * 3, shadow: { at: [0, 0, 0], r: 18 }, post: { bloom: .8, ca: .014 + .05 * merge, vig: .5, shake: shakeAt(t, B(19) + Math.min(2, Math.floor(u / BEAT)) * BEAT, .012), flash: .9 * inExpo(seg(u, 2.9, 3.2)), zoom: .25 * merge } };
+	return { ...seaLook, spec: 2.2, bgB: [.014, .002, .002], fog: .014, cam: { eye: [Math.sin(u * .8) * 2, 1.4, V(21, 30) - u * .6], at: [0, V(0, 0), 0], fov: 46, aperture: .06, focus: V(21, 27) }, dot: [0, V(1, 2.2), 1, .5 + merge], dotC: mul(RED, 1.5 + merge * 9), glow: .15 + merge * 3, shadow: { at: [0, 0, 0], r: 18 }, post: { bloom: .8, ca: .014 + .05 * merge, vig: .5, shake: shakeAt(t, B(19) + Math.min(2, Math.floor(u / BEAT)) * BEAT, .012), flash: .9 * inExpo(seg(u, 2.9, 3.2)), zoom: .25 * merge } };
 }
 
 // ---------------------------------------------------------------- 11. one website (33.6 – 40 s)
@@ -307,7 +308,7 @@ function gallery(t, e) {
 		e.panel({ tex: p.tex, uv: [0, off, 1, off + span], aspect: 1.6, round: .035, gain: home ? 1 : .82, m: model([x1, y1, z * (1 - q) + q * 2], [0, -a * (1 - q), spin * .6], [16.6 * S, 10.4 * S]) }); }
 	for (let i = 0; i < 1500; i++) { const a = hash(i) * 6.283 + suck * 7, r = (6 + 44 * hash(i + 2.2)) * (1 - suck * .995), z = -10 + 34 * hash(i + 5.5); e.ball(Math.cos(a) * r * 1.3, Math.sin(a) * r * .8, z * (1 - suck), (.05 + .22 * hash(i + 9) ** 4) * (1 - .6 * suck), hash(i + 1) < .12 ? RED : WHITE, 0, hash(i + 1) < .12 ? 1.4 : 0); }
 	const dr = suck > 0 ? 1.5 * sm(dotS, 0, .6) * (1 - .72 * inCubic(seg(dotS, .75, 1))) : 0; if (dr > 0) e.ball(0, 0, 2.5, dr, RED, 0, 2.4);
-	const ds = mix(V(13.4, 20), V(33, 44), fly) - 8 * suck, a = Math.sin(u * 1.1) * .3 * fly * (1 - suck);
+	const ds = mix(V(13.4, 29), V(33, 44), fly) - 8 * suck, a = Math.sin(u * 1.1) * .3 * fly * (1 - suck);
 	let ov = null; const w0 = t - B(24); if (w0 > 0 && suck < .35) ov = (x, w, h) => { const k = outExpo(seg(w0, 0, .5)), out = inCubic(seg(suck, 0, .34)); x.fillStyle = `rgba(11,11,11,${.7 * k * (1 - out)})`; x.fillRect(0, 0, w, h); x.fillStyle = '#F5F2ED'; const S = 'nawora.lk', o = { wdth: mix(62, V(118, 88), k), track: -.02 }, full = w * V(.86, .88) / measure(S, 1, { ...o, wdth: V(118, 88) }), s = full * (1 - out * .9); x.save(); draw(x, S, w / 2, h / 2 + s * .27, s, { ...o, align: .5 }); const o2 = { wdth: 112, wght: 700, track: .02 }, s2 = V(h * .05, w * .06); if (out <= 0) draw(x, 'One group. One website.', w / 2, h / 2 + full * .27 + s2 * 2.3, s2 * (.6 + .4 * k), { ...o2, align: .5 }); x.restore(); };
 	return { bgA: [.006, .005, .006], bgB: [.02, .006, .007], envLo: [.02, .02, .022], envHi: [.25, .25, .26], key: [1.6, 1.6, 1.6], rim: [1.2, 1.2, 1.2], fog: .006, keyI: .8, cam: { eye: [Math.sin(a) * ds, 2.2 * Math.sin(u * 1.4) * fly * (1 - suck), Math.cos(a) * ds], at: [0, 0, 0], fov: 44, up: [.09 * Math.sin(u * 1.5) * fly * (1 - suck), 1, 0], aperture: .22 * (1 - suck), focus: ds }, dot: dr > 0 ? [0, 0, 2.5, dr] : [0, 0, 0, 0], dotC: mul(RED, 2.4), glow: dr > 0 ? .7 : 0, overlay: ov, post: { bloom: .5, ca: .014 + .07 * suck * (1 - dotS), vig: .45, zoom: .3 * suck * (1 - dotS) + .12 * Math.exp(-Math.max(0, w0) * 6) * (w0 > 0 ? 1 : 0), shake: shakeAt(t, B(24), .016), flash: w0 > 0 ? .35 * Math.exp(-w0 * 10) : 0 } };
 }

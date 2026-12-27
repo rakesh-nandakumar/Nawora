@@ -23,8 +23,9 @@ const cache = new Map();
 /** A word as a texture for a panel. Returns { tex, aspect } cropped to cap height (plus room for descenders when asked). */
 export function word(eng, text, o = {}) {
 	const key = text + JSON.stringify(o); if (cache.has(key)) return cache.get(key);
-	const h = o.px || 420, size = h / 0.72, pad = 0.03 * h, w = Math.ceil(measure(text, size, o) + pad * 2), H = Math.ceil(h * (o.desc ? 1.3 : 1.04) + pad);
-	const c = new OffscreenCanvas(w, H), x = c.getContext('2d'); x.fillStyle = '#fff'; draw(x, text, pad, h * 1.0 - pad * 0.2, size, o);
+	const h = o.px || 420, size = h / 0.72, halo = (o.halo || 0) * h, pad = 0.03 * h + halo, w = Math.ceil(measure(text, size, o) + pad * 2), H = Math.ceil(h * (o.desc ? 1.3 : 1.04) + pad + halo);
+	const c = new OffscreenCanvas(w, H), x = c.getContext('2d'); x.fillStyle = '#fff'; draw(x, text, pad, h * 1.0 - pad * 0.2 + halo, size, o);
+	if (o.line) { x.strokeStyle = '#fff'; x.lineJoin = 'round'; x.lineWidth = halo * 2; x.stroke(); } // the same letters, fattened: a backing outline
 	const r = { tex: eng.image(c), aspect: w / H, w, h: H }; cache.set(key, r); return r;
 }
 /** Coverage (0..1) of a drawing on a w x h grid of cells: a halftone of anything. */
