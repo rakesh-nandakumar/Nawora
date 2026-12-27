@@ -29,3 +29,6 @@ scripts/pitch/.build/
 # hero video render cache (scripts/hero-video)
 scripts/hero-video/.build/
 scripts/launch-video/.build/
+
+# rendered launch films are large; keep them out of the site repo
+launch/

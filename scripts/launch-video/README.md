@@ -1,6 +1,6 @@
 # The launch film: “It starts with one dot”
 
-A 50-second film for the launch of nawora.lk, in 16:9 and 9:16, 1080p at 60 frames a second. The finished files are in `launch/`.
+A 50-second film for the launch of nawora.lk, in 16:9 and 9:16, 1080p at 60 frames a second. `encode.sh` writes the finished files to `launch/`, which git ignores because of their size.
 
 The idea comes from the logo. Every screen is made of dots, every page is printed with dots, and the
 mark is an N made of dots with one in red. So everything in the film is made of dots, and the red one leads.
