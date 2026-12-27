@@ -1,7 +1,7 @@
 # The Nawora Media film
 
 A 58-second portrait film (1080 × 1920, 30 fps) for Reels, TikTok, Shorts and Stories:
-`social/nawora-media-film.mp4`. Everything in it is made here: the script, the pictures,
+`social/nawora-media-film.mp4` (cover image beside it). Everything in it is made here: the script, the pictures,
 the motion, the music and the sound effects. The voice is the Kokoro voice model.
 
 | Step | File | Makes |

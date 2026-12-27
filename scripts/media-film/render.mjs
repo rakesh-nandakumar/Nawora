@@ -17,7 +17,7 @@ if (WORKER === undefined) {
 	if (codes.some(Boolean) || missing.length) { console.error(`stopped: ${missing.length} frames missing`); process.exit(1); }
 	console.log(`frames done in ${((Date.now() - t0) / 60000).toFixed(1)} min`);
 	const out = resolve(repo, 'social/nawora-media-film.mp4'); mkdirSync(resolve(out, '..'), { recursive: true });
-	execFileSync('ffmpeg', ['-y', '-v', 'error', '-framerate', String(film.fps), '-i', `${dir}/%05d.png`, '-i', `${dir}/../mix.wav`, '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-profile:v', 'high', '-crf', '18', '-maxrate', '12M', '-bufsize', '24M', '-g', '60', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-t', String(film.end), '-movflags', '+faststart', out], { stdio: 'inherit' });
+	execFileSync('ffmpeg', ['-y', '-v', 'error', '-framerate', String(film.fps), '-i', `${dir}/%05d.png`, '-i', `${dir}/../mix.wav`, '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-profile:v', 'high', '-crf', '19', '-maxrate', '6500k', '-bufsize', '13M', '-g', '60', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-t', String(film.end), '-movflags', '+faststart', out], { stdio: 'inherit' });
 	console.log('wrote', out);
 } else {
 	const s = await serve(), b = await launch(), page = await open(b, s.url), redo = FROM !== undefined;
