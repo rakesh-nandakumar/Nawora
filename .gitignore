@@ -28,3 +28,6 @@ scripts/pitch/.build/
 
 # hero video render cache (scripts/hero-video)
 scripts/hero-video/.build/
+
+# reel render cache (scripts/reel)
+scripts/reel/.build/

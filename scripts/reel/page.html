@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#222}canvas{display:block}</style><canvas id="out"></canvas>
+<script type="module">
+import { createStage, W, H } from './stage.js';
+import { createFilm, FPS, DURATION } from './film.js';
+const font = new FontFace('Plex', 'url(/plex.ttf)', { weight: '500' }); document.fonts.add(await font.load());
+const data = await (await fetch('/glyphs.json')).json();
+const ink = Object.assign(document.createElement('canvas'), { width: W, height: H }), ctx = ink.getContext('2d', { willReadFrequently: true });
+const stage = createStage(document.getElementById('out')), film = createFilm(data, ctx);
+stage.setMask(film.seed(document.createElement('canvas')));
+const SHUTTER = 0.95; // of a frame
+window.frame = (f, most = 99) => {
+	const t0 = f / FPS, n = Math.min(most, film.samples(t0)); stage.begin(); let bloom = 0, vig = 0;
+	// the shutter never crosses a cut: every cut falls on a frame, and the moments stay inside it
+	for (let i = 0; i < n; i++) { const s = film.draw(Math.min(DURATION - 1e-4, t0 + ((i + 0.5) / n) * (SHUTTER / FPS))); bloom += s.bloom / n; vig += s.vig / n; stage.add(s, ink, 1 / n); }
+	stage.finish(f, bloom, vig);
+};
+window.send = async (f) => { window.frame(f); await fetch('/frame', { method: 'POST', body: stage.pixels() }); };
+window.ready = true;
+</script>
