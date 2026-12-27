@@ -28,3 +28,8 @@ scripts/pitch/.build/
 
 # hero video render cache (scripts/hero-video)
 scripts/hero-video/.build/
+
+# Website film render (scripts/website-film)
+scripts/website-film/.build/
+scripts/website-film/out/
+__pycache__/

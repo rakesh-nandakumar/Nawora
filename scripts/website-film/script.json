@@ -1,0 +1,30 @@
+{
+ "duration": 46.0,
+ "say": { "nˈawɔːɹə": "nəwˈɔːɹə", "ˈamə": "ˈʌmmɑː" },
+ "lines": [
+  { "id": "clicked",  "at": 0.45,  "text": "A hundred people clicked on this website." },
+  { "id": "out",      "at": 3.70,  "text": "Only one came out." },
+  { "id": "load",     "at": 7.00,  "text": "Some waited for it to load." },
+  { "id": "waiting",  "at": 9.25,  "text": "They're still waiting." },
+  { "id": "menu",     "at": 11.35, "text": "Some got lost in the menu." },
+  { "id": "review",   "at": 14.45, "text": "Some looked for a single review." },
+  { "id": "rest",     "at": 17.55, "text": "And the rest?" },
+  { "id": "popup",    "at": 19.35, "text": "Met the pop-up." },
+  { "id": "sale",     "at": 21.55, "text": "One sale." },
+  { "id": "amma",     "at": 23.05, "text": "Hello, darling!", "voice": "bf_emma", "speed": 0.92 },
+  { "id": "survivor", "at": 24.45, "text": "The only survivor was your amma." },
+  { "id": "clicks",   "at": 27.15, "text": "You don't need more clicks." },
+  { "id": "survive",  "at": 28.85, "text": "You need a website people survive." },
+  { "id": "lights",   "at": 31.15, "text": "Nawora turns the lights on." },
+  { "id": "fast",     "at": 33.08, "text": "Fast.", "from": "It is fast. Fast. Clear. Trusted. Good.", "part": 1, "speed": 1.0 },
+  { "id": "clear",    "at": 34.15, "text": "Clear." },
+  { "id": "trusted",  "at": 35.32, "text": "Trusted.", "from": "Fast. Clear. Trusted.", "part": 1, "speed": 0.95, "lang": "en-us" },
+  { "id": "nopop",    "at": 36.52, "text": "No pop-ups." },
+  { "id": "same",     "at": 37.95, "text": "Same clicks." },
+  { "id": "alive",    "at": 39.15, "text": "Everyone gets through." },
+  { "id": "brand",    "at": 42.20, "text": "Nawora.", "from": "Meet Nawora. Nawora. Good.", "part": 1, "speed": 1.0 },
+  { "id": "yours",    "at": 43.75, "text": "So, who's stuck in yours?" }
+ ],
+ "voice": "bm_george",
+ "speed": 1.04
+}
