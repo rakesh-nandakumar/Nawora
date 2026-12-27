@@ -1,5 +1,5 @@
 // A small offline renderer for the launch film. Everything on screen is made of spheres
-// (ray-cast impostors, so they are perfectly round at any size), flat panels and full-screen
+// (ray-cast impostors, so they are perfectly round at any size), solids cut from an outline, flat panels and full-screen
 // shaders. Each frame is the average of several sub-frames, each at its own instant, lens point,
 // sub-pixel offset and light position: that one trick gives real motion blur, depth of field,
 // soft shadows and anti-aliasing together.
@@ -35,6 +35,16 @@ const SPH_SF = `${V}
 flat in vec3 vC;flat in float vR;in vec3 vP;uniform mat4 uProj;out vec4 o;
 void main(){vec2 e=(vP.xy-vC.xy)/vR;float h=1.-dot(e,e);if(h<0.)discard;
  vec4 cp=uProj*vec4(vP.xy,vC.z+sqrt(h)*vR,1.);gl_FragDepth=clamp(cp.z*.5+.5,0.,1.);o=vec4(1.);}`;
+
+// A solid cut from an outline. While it is being printed it stops at uCut, and what shows through the opening is the fresh top layer.
+const SOL_V = `${V} layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;uniform mat4 uModel,uView,uProj;out vec3 vP;out vec3 vN;out float vY;
+void main(){vec4 v=uView*uModel*vec4(aP,1.);vP=v.xyz;vN=(uView*uModel*vec4(aN,0.)).xyz;vY=aP.y;gl_Position=uProj*v;}`;
+const SOL_F = `${V} in vec3 vP;in vec3 vN;in float vY;uniform vec3 uCol;uniform vec4 uCap,uCapC;uniform float uCut;
+layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
+void main(){if(vY>uCut)discard;vec3 p=vP,n=normalize(vN);o0=vec4(sqrt(uCol),0.);
+ if(!gl_FrontFacing){p=vP*(uCap.w/dot(uCap.xyz,vP));n=uCap.xyz;o0=vec4(sqrt(uCapC.rgb),.5+uCapC.a/16.);} // an inside wall: only seen through the opening
+ o1=vec4(n,-p.z);}`;
+const SOL_SF = `${V} in float vY;uniform float uCut;out vec4 o;void main(){if(vY>uCut)discard;o=vec4(1.);}`;
 
 const PAN_V = `${V} uniform mat4 uModel,uView,uProj;uniform vec4 uUV;out vec2 uv;out vec2 st;out vec3 vP;out vec3 vN;
 void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1);st=p;uv=mix(uUV.xy,uUV.zw,vec2(p.x,1.-p.y));
@@ -175,6 +185,28 @@ export class Engine {
 	/** One ball. rgb are linear 0..1; mat is 0 for glossy paint, up to 1 for metal; em > 0 makes it shine by that much instead. */
 	ball(x, y, z, r, c, mat = 0, em = 0) { if (this.n >= MAX || r <= 0) return; const i = this.n++ * 4, p = this.pos, k = this.col; p[i] = x; p[i + 1] = y; p[i + 2] = z; p[i + 3] = r; k[i] = Math.sqrt(Math.min(1, c[0])) * 255; k[i + 1] = Math.sqrt(Math.min(1, c[1])) * 255; k[i + 2] = Math.sqrt(Math.min(1, c[2])) * 255; k[i + 3] = em > 0 ? 129 + Math.min(7.9, em) / 16 * 254 : mat * 126; }
 	panel(p) { this.panels.push(p); }
+	/** A solid from flat outlines (counter-clockwise, y up): `depth` thick each way from the middle, every outside edge rounded by `r`. Build once, then draw with put(). */
+	solid(outlines, depth, r) {
+		const v = [], K = 7, ys = outlines.flat().map((p) => p[1]), y0 = Math.min(...ys), y1 = Math.max(...ys), tri = (...q) => { for (const [p, n] of q) v.push(...p, n[0], n[1] + .26 * (p[1] * 2 - y0 - y1) / (y1 - y0) * Math.abs(n[2]), n[2]); }; // the faces are lit as if they bulged a little, so they shade from top to bottom like a ball does
+		for (const o of outlines) {
+			const L = o.length, nrm = o.map((a, i) => { const b = o[(i + 1) % L], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; }), core = [], rim = [];
+			o.forEach((p, i) => { // the outline shrunk by r, and around each of its corners the directions that grow it back
+				const a = nrm[(i + L - 1) % L], b = nrm[i], k = 1 + a[0] * b[0] + a[1] * b[1], m = [(a[0] + b[0]) / k, (a[1] + b[1]) / k], c = [p[0] - m[0] * r, p[1] - m[1] * r]; core.push(c);
+				if (a[0] * b[1] - a[1] * b[0] > 0) { const a0 = Math.atan2(a[1], a[0]); let da = Math.atan2(b[1], b[0]) - a0; if (da < 0) da += 2 * Math.PI; for (let j = 0; j <= K; j++) { const n = [Math.cos(a0 + da * j / K), Math.sin(a0 + da * j / K)]; rim.push({ c, d: n, n }); } }
+				else rim.push({ c, d: m, n: a }, { c, d: m, n: b }); });
+			const prof = []; for (let j = 0; j <= K; j++) { const q = -Math.PI / 2 * (1 - j / K); prof.push([Math.cos(q), Math.sin(q), -depth + r]); } for (let j = 0; j <= K; j++) { const q = Math.PI / 2 * j / K; prof.push([Math.cos(q), Math.sin(q), depth - r]); }
+			const at = (g, [cs, sn, z]) => [[g.c[0] + g.d[0] * r * cs, g.c[1] + g.d[1] * r * cs, z + r * sn], [g.n[0] * cs, g.n[1] * cs, sn]];
+			rim.forEach((g, i) => { const h = rim[(i + 1) % rim.length]; for (let j = 0; j + 1 < prof.length; j++) { const A = at(g, prof[j]), B = at(h, prof[j]), C = at(h, prof[j + 1]), D = at(g, prof[j + 1]); tri(A, B, C, A, C, D); } });
+			const cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), left = core.map((_, i) => i); // the two faces, by clipping ears
+			while (left.length > 2) { const i = left.findIndex((_, q) => { const [a, b, c] = [-1, 0, 1].map((w) => core[left[(q + w + left.length) % left.length]]); return cr(a, b, c) > 1e-9 && !left.some((w) => { const p = core[w]; return p !== a && p !== b && p !== c && cr(a, b, p) >= 0 && cr(b, c, p) >= 0 && cr(c, a, p) >= 0; }); }); if (i < 0) throw new Error('outline crosses itself');
+				const [a, b, c] = [-1, 0, 1].map((w) => core[left[(i + w + left.length) % left.length]]); for (const [z, q] of [[depth, [a, b, c]], [-depth, [a, c, b]]]) tri(...q.map((p) => [[p[0], p[1], z], [0, 0, Math.sign(z)]])); left.splice(i, 1); }
+		}
+		const gl = this.gl, vao = gl.createVertexArray(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+		for (const i of [0, 1]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 24, i * 12); }
+		return { vao, n: v.length / 6 };
+	}
+	/** Draws a solid: m is its matrix, col linear rgb. Above height `cut` it is not printed yet; capC is [r, g, b, glow] of the fresh layer. */
+	put(solid, m, col, cut = 1e3, capC = [1, 1, 1, 1]) { this.solids.push({ solid, m, col, cut, capC }); }
 
 	/** Draws one frame: scene(t, eng) fills balls and panels and returns the look; called once per sub-frame. */
 	frame(scene, t, { shutter = 0.5 / 60, samples = 8 } = {}) {
@@ -184,7 +216,7 @@ export class Engine {
 		const N = samples;
 		for (let s = 0; s < N; s++) {
 			const ts = t + ((s + 0.5) / N) * shutter;
-			this.n = 0; this.panels = [];
+			this.n = 0; this.panels = []; this.solids = [];
 			look = scene(ts, this, s);
 			gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.BLEND);
 			const jx = halton(s + 1, 2) - 0.5, jy = halton(s + 1, 3) - 0.5;
@@ -211,11 +243,14 @@ export class Engine {
 				shM = mm(lp, lv);
 				gl.bindFramebuffer(gl.FRAMEBUFFER, this.sf); gl.viewport(0, 0, this.SH, this.SH); gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); gl.bindVertexArray(this.vao);
 				this.use(this.prog('shadow', SPH_V, SPH_SF), { uView: lv, uProj: lp, uOrtho: 1 }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.n);
+				for (const q of this.solids) { gl.bindVertexArray(q.solid.vao); this.use(this.prog('solidShadow', SOL_V, SOL_SF), { uModel: q.m, uView: lv, uProj: lp, uCut: q.cut }); gl.drawArrays(gl.TRIANGLES, 0, q.solid.n); }
 			}
 			gl.bindFramebuffer(gl.FRAMEBUFFER, this.gf); gl.viewport(0, 0, W, H); gl.enable(gl.DEPTH_TEST); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 			const pan = (p) => { gl.bindVertexArray(this.empty); this.use(this.prog('panel', PAN_V, PAN_F), { uModel: p.m, uView: view, uProj: proj, uUV: p.uv || [0, 0, 1, 1], uTex: p.tex, uCol: p.col || [1, 1, 1, 1], uMode: p.type ? 0 : 1, uAspect: p.aspect || 1, uRound: p.round ?? 0.02, uGain: p.gain ?? 1, uDots: 0 }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
 			for (const p of this.panels) if (!p.top) pan(p);
 			if (this.n) { gl.bindVertexArray(this.vao); this.use(this.prog('ball', SPH_V, SPH_F), { uView: view, uProj: proj, uOrtho: 0 }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.n); }
+			for (const q of this.solids) { const mv = mm(view, q.m), y = [mv[4], mv[5], mv[6]], n = norm(y), at = [0, 1, 2].map((i) => mv[4 + i] * q.cut + mv[12 + i]);
+				gl.bindVertexArray(q.solid.vao); this.use(this.prog('solid', SOL_V, SOL_F), { uModel: q.m, uView: view, uProj: proj, uCol: q.col, uCut: q.cut, uCap: [...n, dot(n, at)], uCapC: q.capC }); gl.drawArrays(gl.TRIANGLES, 0, q.solid.n); }
 			gl.depthFunc(gl.ALWAYS); for (const p of this.panels) if (p.top) pan(p); gl.depthFunc(gl.LESS);
 			const dv = L.dot[3] > 0 ? [0, 1, 2].map((i) => view[i] * L.dot[0] + view[4 + i] * L.dot[1] + view[8 + i] * L.dot[2] + view[12 + i]) : [0, 0, 1e4];
 			gl.enable(gl.BLEND); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE); gl.blendColor(0, 0, 0, 1 / N);

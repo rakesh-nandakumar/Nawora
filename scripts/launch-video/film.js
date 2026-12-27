@@ -60,9 +60,14 @@ export async function prepare(eng) {
 		n: Array.from({ length: N }, (_, i) => dots[i % dots.length]), // the balls fuse into the mark's own dots
 	};
 	// the three company marks as balls: [x, y, r, red]
+	const outlines = (d) => { const ls = []; let x = 0, y = 0; for (const [, c, a] of d.matchAll(/([MLHVZ])([^MLHVZ]*)/g)) { const n = (a.match(/-?\d*\.?\d+/g) || []).map(Number); if (c === 'Z') continue; if (c === 'M') ls.push([]); if (c === 'H') [x] = n; else if (c === 'V') [y] = n; else [x, y] = n; ls.at(-1).push([x, y]); }
+		const cr = (l, i) => { const [a, b, c] = [-1, 0, 1].map((k) => l[(i + k + l.length) % l.length]); return (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); };
+		return ls.map((l) => (l.reduce((s, [x, y], i) => { const [q, w] = l[(i + 1) % l.length]; return s + x * w - q * y; }, 0) > 0 ? l.reverse() : l)).map((l) => l.filter((_, i) => cr(l, i) < 0)); }; // counter-clockwise once y points up; the sliver of a notch the flat logo hides behind its dots would look like a crack in the round, so it is closed
 	const mark = async (f) => { const doc = new DOMParser().parseFromString(await (await fetch('brand/' + f)).text(), 'image/svg+xml'), o = []; const gy = /translate\(0 ([\d.]+)\)/.exec(doc.querySelector('g')?.getAttribute('transform') || '')?.[1] || 0;
 		for (const c of doc.querySelectorAll('circle')) { const a = (k) => +c.getAttribute(k); if (c.getAttribute('fill-opacity')) continue; const red = /^#(E1251B|D81836)/.test(c.getAttribute('fill') || ''); o.push([a('cx') / 10 - 5, 5 - (a('cy') + +gy) / 10, a('r') / 10, red]); }
-		for (const p of doc.querySelectorAll('path')) { const red = p.getAttribute('fill') === '#D81836', path = new Path2D(p.getAttribute('d')), c = new OffscreenCanvas(1, 1).getContext('2d'), g = red ? 1.9 : 2.38, r = red ? .12 : .14; for (let y = g / 2; y < 100; y += g) for (let x = g / 2; x < 100; x += g) if (c.isPointInPath(path, x, y)) o.push([x / 10 - 5, 5 - (y + +gy) / 10, r, red]); }
+		for (const p of doc.querySelectorAll('path')) { const red = p.getAttribute('fill') === '#D81836', path = new Path2D(p.getAttribute('d')), c = new OffscreenCanvas(1, 1).getContext('2d'), g = 1.9, r = .12;
+			if (!red) { o.solid = eng.solid(outlines(p.getAttribute('d')).map((l) => l.map(([x, y]) => [x / 10 - 5, 5 - (y + +gy) / 10])), .8, .3); continue; } // Printing's finished half: one solid, as deep as the row of balls it meets
+			for (let y = g / 2; y < 100; y += g) for (let x = g / 2; x < 100; x += g) if (c.isPointInPath(path, x, y)) o.push([x / 10 - 5, 5 - (y + +gy) / 10, r, red]); }
 		return o; };
 	D.marks = [await mark('nawora-symbol-on-dark.svg'), await mark('nawora-media-symbol-on-dark.svg'), await mark('nawora-printing-symbol-on-dark.svg')];
 
@@ -277,8 +282,9 @@ function jobs(t) {
 // ---------------------------------------------------------------- 10. three companies, one group (30.4 – 33.6 s)
 function trio(t, e) {
 	const u = t - B(19), merge = inExpo(seg(u, 2.3, 3.15)), sp = V(9.4, 0), sy = V(0, 6.2); const names = ['INNOVATIONS', 'MEDIA', 'PRINTING'];
-	D.marks.forEach((m, i) => { const st = i * BEAT, v = u - st; if (v < 0) return; const ox = (i - 1) * sp * (1 - merge), oy = (1 - i) * sy * (1 - merge) + V(1, 2.2), turn = (1 - outExpo(seg(v, 0, 1))) * 4.2 + .32 * Math.sin(u * 1.7 + i) + merge * 6, c = Math.cos(turn), s = Math.sin(turn), S = V(.72, .47) * (1 - merge * .9) * (1 + .05 * beatPulse(t));
+	D.marks.forEach((m, i) => { const st = i * BEAT, v = u - st; if (v < 0) return; const ox = (i - 1) * sp * (1 - merge), oy = (1 - i) * sy * (1 - merge) + V(1, 2.2), turn = (1 - outExpo(seg(v, 0, 1))) * 4.2 + (m.solid ? V(.2, .5) + .12 * Math.sin(u * 1.7 - 1) : .32 * Math.sin(u * 1.7 + i)) + merge * 6, c = Math.cos(turn), s = Math.sin(turn), S = V(.72, .47) * (1 - merge * .9) * (1 + .05 * beatPulse(t));
 		m.forEach(([x, y, r, red], n) => { const a = spring(v - hash(n + i * 50) * .16, 1.5, 6.5), h = hash(n * 3 + i) * 6.28, x1 = (x * a + Math.cos(h) * 9 * (1 - a)) * S, y1 = (y * a + Math.sin(h) * 9 * (1 - a)) * S, z1 = (1 - a) * 8 * hash(n + 2); e.ball(ox + x1 * c + z1 * s, oy + y1, -x1 * s + z1 * c, r * S * clamp(a * 1.4), red ? RED : WHITE, 0, red ? 1.5 : 0); });
+		if (m.solid) { const p = io(seg(v, .02, .62)), cut = mix(-5, .1, p); if (p > 0) e.put(m.solid, [S * c, 0, -S * s, 0, 0, S, 0, 0, S * s, 0, S * c, 0, ox, oy, 0, 1], WHITE, p < 1 ? cut : 1e3, [...RED, 3]); } // it prints upwards until it meets the dots
 		if (merge < .02) { const k = outExpo(seg(v, .15, .55)); const h = .78; say(names[i], [ox, oy - V(5.1, 3.1) - (1 - k) * 1, .5], h * k + .001, { wdth: 112, wght: 700, track: .06, col: mul(PAPER, .9) }); } });
 	if (u > 2.3) e.ball(0, V(1, 2.2), 0, 1.0 * sm(u, 2.6, 3.15), RED, 0, 3);
 	for (let j = 0; j < 46; j++) for (let i = 0; i < V(100, 60); i++) { const x = (i - V(50, 30)) * .7, z = 8 - j * .8, d = Math.hypot(x, z); e.ball(x, V(-6.3, -13) + .3 * Math.sin(d * .8 - t * 7) + .5 * Math.exp(-(((d - ((t / BEAT) % 1) * 22) / 1.5) ** 2)), z, .27, [.03, .03, .034]); }
