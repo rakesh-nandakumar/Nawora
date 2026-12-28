@@ -1,7 +1,0 @@
----
-/** A photo that develops through halftone dots. */
-export interface Props { src: string; alt: string; width: number; height: number; class?: string; eager?: boolean }
-const { src, alt, width, height, class: extra = '', eager = false } = Astro.props;
----
-
-<div class:list={['photo', extra]}><img src={src} alt={alt} width={width} height={height} loading={eager ? 'eager' : 'lazy'} decoding="async" /></div>

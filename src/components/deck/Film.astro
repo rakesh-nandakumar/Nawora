@@ -1,0 +1,21 @@
+---
+import films from '../../data/deck-films.json';
+
+/** A film that loops for as long as its slide is open. The still is its first frame, so nothing jumps when it starts. */
+export interface Props { name: string; class?: string }
+const { name, class: cls } = Astro.props;
+const film = (films as Record<string, { av1: string; h264: string; still: string }>)[name];
+if (!film && import.meta.env.PROD) throw new Error(`No film called "${name}": see scripts/deck-film/render.mjs`);
+---
+
+<div class:list={['film', cls]} aria-hidden="true">
+	{film && (
+		<>
+			<img src={film.still} alt="" width="1920" height="1080" loading="lazy" decoding="async" />
+			<video data-film muted loop playsinline disablepictureinpicture preload="none" tabindex="-1">
+				<source data-src={film.av1} type='video/mp4; codecs="av01.0.08M.10"' />
+				<source data-src={film.h264} type="video/mp4" />
+			</video>
+		</>
+	)}
+</div>

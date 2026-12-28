@@ -1,30 +1,16 @@
 ---
 import { COMPANIES, type CompanyKey } from '../../config/companies';
-import Slide from './Slide.astro';
-import LiveLogo from './LiveLogo.astro';
-import Headline from './Headline.astro';
+import Slide, { type Tone } from './Slide.astro';
 
-/** The company's logo, very large: the symbol is made by the live dots, the name is the logo file itself. */
-export interface Props { company: CompanyKey; line: string; intro: string; also?: CompanyKey }
-const { company, line, intro, also } = Astro.props;
-const second = also && COMPANIES[also];
+export interface Props { company: CompanyKey; also?: CompanyKey; tone: Tone; film: string; logo: string; line: string }
+const { company, also, tone, film, logo, line } = Astro.props;
 ---
 
-<Slide id="cover" title="Welcome" quiet="left" ambient={1.1} class="cover">
-	<p class="cover__for lead" data-in>
-		<span data-client-line hidden>Prepared for <strong data-client></strong></span>
-		<span data-no-client>{intro}</span>
-	</p>
-	<LiveLogo company={company} class="cover__logo" />
-	{second && (
-		<p class="cover__also" data-in>
-			<span>with</span>
-			<img src={second.logo.onDark} alt={second.name} width="543" height="102" />
-		</p>
-	)}
-	<Headline as="h1" text={line} dot={false} class="cover__line" />
-	<p class="cover__hint" data-in>
-		<span class="only-mouse">Press <kbd>→</kbd> to begin</span>
-		<span class="only-touch">Swipe to begin</span>
-	</p>
+<Slide id="cover" title="Welcome" tone={tone} film={film}>
+	<div class="copy cover">
+		<h1 data-in><img src={logo} alt={COMPANIES[company].name} width="543" height="102" /></h1>
+		{also && <p class="cover__also" data-in>with <img src={COMPANIES[also].logo.onDark} alt={COMPANIES[also].name} width="543" height="102" /></p>}
+		<p class="cover__line" data-in>{line}</p>
+		<p class="cover__for" data-in><span data-no-client>Business proposal</span><span data-client-line hidden>Proposal for <b data-client></b></span></p>
+	</div>
 </Slide>

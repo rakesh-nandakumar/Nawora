@@ -1,0 +1,27 @@
+---
+import { COMPANIES, type CompanyKey } from '../../config/companies';
+import Slide from './Slide.astro';
+
+/** Who we are: the Group, this deck's company first. */
+export interface Props { order: CompanyKey[] }
+const { order } = Astro.props;
+const does: Record<CompanyKey, string> = {
+	innovations: 'Software, websites, business systems, AI and cybersecurity',
+	media: 'Social media, advertising, search and branding',
+	printing: 'Stationery, signage, packaging and invitations',
+};
+---
+
+<Slide id="who-we-are" title="Who we are" tone="white" class="panel panel--photo">
+	<div class="photo"><img src="/images/uploads/2026/10/software-development-team.webp" alt="Software team at work together" loading="lazy" decoding="async" /></div>
+	<div class="panel__main">
+		<h2 data-in>One Sri Lankan group, three companies</h2>
+		<p class="lead" data-in>We started in 2023 with software. Our clients then asked us to run their marketing and their print, so we built a company for each.</p>
+		<ul class="group" role="list">
+			{order.map((key) => (
+				<li data-in><img src={COMPANIES[key].logo.onLight} alt={COMPANIES[key].name} width="543" height="102" loading="lazy" /><p>{does[key]}</p></li>
+			))}
+		</ul>
+		<p class="group__lead" data-in>Led by <b>Rakesh Nandakumar</b>, Founder, Managing Director and CEO</p>
+	</div>
+</Slide>

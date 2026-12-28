@@ -217,10 +217,18 @@ Two full-screen proposals for client meetings. They are not linked from the site
 
 - **For a client:** add `?for=Client+Name` and the first and last slides are addressed to them.
 - **Straight to a slide:** add its id, e.g. `/slide/innovations/#printing`.
-- **Keys:** arrows, space or a clicker to move; `F` full screen; `I` all slides. On a phone, swipe.
-- **Client logos:** one list for both, `src/data/deck-clients.ts`. While it is empty, the slide shows sectors instead.
-- **Words and slides:** `src/pages/slide/`; shared slides in `src/components/deck/`.
-- **The dots:** `src/scripts/deck/shapes.ts` holds the shapes; a slide asks for one with `data-field="name"`.
+- **Keys:** arrows, space or a clicker to move; `F` full screen; `I` all slides. On a phone, swipe; held upright, it asks to be turned.
+- **As a PDF:** print the page (Ctrl+P, save as PDF). Each slide becomes one page.
+- **Client logos:** one list for both, `src/data/deck-clients.ts`. While it is empty, the slide shows the sectors served instead.
+- **Words and slides:** `src/pages/slide/`; slide layouts in `src/components/deck/`; colours and type in `src/styles/deck.css`.
+
+**The films.** The moving pictures are six-second loops made in 3D and saved as video in `public/video/deck/`, listed in `src/data/deck-films.json`. The page only plays them, so it stays smooth. The scenes are in `scripts/deck-film/films.py` and everything shown on a screen or on paper in them is in `scripts/deck-film/screens.html`. To change one, install Blender 4.5 and ffmpeg, then:
+
+```
+BLENDER=/path/to/blender FFMPEG=/path/to/ffmpeg node scripts/deck-film/render.mjs /path/to/work-folder erp pos
+```
+
+Leave out the names to make all of them. Finished frames in the work folder are reused, so empty that film's frames after changing its scene.
 
 ## Editing content
 

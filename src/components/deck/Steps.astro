@@ -1,18 +1,14 @@
 ---
-import Slide from './Slide.astro';
-import Headline from './Headline.astro';
+import Slide, { type Tone } from './Slide.astro';
 
-/** How the work runs, as a line the dots travel along. */
-export interface Props { headline: string; steps: Array<[name: string, detail: string]> }
-const { headline, steps } = Astro.props;
+/** How the work runs. In the film a ball goes from step to step, under the words. */
+export interface Props { headline: string; tone: Tone; film: string; steps: Array<[name: string, detail: string]> }
+const { headline, tone, film, steps } = Astro.props;
 ---
 
-<Slide id="how-it-runs" title="How it runs" quiet="all" class="steps">
-	<Headline text={headline} dot={false} />
-	<div class="steps__path" data-field="path">
-		{steps.map(() => <i data-slot></i>)}
-	</div>
-	<ol class="steps__list" role="list">
-		{steps.map(([name, detail]) => <li data-in><h3>{name}</h3><p>{detail}</p></li>)}
+<Slide id="how-it-runs" title="How it runs" tone={tone} film={film} class="steps">
+	<h2 data-in>{headline}</h2>
+	<ol role="list">
+		{steps.map(([name, detail], i) => <li data-in><h3>{i + 1}. {name}</h3><p>{detail}</p></li>)}
 	</ol>
 </Slide>

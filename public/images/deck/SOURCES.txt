@@ -10,4 +10,3 @@ dish-black-plate  https://www.pexels.com/photo/14702296/
 dish-fries        https://www.pexels.com/photo/1640772/
 dishes-table      https://www.pexels.com/photo/6605903/
 product-set       https://www.pexels.com/photo/40897051/
-phone-night       https://www.pexels.com/photo/28704057/

@@ -3,7 +3,6 @@
  * A full-screen presentation. Not linked from the site, not in the sitemap, not indexed:
  * people reach it by typing the address.
  */
-import fs from 'node:fs';
 import '../styles/deck.css';
 import type { Company } from '../config/companies';
 
@@ -12,23 +11,10 @@ export interface Props {
 	company: Company;
 	/** id, title: in the order of the slides. */
 	slides: Array<[id: string, title: string]>;
+	/** One-colour logo for red slides. */
+	mono: string;
 }
-const { title, company, slides } = Astro.props;
-
-/** The dots of the real logo files, so the animated marks always match them. */
-const num = (s: string, name: string) => Number(new RegExp(`\\b${name}="([^"]+)"`).exec(s)?.[1] ?? 1);
-const dotsOf = (file: string) =>
-	[...fs.readFileSync(`public/brand/${file}`, 'utf8').matchAll(/<circle[^>]*>/g)]
-		.map(([c]) => ({ red: /fill="#(E1251B|D81836)"/.test(c), dot: [num(c, 'cx'), num(c, 'cy'), num(c, 'r'), num(c, 'fill-opacity')] }))
-		.filter((d) => !d.red)
-		.map((d) => d.dot);
-const world = [...fs.readFileSync('public/images/world-dots.svg', 'utf8').matchAll(/M([\d.]+) ([\d.]+)a/g)].map((m) => [Math.round(+m[1]! + 2.5), Math.round(+m[2]!)]);
-const marks = {
-	innovations: dotsOf('nawora-symbol-on-dark.svg'),
-	media: dotsOf('nawora-media-symbol-on-dark.svg'),
-	printing: dotsOf('nawora-printing-symbol-on-dark.svg'),
-	world,
-};
+const { title, company, slides, mono } = Astro.props;
 ---
 
 <!doctype html>
@@ -38,11 +24,11 @@ const marks = {
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<title>{title}</title>
 		<meta name="robots" content="noindex, nofollow" />
-		<meta name="theme-color" content="#0B0B0B" />
+		<meta name="theme-color" content="#050B1C" />
 		<link rel="icon" href="/favicon.ico" sizes="48x48" />
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-		<link rel="preload" href="/fonts/archivo-display-latin.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin />
 		<script is:inline>
 			// One rem is a 90th of the slide's height, so a slide keeps its layout on any screen.
 			// Phones get a smaller sheet (116 x 56), which makes everything on it larger.
@@ -54,6 +40,7 @@ const marks = {
 					if (root.classList.contains('is-turned') && matchMedia('(orientation: portrait) and (pointer: coarse)').matches) { var s = w; w = h; h = s; }
 					var compact = h < 540;
 					root.classList.toggle('is-compact', compact);
+					root.classList.toggle('is-tall', w / h < 1.55);
 					root.style.setProperty('--sw', w + 'px');
 					root.style.setProperty('--sh', h + 'px');
 					root.style.fontSize = Math.min(w / (compact ? 116 : 160), h / (compact ? 56 : 90)) + 'px';
@@ -64,50 +51,43 @@ const marks = {
 	</head>
 
 	<body>
-		<div class="deck" data-deck data-theme="ink" data-company={company.key}>
-			<div class="deck__bg" data-bg></div>
-			<canvas class="deck__dots" data-dots aria-hidden="true"></canvas>
+		<div class="deck" data-deck data-company={company.key}>
 			<main class="deck__slides">
 				<slot />
 			</main>
 
+			<div class="brand" aria-hidden="true">
+				<img class="brand__dark" src={company.logo.onDark} alt="" width="543" height="102" />
+				<img class="brand__light" src={company.logo.onLight} alt="" width="543" height="102" />
+				<img class="brand__mono" src={mono} alt="" width="543" height="102" />
+			</div>
+
 			<nav class="bar" aria-label="Presentation">
-				<div class="bar__logos">
-					<img class="on-dark" src={company.logo.onDark} alt={company.name} width="150" height="28" />
-					<img class="on-light" src={company.logo.onLight} alt="" width="150" height="28" />
-				</div>
-				<ol class="bar__ticks" role="list">
-					{slides.map(([, name], i) => (
-						<li><button type="button" data-go={i} aria-label={`Slide ${i + 1}: ${name}`}><span>{name}</span></button></li>
-					))}
-				</ol>
-				<div class="bar__tools">
-					<button type="button" class="bar__where" data-open-index aria-label="All slides" title="All slides (I)">
-						<span data-title aria-live="polite"></span><b><span data-now>1</span>/{slides.length}</b>
-					</button>
-					<button type="button" data-prev aria-label="Previous slide" title="Previous (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
-					<button type="button" data-next aria-label="Next slide" title="Next (→)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
-					<button type="button" data-full aria-pressed="false" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg></button>
-				</div>
+				<button type="button" class="bar__where" data-open-index aria-label="All slides">
+					<span data-where aria-live="polite"></span><b><span data-now>1</span> / {slides.length}</b>
+				</button>
+				<button type="button" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+				<button type="button" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+				<button type="button" data-full aria-pressed="false" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg></button>
 			</nav>
+			<div class="progress" aria-hidden="true"><i></i></div>
 
 			<dialog class="index" data-index aria-label="All slides">
 				<ol role="list">
 					{slides.map(([, name], i) => <li><button type="button" data-go={i}><i>{i + 1}</i>{name}</button></li>)}
 				</ol>
-				<form method="dialog"><button class="index__close" aria-label="Close">Close</button></form>
+				<form method="dialog"><button class="index__close">Close</button></form>
 			</dialog>
 		</div>
 
 		<div class="gate" data-gate hidden role="dialog" aria-labelledby="gate-title">
-			<img src={company.logo.onDark} alt={company.name} width="220" height="42" />
-			<div class="gate__phone" aria-hidden="true"><i></i></div>
+			<img src={company.logo.onDark} alt={company.name} width="543" height="102" />
+			<div class="gate__phone" aria-hidden="true"></div>
 			<h2 id="gate-title">Turn your phone sideways</h2>
-			<p>This presentation is made for a wide screen.</p>
+			<p>This proposal is made for a wide screen.</p>
 			<button type="button" data-turn>Turn it for me</button>
 		</div>
 
-		<script type="application/json" id="deck-marks" is:inline set:html={JSON.stringify(marks)} />
 		<script>
 			import '../scripts/deck/deck.ts';
 		</script>

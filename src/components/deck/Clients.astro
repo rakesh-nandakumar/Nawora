@@ -1,27 +1,48 @@
 ---
 import { DECK_CLIENTS, DECK_SECTORS } from '../../data/deck-clients';
 import Slide from './Slide.astro';
-import Headline from './Headline.astro';
 
-/** One wall for both decks. The list is in src/data/deck-clients.ts. */
+/** One wall for both decks, always moving. The list is in src/data/deck-clients.ts. */
 const ready = DECK_CLIENTS.length > 0;
-const items = ready ? DECK_CLIENTS : DECK_SECTORS.map((name) => ({ name, logo: undefined }));
-// Near-square tiles, choosing the number of columns that leaves the fewest gaps in the last row.
-const ideal = Math.max(3, Math.min(10, Math.round(Math.sqrt(items.length * 1.6))));
-const gaps = (c: number) => Math.ceil(items.length / c) * c - items.length;
-const cols = [ideal, ideal + 1, ideal - 1, ideal + 2].filter((c) => c >= 3).sort((a, b) => gaps(a) - gaps(b))[0]!;
+/** Enough copies to fill a wide screen, however short the list is. */
+const fill = <T,>(items: T[], least: number) => Array.from({ length: Math.ceil(least / Math.max(1, items.length)) }, () => items).flat();
+const half = Math.ceil(DECK_CLIENTS.length / 2);
+const rows = ready ? (DECK_CLIENTS.length > 7 ? [DECK_CLIENTS.slice(0, half), DECK_CLIENTS.slice(half)] : [DECK_CLIENTS]) : [];
 ---
 
-<Slide id="clients" title="Our clients" theme="paper" quiet="all" class="clients">
+<Slide id="clients" title="Our clients" tone="white" class="clients">
 	<div class="clients__top">
-		<Headline text={ready ? 'The people|we work for' : 'Businesses like|yours trust us'} />
+		<h2 data-in>{ready ? 'Companies we work for' : 'Who we work with'}</h2>
 		<p class="lead" data-in>More than 100 clients in over 20 industries, in Sri Lanka and abroad.</p>
 	</div>
-	<ul class:list={['clients__wall', { 'is-names': !ready }]} style={`--cols:${cols};--rows:${Math.ceil(items.length / cols)}`} role="list">
-		{items.map((c, i) => (
-			<li style={`--n:${i}`}>
-				{c.logo ? <img src={c.logo} alt={c.name} width="240" height="120" loading="lazy" decoding="async" /> : <span>{c.name}</span>}
-			</li>
-		))}
-	</ul>
+	{ready ? (
+		<div class="walls" data-in>
+			{rows.map((row, r) => {
+				const line = fill(row, 8);
+				return (
+					<div class:list={['wall', { 'wall--back': r % 2 }]} style={`--n:${line.length}`}>
+						{[0, 1].map((copy) => (
+							<ul role="list" aria-hidden={copy ? 'true' : undefined}>
+								{line.map((c, i) => (
+									<li class="logo" aria-hidden={i >= row.length ? 'true' : undefined}>
+										{c.logo ? <img src={c.logo} alt={c.name} loading="lazy" decoding="async" /> : <span>{c.name}</span>}
+									</li>
+								))}
+							</ul>
+						))}
+					</div>
+				);
+			})}
+		</div>
+	) : (
+		<div class="walls" data-in>
+			<div class="wall wall--photos" style={`--n:${DECK_SECTORS.length}`}>
+				{[0, 1].map((copy) => (
+					<ul role="list" aria-hidden={copy ? 'true' : undefined}>
+						{DECK_SECTORS.map((s) => <li class="sector"><img src={s.photo} alt="" loading="lazy" decoding="async" /><span>{s.name}</span></li>)}
+					</ul>
+				))}
+			</div>
+		</div>
+	)}
 </Slide>

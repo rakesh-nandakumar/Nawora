@@ -1,218 +1,171 @@
 ---
 import DeckLayout from '../../layouts/DeckLayout.astro';
 import Slide from '../../components/deck/Slide.astro';
-import Headline from '../../components/deck/Headline.astro';
-import Photo from '../../components/deck/Photo.astro';
 import Cover from '../../components/deck/Cover.astro';
-import Who from '../../components/deck/Who.astro';
-import Proof from '../../components/deck/Proof.astro';
-import Cycle from '../../components/deck/Cycle.astro';
-import Steps from '../../components/deck/Steps.astro';
-import Promises from '../../components/deck/Promises.astro';
+import Offer from '../../components/deck/Offer.astro';
+import Versus from '../../components/deck/Versus.astro';
+import Group from '../../components/deck/Group.astro';
+import Record from '../../components/deck/Record.astro';
 import Clients from '../../components/deck/Clients.astro';
-import Reach from '../../components/deck/Reach.astro';
+import Steps from '../../components/deck/Steps.astro';
 import Close from '../../components/deck/Close.astro';
 import { COMPANIES } from '../../config/companies';
-import { SITE } from '../../config/site';
 import { MARKETING_PACKAGES } from '../../data/marketing-packages';
 
-const up = '/images/uploads/2026/10/';
-const ins = '/images/insights/';
-const pic = '/images/deck/';
-
-/** In the order they appear below. */
+/** In the order they appear below: problem and solutions, prices, why us, who we are, how to start. */
 const slides: Array<[string, string]> = [
 	['cover', 'Welcome'],
-	['who-we-are', 'Who we are'],
-	['results', 'Our record'],
-	['one-swipe', 'One swipe'],
-	['services', 'What we do'],
+	['the-problem', 'The problem'],
+	['the-solution', 'The solution'],
 	['social', 'Social media'],
-	['production', 'Creative production'],
-	['ads-and-search', 'Ads and search'],
+	['production', 'Photo, video and design'],
+	['ads', 'Paid advertising'],
+	['search', 'Google and AI search'],
 	['branding', 'Branding'],
 	['leads', 'Leads'],
 	['packages', 'Packages'],
-	['how-it-runs', 'How it runs'],
-	['our-word', 'Our word'],
+	['why-nawora', 'Why Nawora'],
+	['who-we-are', 'Who we are'],
+	['our-record', 'Our record'],
 	['clients', 'Our clients'],
-	['reach', 'Where we work'],
+	['how-it-runs', 'How it runs'],
 	['next-step', 'Next step'],
 ];
 
-const services = [
-	{ name: 'Social media management', text: 'Facebook, Instagram and TikTok, planned, posted and looked after.', src: `${pic}phone-night.webp`, alt: 'Hands scrolling a photo feed on a phone', w: 900, h: 1125 },
-	{ name: 'Content & creative', text: 'Posters, reels, ad creative, photography, video and podcasts.', src: `${pic}product-shoot.webp`, alt: 'Photographer shooting a product between two studio lights', w: 1400, h: 935 },
-	{ name: 'Paid advertising', text: 'Google, Facebook and Instagram campaigns, managed for return.', src: `${ins}weekly-ecommerce-reports.webp`, alt: 'Laptop showing campaign charts', w: 1200, h: 675 },
-	{ name: 'Google & AI search', text: 'SEO that helps people find you on Google and in AI answers.', src: `${ins}online-member-registration-payment-workflow.webp`, alt: 'Person browsing a website on a laptop', w: 1200, h: 675 },
-	{ name: 'Branding & identity', text: 'Strategy, logo and guidelines, carried through to print.', src: `${up}branded-packaging-and-stationery.webp`, alt: 'Branded boxes and stationery laid out together', w: 1536, h: 1024 },
-	{ name: 'Conversion & tracking', text: 'Better landing pages, and reports that tie spend to sales.', src: `${up}company-website-design-review.webp`, alt: 'Designer and business owner reviewing a web page on a monitor', w: 1376, h: 768 },
-];
-
-const social = [
-	{ name: 'Plan', text: 'A content calendar each month, matched to your offers and seasons.', status: 'Planned', src: `${pic}dish-fries.webp`, alt: 'Loaded fries on a wooden board, photographed from above', w: 900, h: 900 },
-	{ name: 'Create', text: 'Posts, reels, captions and hashtags from our own creative team.', status: 'In design', src: `${pic}dish-black-plate.webp`, alt: 'Plated dish on a black plate', w: 900, h: 900 },
-	{ name: 'Approve', text: 'You see every post first. Nothing is published without your yes.', status: 'Waiting for you', src: `${pic}dishes-table.webp`, alt: 'Table of dishes photographed from above', w: 900, h: 1125 },
-	{ name: 'Publish', text: 'Facebook, Instagram and TikTok kept active, with a report each month.', status: 'Published', src: `${pic}creator.webp`, alt: 'Creator filming himself with a ring light', w: 900, h: 1125 },
-];
-
+const pic = '/images/deck/';
 const reel = [
-	{ name: 'Product photography', src: `${pic}product-shoot.webp`, alt: 'Photographer shooting a product between two studio lights', w: 1400, h: 935 },
-	{ name: 'Reels', src: `${pic}gimbal.webp`, alt: 'Videographer filming with a camera on a gimbal', w: 900, h: 1125 },
-	{ name: 'Podcasts', src: `${pic}podcast-camera.webp`, alt: 'Two people recording a podcast, seen behind the camera', w: 1400, h: 935 },
-	{ name: 'Ad creative', src: `${pic}product-set.webp`, alt: 'Product set with coloured paper and lights', w: 900, h: 1125 },
-	{ name: 'Creator videos', src: `${pic}ring-light.webp`, alt: 'Creator recording herself on a phone inside a ring light', w: 1400, h: 935 },
+	{ src: `${pic}product-shoot.webp`, alt: 'Photographer shooting a product between two studio lights', w: 1400, h: 935 },
+	{ src: `${pic}gimbal.webp`, alt: 'Videographer filming with a camera on a gimbal', w: 900, h: 1125 },
+	{ src: `${pic}podcast-camera.webp`, alt: 'Two people recording a podcast, seen behind the camera', w: 1400, h: 935 },
+	{ src: `${pic}product-set.webp`, alt: 'Product set with coloured paper and lights', w: 900, h: 1125 },
+	{ src: `${pic}ring-light.webp`, alt: 'Creator recording herself on a phone inside a ring light', w: 1400, h: 935 },
+	{ src: `${pic}creator.webp`, alt: 'Creator filming himself with a ring light', w: 900, h: 1125 },
 ];
 ---
 
-<DeckLayout title="Nawora Media: our proposal" company={COMPANIES.media} slides={slides}>
-	<Cover company="media" line="Made to stop the scroll" intro="What we do, and how we would do it for you" />
+<DeckLayout title="Nawora Media: business proposal" company={COMPANIES.media} slides={slides} mono="/brand/nawora-media-logo-mono-white.svg">
+	<Cover company="media" tone="red" film="mcover" logo="/brand/nawora-media-logo-mono-white.svg" line="Social media, advertising and branding that bring you customers" />
 
-	<Who headline="Clients trusted our systems.|Then they gave us their story" order={['media', 'innovations', 'printing']}>
-		<p>Businesses that ran on Nawora software did not want their name in unfamiliar hands. They asked us to run their social media, and Nawora Media was born.</p>
-	</Who>
-
-	<Proof />
-
-	<Slide id="one-swipe" title="One swipe" quiet="all" class="swipe">
-		<div class="swipe__text">
-			<Headline text="You get|one swipe" dot={false} />
-			<p class="lead" data-in>People choose to stop or keep going before they read a word. We make the thing they stop for.</p>
-		</div>
-		<div class="swipe__stream" data-field="rush"></div>
-	</Slide>
-
-	<Slide id="services" title="What we do" theme="paper" quiet="all" class="listing">
-		<Headline text="What we do" />
-		<Cycle items={services} />
-	</Slide>
-
-	<Slide id="social" title="Social media" quiet="all" class="social">
-		<Headline text="Nothing goes out|until you say yes" />
-		<div class="social__cycle" data-cycle="3400">
-			<ol class="social__steps" role="list">
-				{social.map((s) => <li data-in><button type="button" data-pick><b>{s.name}</b><span>{s.text}</span></button></li>)}
-			</ol>
-			<div class="phone" data-in>
-				<div class="phone__screen">
-					<div class="phone__top"><i></i><b data-no-client>Your brand</b><b data-client-line hidden><span data-client></span></b></div>
-					{social.map((s) => (
-						<div class="phone__post" data-pane>
-							<img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" decoding="async" />
-							<span>{s.status}</span>
-						</div>
-					))}
-					<div class="phone__foot" aria-hidden="true">
-						<svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.500 15.400 12 20 12 20z" /></svg>
-						<svg viewBox="0 0 24 24"><path d="M20 11.500a8 8 0 0 1-11.700 7.100L4 20l1.400-4.200A8 8 0 1 1 20 11.500z" /></svg>
-						<svg viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z" /></svg>
-					</div>
-				</div>
-			</div>
+	<Slide id="the-problem" title="The problem" tone="wine" film="mproblem">
+		<div class="copy">
+			<h2 data-in>People are asking, and nobody replies</h2>
+			<ul class="pains" role="list">
+				<li data-in>The page goes quiet for weeks at a time</li>
+				<li data-in>Money goes into boosting posts, with no idea what it brought in</li>
+				<li data-in>Messages and comments are missed after hours</li>
+				<li data-in>Every designer makes the brand look different</li>
+			</ul>
 		</div>
 	</Slide>
 
-	<Slide id="production" title="Creative production" theme="paper" quiet="all" class="production">
-		<div class="production__top">
-			<Headline text="One team for the photo,|the reel and the poster" />
-			<p class="lead" data-in>Planned as one campaign, and backed by an AI studio when you need more, faster.</p>
+	<Slide id="the-solution" title="The solution" tone="pink" film="mring">
+		<div class="copy">
+			<h2 data-in>One team runs your marketing</h2>
+			<p class="lead" data-in>We plan the month, make the content, run the ads and follow up the enquiries. You approve the work and see what it brought in.</p>
 		</div>
-		<div class="film" data-in>
-			<div class="film__track">
+	</Slide>
+
+	<Offer
+		id="social" name="Social media management" title="Social media" tone="red" film="msocial"
+		problem="You post when someone has time, so people forget you."
+		solution="A full month planned, designed, approved by you and published on time."
+		points={['Facebook, Instagram and TikTok', 'Posts, reels, captions and hashtags', 'Comments and messages looked after', 'A clear report every month']}
+	/>
+
+	<Slide id="production" title="Photo, video and design" tone="white" class="reel">
+		<div class="reel__top">
+			<h2 data-in>Photo, video and design in one place</h2>
+			<p class="lead" data-in>Product shoots, reels, podcasts, posters and ad creative, planned together so everything looks like you. An AI studio adds more when you need it fast.</p>
+		</div>
+		<div class="walls" data-in>
+			<div class="wall" style="--n:8">
 				{[0, 1].map((copy) => (
-					<ul class="film__set" role="list" aria-hidden={copy ? 'true' : undefined}>
-						{reel.map((r) => (
-							<li style={`--ratio:${r.w / r.h}`}><img src={r.src} alt={copy ? '' : r.alt} width={r.w} height={r.h} loading="lazy" decoding="async" /><span>{r.name}</span></li>
-						))}
+					<ul role="list" aria-hidden={copy ? 'true' : undefined}>
+						{reel.map((r) => <li class="shot" style={`aspect-ratio:${r.w}/${r.h}`}><img src={r.src} alt={copy ? '' : r.alt} width={r.w} height={r.h} loading="lazy" decoding="async" /></li>)}
 					</ul>
 				))}
 			</div>
 		</div>
 	</Slide>
 
-	<Slide id="ads-and-search" title="Ads and search" quiet="all" class="curves">
-		<Headline text="Ads bring enquiries now.|Search keeps them coming" />
-		<div class="curves__pair">
-			<div>
-				<div class="curves__plot" data-field="bars" data-curve="ads"></div>
-				<h3 data-in>Paid ads</h3>
-				<p data-in>Enquiries as soon as campaigns go live. They stop when the spend stops.</p>
-			</div>
-			<div>
-				<div class="curves__plot" data-field="bars" data-curve="seo"></div>
-				<h3 data-in>Search (SEO)</h3>
-				<p data-in>Builds over months, and lasts after the work slows. Nothing to pay per click.</p>
-			</div>
-		</div>
-		<p class="curves__note" data-in>Shapes show the pattern, not client results. Most businesses run both.</p>
-	</Slide>
+	<Offer
+		id="ads" name="Paid advertising" tone="pink" film="mads"
+		problem="Boosted posts collect likes, and sales stay the same."
+		solution="Campaigns aimed at people ready to buy, with spend moved to what works."
+		points={['Google, Facebook and Instagram ads', 'Audience targeting and retargeting', 'Every enquiry tracked back to its ad', 'You pay Google and Meta directly']}
+	/>
 
-	<Slide id="branding" title="Branding" theme="paper" quiet="all" class="split split--flip">
-		<div class="split__text">
-			<Headline text="One look, from|screen to signboard" />
-			<ul class="points" role="list">
-				<li data-in><h3>Strategy</h3><p>Who you are for and what you stand for, agreed before any design.</p></li>
-				<li data-in><h3>Logo and identity</h3><p>Logo, colour and type, designed as one system.</p></li>
-				<li data-in><h3>Guidelines</h3><p>A practical guide your staff and suppliers can follow.</p></li>
-				<li data-in><h3>In print, too</h3><p>Nawora Printing makes the cards, boxes and signs, so colours match.</p></li>
-			</ul>
-		</div>
-		<Photo class="split__photo" src={`${up}branded-packaging-and-stationery.webp`} alt="Branded boxes and stationery laid out together" width={1536} height={1024} />
-	</Slide>
+	<Offer
+		id="search" name="Google and AI search" tone="red" film="msearch"
+		problem="People search for what you sell, and a competitor comes up."
+		solution="We build your pages and profiles so Google and AI assistants can find and quote you."
+		points={['Keyword research and on-page work', 'Google Business Profile and local search', 'Technical fixes by our own developers', 'Content written to answer real questions']}
+	/>
 
-	<Slide id="leads" title="Leads" quiet="all" class="leads">
-		<div class="leads__top">
-			<Headline text="Every enquiry gets|a name and a follow-up" />
-			<p class="lead" data-in>Messages from your ads, pages and website land in Nawora CRM, so none of them is forgotten.</p>
-		</div>
-		<div class="leads__funnel" data-field="funnel"></div>
-		<ol class="points points--four" role="list">
-			<li data-in><h3>Message</h3><p>WhatsApp, lead form or website.</p></li>
-			<li data-in><h3>Lead</h3><p>Saved with the whole conversation.</p></li>
-			<li data-in><h3>Owner</h3><p>One person responsible, with reminders.</p></li>
-			<li data-in><h3>Sale</h3><p>Quotation accepted, invoice raised.</p></li>
-		</ol>
-	</Slide>
+	<Offer
+		id="branding" name="Branding and identity" title="Branding" tone="pink" film="mbrand"
+		problem="Your logo, page, shop sign and packaging look like four companies."
+		solution="One identity, designed as a set and carried through to print."
+		points={['Brand strategy, name and message', 'Logo, colours and type', 'A guide your staff and suppliers can follow', 'Printed by Nawora Printing, so colours match']}
+	/>
 
-	<Slide id="packages" title="Packages" theme="paper" quiet="all" class="packs">
+	<Offer
+		id="leads" name="Leads that get an answer" title="Leads" tone="wine" film="mleads"
+		problem="An ad brings a message, and nobody follows it up."
+		solution="Every enquiry is saved in Nawora CRM with an owner and a reminder."
+		points={['WhatsApp, social media and website in one list', 'The whole conversation kept with the lead', 'Quotation, invoice and payment on the same record']}
+	/>
+
+	<Slide id="packages" title="Packages" tone="red" class="packs">
 		<div class="packs__top">
-			<Headline text="Monthly packages" />
-			<p class="lead" data-in>Or a custom plan, priced for exactly what you need. Ad spend is separate, and paid directly by you.</p>
+			<h2 data-in>Monthly packages</h2>
+			<p class="lead" data-in>Or a custom plan priced for exactly what you need. Ad spend is separate, and you pay it directly to the platform.</p>
 		</div>
 		<ul class="packs__list" role="list">
 			{MARKETING_PACKAGES.map((p) => (
-				<li data-in>
+				<li class="pack" data-in>
 					<h3>{p.name}</h3>
-					<p class="packs__price"><span>{SITE.currency}</span> {p.monthly.toLocaleString('en-US')}</p>
-					<p class="packs__sum">{p.summary}</p>
-					<ul role="list">{p.includes.slice(0, 5).map((x) => <li>{x}</li>)}</ul>
-					<p class="packs__more">and {p.includes.length - 5} more</p>
+					<p class="pack__price">{p.monthly.toLocaleString('en-US')}<small>LKR a month</small></p>
+					<ul role="list">
+						{p.includes.slice(0, 5).map((x) => <li>{x}</li>)}
+					</ul>
 				</li>
 			))}
 		</ul>
 	</Slide>
 
+	<Versus
+		film="mcover"
+		headline="Why clients choose us"
+		rows={[
+			['What gets posted', 'You see it after it is live', 'Nothing goes out until you approve it'],
+			['Your ad money', 'Mixed into one monthly fee', 'Paid by you to Google or Meta, in full view'],
+			['Your pages', 'Held by the agency', 'Owned by you, with access you can take back'],
+			['Your artwork', 'Charged for, or lost when you leave', 'Editable files, free when you ask'],
+			['Enquiries', 'Left in the inbox', 'Saved in a CRM and followed up'],
+			['Website and print', 'Two more suppliers to manage', 'Handled by our own group'],
+		]}
+	/>
+
+	<Group order={['media', 'innovations', 'printing']} />
+	<Record tone="red" film="mglobe" />
+	<Clients />
+
 	<Steps
 		headline="How your campaign runs"
+		tone="wine"
+		film="msteps"
 		steps={[
-			['Audit', 'Your pages, website, tracking and competitors reviewed.'],
-			['Strategy', 'Goals, audience, channels and budget agreed.'],
+			['Audit', 'We review your pages, website, tracking and competitors.'],
+			['Plan', 'Goals, audience, channels and budget, agreed with you.'],
 			['Launch', 'Content, campaigns and tracking go live.'],
 			['Improve', 'Budget moves to the ads and audiences that work.'],
 			['Report', 'What worked, what did not, and what changes next.'],
 		]}
 	/>
 
-	<Promises
-		items={[
-			['You approve every post', 'Nothing is published on your pages without your yes.'],
-			['Your ad money stays yours', 'You pay Google or Meta directly, from your own account, and see every rupee.'],
-			['Your pages stay yours', 'You give us the access we need, and can take it back at any time.'],
-			['Your artwork is yours', 'Editable files for the designs we make are free when you ask.'],
-		]}
+	<Close
+		company="media" tone="wine" film="mclosing" headline="Three steps to start"
+		steps={['Tell us who you want to reach', 'We review where you stand today', 'Receive a plan and a free quotation']}
 	/>
-
-	<Clients />
-	<Reach />
-	<Close company="media" headline="Let’s get you|noticed" next="Tell us who you want to reach. We will look at where you stand today and come back with a plan and a free quotation." />
 </DeckLayout>

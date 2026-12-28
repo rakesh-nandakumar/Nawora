@@ -1,17 +1,14 @@
 ---
-/** One slide. `quiet` is the side the words are on: the background dots stay away from it. */
-export interface Props {
-	id: string;
-	title: string;
-	theme?: 'ink' | 'paper' | 'red';
-	quiet?: 'left' | 'right' | 'top' | 'bottom' | 'all' | 'corner' | 'none';
-	/** Strength of the background dots. */
-	ambient?: number;
-	class?: string;
-}
-const { id, title, theme = 'ink', quiet = 'left', ambient = 1, class: extra = '' } = Astro.props;
+import Film from './Film.astro';
+
+export type Tone = 'navy' | 'red' | 'ice' | 'sky' | 'pink' | 'wine' | 'white';
+export interface Props { id: string; title: string; tone: Tone; film?: string; class?: string }
+const { id, title, tone, film, class: cls } = Astro.props;
 ---
 
-<section class:list={['slide', extra]} id={id} data-slide data-title={title} data-theme={theme} data-quiet={quiet} data-ambient={ambient} aria-label={title}>
-	<slot />
+<section class:list={['slide', `t-${tone}`, cls]} id={id} data-slide data-tone={tone} data-title={title} aria-label={title}>
+	<div class="slide__in">
+		{film && <Film name={film} />}
+		<slot />
+	</div>
 </section>

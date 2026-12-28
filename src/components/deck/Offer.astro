@@ -1,0 +1,31 @@
+---
+import Slide, { type Tone } from './Slide.astro';
+
+/** One solution: the problem, what we do about it, what is in it, what it starts from. */
+export interface Props {
+	id: string;
+	name: string;
+	/** Name in the slide list, when it differs. */
+	title?: string;
+	tone: Tone;
+	film: string;
+	problem: string;
+	solution: string;
+	points: string[];
+	price?: Array<[what: string, from: string]>;
+	logo?: { src: string; alt: string };
+}
+const { id, name, title = name, tone, film, problem, solution, points, price, logo } = Astro.props;
+---
+
+<Slide id={id} title={title} tone={tone} film={film}>
+	<div class="copy offer">
+		<h2 data-in>{logo ? <img class="offer__logo" src={logo.src} alt={logo.alt} width="543" height="102" /> : name}</h2>
+		<dl class="offer__case">
+			<div data-in><dt>Problem</dt><dd>{problem}</dd></div>
+			<div data-in><dt>Solution</dt><dd>{solution}</dd></div>
+		</dl>
+		<ul class="ticks" role="list">{points.map((p) => <li data-in>{p}</li>)}</ul>
+		{price && <p class="offer__price" data-in>{price.map(([what, from]) => <span>{what} <b>{from}</b></span>)}</p>}
+	</div>
+</Slide>

@@ -1,29 +1,24 @@
 ---
 import { GROUP, COMPANIES, type CompanyKey } from '../../config/companies';
 import { SITE } from '../../config/site';
-import Slide from './Slide.astro';
-import Headline from './Headline.astro';
+import Slide, { type Tone } from './Slide.astro';
 
-export interface Props { company: CompanyKey; headline: string; next: string }
-const { company, headline, next } = Astro.props;
+export interface Props { company: CompanyKey; tone: Tone; film: string; headline: string; steps: string[] }
+const { company, tone, film, headline, steps } = Astro.props;
 const c = COMPANIES[company];
 const email = c.email ?? GROUP.email;
 const site = new URL(SITE.url).host;
-const hello = encodeURIComponent(`Hello ${c.name}, I have seen your presentation and would like to talk.`);
+const hello = encodeURIComponent(`Hello ${c.name}, I have seen your proposal and would like to talk.`);
 ---
 
-<Slide id="next-step" title="Next step" quiet="left" class="close">
-	<div class="close__text">
-		<Headline text={headline} dot={false} />
-		<p class="lead" data-in>
-			<span data-client-line hidden><strong data-client></strong>, {next.charAt(0).toLowerCase() + next.slice(1)}</span>
-			<span data-no-client>{next}</span>
-		</p>
+<Slide id="next-step" title="Next step" tone={tone} film={film}>
+	<div class="copy close">
+		<h2 data-in>{headline}</h2>
+		<ol class="close__steps" role="list">{steps.map((s, i) => <li data-in><b aria-hidden="true">{i + 1}</b>{s}</li>)}</ol>
 		<dl class="close__contact">
 			<div data-in><dt>Call or WhatsApp</dt><dd><a href={`https://wa.me/${SITE.phone.whatsapp}?text=${hello}`} rel="noopener" target="_blank">{SITE.phone.display}</a></dd></div>
 			<div data-in><dt>Email</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div>
 			<div data-in><dt>Website</dt><dd><a href="/" target="_blank">{site}</a></dd></div>
 		</dl>
 	</div>
-	<div class="close__mark" data-field={company}></div>
 </Slide>

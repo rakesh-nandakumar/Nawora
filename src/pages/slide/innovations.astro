@@ -1,210 +1,178 @@
 ---
 import DeckLayout from '../../layouts/DeckLayout.astro';
 import Slide from '../../components/deck/Slide.astro';
-import Headline from '../../components/deck/Headline.astro';
-import Photo from '../../components/deck/Photo.astro';
-import LiveLogo from '../../components/deck/LiveLogo.astro';
+import Film from '../../components/deck/Film.astro';
 import Cover from '../../components/deck/Cover.astro';
-import Who from '../../components/deck/Who.astro';
-import Proof from '../../components/deck/Proof.astro';
-import Cycle from '../../components/deck/Cycle.astro';
-import Steps from '../../components/deck/Steps.astro';
-import Promises from '../../components/deck/Promises.astro';
+import Offer from '../../components/deck/Offer.astro';
+import Versus from '../../components/deck/Versus.astro';
+import Group from '../../components/deck/Group.astro';
+import Record from '../../components/deck/Record.astro';
 import Clients from '../../components/deck/Clients.astro';
-import Reach from '../../components/deck/Reach.astro';
+import Steps from '../../components/deck/Steps.astro';
 import Close from '../../components/deck/Close.astro';
 import { COMPANIES } from '../../config/companies';
 
-const up = '/images/uploads/2026/10/';
-const ins = '/images/insights/';
-
-/** In the order they appear below. */
+/** In the order they appear below: problem and solutions, why us, who we are, how to start. */
 const slides: Array<[string, string]> = [
 	['cover', 'Welcome'],
-	['who-we-are', 'Who we are'],
-	['results', 'Our record'],
 	['the-problem', 'The problem'],
-	['joined-up', 'Joined up'],
-	['services', 'What we do'],
-	['websites', 'Websites and stores'],
-	['software', 'Software and apps'],
-	['platforms', 'Nawora platforms'],
-	['data', 'AI and data'],
+	['the-solution', 'The solution'],
+	['erp', 'Nawora ERP'],
+	['pos', 'Nawora POS & Inventory'],
+	['crm-hrm', 'Nawora CRM & HRM'],
+	['websites', 'Websites and online stores'],
+	['software', 'Custom software and apps'],
+	['ai', 'AI and analytics'],
 	['security', 'Cybersecurity'],
 	['printing', 'Nawora Printing'],
-	['how-it-runs', 'How it runs'],
-	['our-word', 'Our word'],
+	['why-nawora', 'Why Nawora'],
+	['who-we-are', 'Who we are'],
+	['our-record', 'Our record'],
 	['clients', 'Our clients'],
-	['reach', 'Where we work'],
+	['how-it-runs', 'How it runs'],
+	['prices', 'Starting prices'],
 	['next-step', 'Next step'],
 ];
 
-const services = [
-	{ name: 'Websites & online stores', text: 'Company sites and shops, on WordPress or built from scratch.', src: `${up}company-website-design-review.webp`, alt: 'Designer and business owner reviewing a website wireframe on a monitor', w: 1376, h: 768 },
-	{ name: 'Custom software', text: 'Systems, portals and integrations shaped around how you work.', src: `${ins}website-maintenance-guide.webp`, alt: 'Two developers reading code on a large screen', w: 1200, h: 675 },
-	{ name: 'Android apps', text: 'For your customers, your staff and your teams in the field.', src: `${ins}whatsapp-crm-in-sri-lanka.webp`, alt: 'Hands holding a phone with a chat open', w: 1200, h: 675 },
-	{ name: 'ERP, CRM, HRM & POS', text: 'Six Nawora platforms, set up for your business.', src: `${up}erp-warehouse-stock-review.webp`, alt: 'Manager checking stock on a tablet in a warehouse', w: 1376, h: 768 },
-	{ name: 'AI & data', text: 'Dashboards, forecasts, chatbots and document reading.', src: `${ins}weekly-ecommerce-reports.webp`, alt: 'Laptop showing charts', w: 1200, h: 675 },
-	{ name: 'Cybersecurity', text: 'Testing and hardening by our own security team.', src: `${up}cybersecurity-analyst-monitoring.webp`, alt: 'Security analyst watching network activity on several screens', w: 1536, h: 1024 },
-	{ name: 'Managed IT support', text: 'Hardware, networks, business email, backup and recovery.', src: `${up}customer-chat-agent-messaging.webp`, alt: 'Support agent answering messages at a desk', w: 1376, h: 768 },
-];
-
-const platforms = [
-	{ name: 'ERP', full: 'Nawora ERP', text: 'Finance, inventory, purchasing and production in one system.', points: ['VAT invoices', 'Van sales', 'Management reports'], src: `${up}erp-warehouse-stock-review.webp`, alt: 'Manager checking stock on a tablet in a warehouse', w: 1376, h: 768 },
-	{ name: 'CRM', full: 'Nawora CRM', text: 'Every lead, quotation and service visit against one customer record.', points: ['WhatsApp chats', 'Facebook and Instagram leads', 'Follow-up reminders'], src: `${up}crm-sales-team-pipeline-review.webp`, alt: 'Sales team reviewing their pipeline on a laptop', w: 1376, h: 768 },
-	{ name: 'HRM', full: 'Nawora HRM', text: 'Employee records, attendance, leave and payroll in one place.', points: ['EPF, ETF and APIT', 'Shifts and overtime', 'Online payslips'], src: `${ins}how-to-choose-hr-payroll-software-sri-lanka.webp`, alt: 'Person completing paperwork beside a laptop', w: 1200, h: 675 },
-	{ name: 'POS', full: 'Nawora POS & Inventory', text: 'Fast billing at the counter, with live stock across every outlet.', points: ['Batch and expiry', 'Loyalty and credit sales', 'Works offline'], src: `${ins}how-to-choose-a-pos-system-sri-lanka.webp`, alt: 'Cashier using a point of sale terminal', w: 1200, h: 675 },
-	{ name: 'Logistics', full: 'Nawora Logistics Management', text: 'Courier booking, routing, proof of delivery and settlement.', points: ['Driver assignment', 'Cash on delivery', 'Customer tracking'], src: `${ins}courier-integration-ecommerce-sri-lanka.webp`, alt: 'Courier handing over a parcel', w: 1200, h: 675 },
-	{ name: 'Membership', full: 'Nawora Membership Management', text: 'Registrations, renewals, events and messages for associations.', points: ['Approval workflow', 'Automatic renewals', 'Member portal'], src: `${up}membership-event-registration-desk.webp`, alt: 'Guest registering at an event desk', w: 1376, h: 768 },
-];
-
-const apart = ['The till', 'The stock book', 'The accounts', 'The payroll sheet', 'The WhatsApp chats'];
-const joined = ['Sales', 'Stock', 'Accounts', 'Payroll', 'Customers'];
-
-const print = [
-	['Business stationery', 'Cards, letterheads, company profiles'],
-	['Banners and stickers', 'Flex, vinyl, UV and laser cutting'],
-	['Signs and displays', 'Signboards, vehicle graphics, stands'],
-	['Packaging', 'Boxes, cartons and samples'],
-	['Wedding cards', 'In Sinhala, Tamil and English'],
+/** As published on each product's page. */
+const prices = [
+	['POS and inventory', 'Rs. 140,000'],
+	['ERP', 'Rs. 340,000'],
+	['CRM', 'Rs. 160,000'],
+	['HR and payroll', 'Rs. 160,000'],
+	['Company website', 'Rs. 80,000'],
+	['Online store', 'Rs. 140,000'],
+	['Custom software, apps, AI, security', 'Quoted'],
 ];
 ---
 
-<DeckLayout title="Nawora Innovations: our proposal" company={COMPANIES.innovations} slides={slides}>
-	<Cover company="innovations" also="printing" line="Behind every better business" intro="What we do, and how we would do it for you" />
+<DeckLayout title="Nawora Innovations: business proposal" company={COMPANIES.innovations} slides={slides} mono="/brand/nawora-logo-mono-white.svg">
+	<Cover company="innovations" also="printing" tone="navy" film="cover" logo={COMPANIES.innovations.logo.onDark} line="Software, websites and business systems from one team" />
 
-	<Who headline="It began with one IT team.|Our clients made it a group" order={['innovations', 'printing', 'media']}>
-		<p>We started in 2023 with websites, software and business systems. Clients who relied on them every day asked us to take on their marketing, and then their print.</p>
-	</Who>
-
-	<Proof />
-
-	<Slide id="the-problem" title="The problem" theme="paper" quiet="all" class="systems">
-		<div class="systems__text">
-			<Headline text="Your systems|have never met" />
-			<p class="lead" data-in>Each one does its own job. So someone on your team carries the numbers between them, by hand, every day.</p>
-		</div>
-		<div class="systems__map" data-field="islands">
-			{apart.map((name, i) => <div class={`node node--${i}`}><i data-slot></i><span data-in>{name}</span></div>)}
-		</div>
-	</Slide>
-
-	<Slide id="joined-up" title="Joined up" quiet="all" class="systems">
-		<div class="systems__text">
-			<Headline text="We introduce|them" dot={false} />
-			<p class="lead" data-in>A sale at the counter updates your stock. The stock updates your accounts. Nothing is typed in twice, and you see all of it in one place.</p>
-		</div>
-		<div class="systems__map" data-field="linked">
-			{joined.map((name, i) => <div class={`node node--${i}`}><i data-slot></i><span data-in>{name}</span></div>)}
-		</div>
-	</Slide>
-
-	<Slide id="services" title="What we do" theme="paper" quiet="all" class="listing">
-		<Headline text="What we do" />
-		<Cycle items={services} />
-	</Slide>
-
-	<Slide id="websites" title="Websites and stores" quiet="all" class="split">
-		<div class="split__text">
-			<Headline text="A website that|brings in work" />
-			<ul class="points" role="list">
-				<li data-in><h3>Company websites</h3><p>Designed around your customers, and easy for your own staff to update.</p></li>
-				<li data-in><h3>Online stores</h3><p>Payments, stock and orders in one flow.</p></li>
-				<li data-in><h3>Found on Google</h3><p>Fast on phones, with search and analytics set up before launch.</p></li>
-				<li data-in><h3>Looked after</h3><p>Security updates, backups and support once you are live.</p></li>
-			</ul>
-		</div>
-		<Photo class="split__photo" src={`${up}online-store-order-packing.webp`} alt="Shop owner packing online orders beside a laptop" width={1376} height={768} />
-	</Slide>
-
-	<Slide id="software" title="Software and apps" quiet="all" class="software">
-		<div class="software__glyph" data-field="text" data-text="{ }"></div>
-		<Headline text="When nothing off the shelf|fits, we build it" />
-		<ul class="points points--three" role="list">
-			<li data-in><h3>Custom software</h3><p>Workflow, approval and reporting systems, customer and staff portals, and links between the tools you already use.</p></li>
-			<li data-in><h3>Android apps</h3><p>For customers, staff and field teams. Tested on real devices and released on Google Play.</p></li>
-			<li data-in><h3>Old systems, renewed</h3><p>Ageing software rebuilt or moved without losing your data or stopping your work.</p></li>
-		</ul>
-	</Slide>
-
-	<Slide id="platforms" title="Nawora platforms" theme="paper" quiet="all" class="platforms">
-		<Headline text="Six platforms, ready to run" />
-		<div class="platforms__cycle" data-cycle="4400">
-			<div class="platforms__panes" data-in>
-				{platforms.map((p) => (
-					<article data-pane>
-						<Photo src={p.src} alt={p.alt} width={p.w} height={p.h} />
-						<div>
-							<h3>{p.full}</h3>
-							<p>{p.text}</p>
-							<ul role="list">{p.points.map((x) => <li>{x}</li>)}</ul>
-						</div>
-					</article>
-				))}
-			</div>
-			<ul class="platforms__tabs" role="list">
-				{platforms.map((p) => <li data-in><button type="button" data-pick>{p.name}</button></li>)}
+	<Slide id="the-problem" title="The problem" tone="red" film="problem">
+		<div class="copy">
+			<h2 data-in>Your business runs on files that disagree</h2>
+			<ul class="pains" role="list">
+				<li data-in>Stock is counted by hand and never matches the shelf</li>
+				<li data-in>Reports reach you after the month has ended</li>
+				<li data-in>Payroll is rebuilt in a spreadsheet every month</li>
+				<li data-in>Enquiries are answered late, or not at all</li>
 			</ul>
 		</div>
 	</Slide>
 
-	<Slide id="data" title="AI and data" quiet="all" class="data">
-		<Headline text="See what is coming, from|data you already have" dot={false} />
-		<div class="data__trend" data-field="trend"></div>
-		<ul class="points points--four" role="list">
-			<li data-in><h3>Dashboards</h3><p>How the business is doing, on one screen.</p></li>
-			<li data-in><h3>Forecasts</h3><p>Demand and risk, flagged early.</p></li>
-			<li data-in><h3>Chatbots</h3><p>Common questions answered on WhatsApp.</p></li>
-			<li data-in><h3>Document reading</h3><p>Scans and forms turned into data.</p></li>
-		</ul>
+	<Slide id="the-solution" title="The solution" tone="ice" film="solution">
+		<div class="copy">
+			<h2 data-in>We put it all in one connected system</h2>
+			<p class="lead" data-in>Each part works on its own and shares its records with the rest. Start with the one that costs you the most today, and add the others when you are ready.</p>
+		</div>
 	</Slide>
 
-	<Slide id="security" title="Cybersecurity" quiet="all" class="security">
-		<div class="security__text">
-			<Headline text="We find the way in|before someone else does" dot={false} />
-			<ul class="points" role="list">
-				<li data-in><h3>Authorised in writing</h3><p>Nothing is tested until you sign the scope, and an NDA protects you.</p></li>
-				<li data-in><h3>Tested by our own team</h3><p>Web apps, APIs, Android apps, networks, servers and cloud.</p></li>
-				<li data-in><h3>Reported plainly</h3><p>Each finding rated, with the evidence and the fix.</p></li>
-				<li data-in><h3>Tested again</h3><p>One re-test is included after you fix the issues.</p></li>
-			</ul>
-		</div>
-		<div class="security__shield" data-field="shield"></div>
-	</Slide>
+	<Offer
+		id="erp" name="Nawora ERP" tone="navy" film="erp"
+		problem="Month end means days of matching one spreadsheet to another."
+		solution="Finance, stock, purchasing and production work from the same records."
+		points={['Stock by location, batch and serial number', 'Purchase approvals with a full audit trail', 'VAT invoices, receipts and customer statements', 'Dashboards and scheduled management reports']}
+		price={[['From', 'Rs. 340,000']]}
+	/>
 
-	<Slide id="printing" title="Nawora Printing" theme="paper" quiet="all" class="printing">
-		<div class="printing__text">
-			<LiveLogo company="printing" on="light" class="printing__logo" />
-			<Headline text="Then we put it|on paper" dot={false} />
-			<ul class="printing__list" role="list">
-				{print.map(([name, detail]) => <li data-in><h3>{name}</h3><p>{detail}</p></li>)}
-			</ul>
-			<p class="printing__note" data-in>Designed by our team, delivered anywhere in Sri Lanka.</p>
-		</div>
-		<Photo class="printing__photo" src={`${up}offset-printing-press-floor.webp`} alt="Press operator checking a printed sheet beside an offset press" width={1536} height={1024} />
-	</Slide>
+	<Offer
+		id="pos" name="Nawora POS" title="Nawora POS & Inventory" tone="red" film="pos"
+		problem="Queues grow at the counter, and nobody is sure what is in stock."
+		solution="Fast billing that updates stock in every outlet as each item sells."
+		points={['Keeps billing when the internet is down', 'Batch and expiry tracking', 'Layouts for grocery, pharmacy, restaurant and more', 'Cash checked against recorded sales']}
+		price={[['From', 'Rs. 140,000']]}
+	/>
+
+	<Offer
+		id="crm-hrm" name="Nawora CRM & HRM" tone="ice" film="crm"
+		problem="Leads go cold in WhatsApp, and salaries are worked out by hand."
+		solution="Every lead gets an owner and a reminder. Every salary comes from real attendance."
+		points={['WhatsApp and social media leads in one list', 'Quotations that turn into invoices', 'EPF, ETF and APIT calculated for you', 'Payslips and leave requests on the phone']}
+		price={[['CRM from', 'Rs. 160,000'], ['HRM from', 'Rs. 160,000']]}
+	/>
+
+	<Offer
+		id="websites" name="Websites and online stores" tone="sky" film="web"
+		problem="Customers look you up online and find little, or find a competitor."
+		solution="A fast site that explains what you sell and takes the order."
+		points={['Designed for you and approved before we build', 'Card payments, stock and delivery in one flow', 'Search and analytics set up at launch', 'Six months of bug fixes included']}
+		price={[['Website from', 'Rs. 80,000'], ['Online store from', 'Rs. 140,000']]}
+	/>
+
+	<Offer
+		id="software" name="Custom software and apps" tone="navy" film="apps"
+		problem="Ready-made software does not fit the way your business works."
+		solution="We build the system around your process, on the web and on Android."
+		points={['Portals for customers, staff and field teams', 'Links to the software you already use', 'Old systems rebuilt without losing your data', 'Android apps released on Google Play']}
+	/>
+
+	<Offer
+		id="ai" name="AI and analytics" tone="ice" film="ai"
+		problem="The answers are in your data, but nobody has time to look for them."
+		solution="Dashboards, forecasts and assistants that read your own records."
+		points={['Demand and stock forecasts', 'Chatbots for common customer questions', 'Scanned forms and documents turned into data', 'A small pilot first, to prove the value']}
+	/>
+
+	<Offer
+		id="security" name="Cybersecurity testing" title="Cybersecurity" tone="navy" film="shield"
+		problem="One weak password or old server can stop the whole business."
+		solution="We find the way in before an attacker does, and show you how to close it."
+		points={['Written authorisation and an NDA before any test', 'Web, mobile, network, server and cloud', 'Every finding rated, with the evidence and the fix', 'One re-test included after you fix it']}
+	/>
+
+	<Offer
+		id="printing" name="Nawora Printing" tone="ice" film="printing"
+		logo={{ src: COMPANIES.printing.logo.onLight, alt: COMPANIES.printing.name }}
+		problem="Each print job goes to a different shop and comes back a different red."
+		solution="One team designs it, prints it and delivers it anywhere in Sri Lanka."
+		points={['Business cards, letterheads and company profiles', 'Banners, signboards and vehicle graphics', 'Packaging, labels and wedding cards']}
+		price={[['Business cards from', 'Rs. 6 each'], ['Banners from', 'Rs. 120 / sq ft']]}
+	/>
+
+	<Versus
+		film="shield"
+		headline="Why clients choose us"
+		rows={[
+			['Who does the work', 'Parts are passed to subcontractors', 'Our own team of 30+, start to finish'],
+			['What you agree to', 'The scope changes as work goes on', 'A written scope and itemised quotation first'],
+			['Seeing progress', 'You see it when it is finished', 'A private link you can open at any time'],
+			['Local rules', 'Foreign software, adapted later', 'VAT, EPF, ETF and APIT built in'],
+			['After launch', 'A help desk that did not build it', 'Support from the people who built it'],
+			['What comes next', 'Another supplier for each need', 'Software, marketing and print in one group'],
+		]}
+	/>
+
+	<Group order={['innovations', 'media', 'printing']} />
+	<Record tone="navy" film="globe" />
+	<Clients />
 
 	<Steps
 		headline="How your project runs"
+		tone="red"
+		film="steps"
 		steps={[
-			['Discover', 'We map how you work, and agree the scope in writing.'],
+			['Discover', 'We map how you work and agree the scope in writing.'],
 			['Design', 'You approve the screens before anything is built.'],
-			['Build', 'Short cycles, with a working version to try each time.'],
-			['Test', 'Checked on real devices, with your data moved and matched.'],
-			['Launch', 'Your team is trained, and we stay to support it.'],
+			['Build', 'You try a working version at each stage.'],
+			['Move in', 'Your data is loaded and checked, and your team is trained.'],
+			['Support', 'We stay on after launch, with the same people.'],
 		]}
 	/>
 
-	<Promises
-		items={[
-			['A written scope first', 'You know what you are getting before work begins.'],
-			['Progress you can open', 'Your project sits on a private link, so you can look at any time.'],
-			['Honest advice', 'If a ready-made platform fits, we will say so. Custom work is for what no product covers.'],
-			['One team, start to finish', 'The people who build it are the people who look after it.'],
-		]}
-	/>
+	<Slide id="prices" title="Starting prices" tone="white" class="panel">
+		<Film name="printing" />
+		<div class="panel__main">
+			<h2 data-in>Starting prices</h2>
+			<dl class="prices">
+				{prices.map(([what, from]) => <div data-in><dt>{what}</dt><dd>{from!.startsWith('Rs') && <small>from </small>}{from}</dd></div>)}
+			</dl>
+			<p class="fine" data-in>Paid once. Business systems also have an annual hosting and maintenance fee. You receive a free, itemised quotation for your exact needs.</p>
+		</div>
+	</Slide>
 
-	<Clients />
-	<Reach />
-	<Close company="innovations" headline="Let’s build yours" next="Tell us how your business runs today. We will come back with a written scope and a free quotation." />
+	<Close
+		company="innovations" tone="navy" film="closing" headline="Three steps to start"
+		steps={['Tell us how your business runs today', 'See a demo of the system that fits', 'Receive a written scope and a free quotation']}
+	/>
 </DeckLayout>

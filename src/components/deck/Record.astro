@@ -1,0 +1,18 @@
+---
+import Slide, { type Tone } from './Slide.astro';
+
+/** The Group's own published figures, and where its clients are. */
+export interface Props { tone: Tone; film: string }
+const { tone, film } = Astro.props;
+const stats = [['200+', 'projects completed'], ['100+', 'clients'], ['30+', 'people on our team'], ['20+', 'industries']];
+---
+
+<Slide id="our-record" title="Our record" tone={tone} film={film}>
+	<div class="copy record">
+		<p class="record__big" data-in>90%+</p>
+		<h2 data-in>of our clients come back to us</h2>
+		<dl class="record__stats">{stats.map(([n, label]) => <div data-in><dt>{label}</dt><dd>{n}</dd></div>)}</dl>
+		<p class="record__where" data-in>Clients in Sri Lanka, the UK, Europe, the Gulf, Southeast Asia, Australia and North America.</p>
+		<p class="record__creds" data-in>Meta Tech Provider. SLASSCOM member.</p>
+	</div>
+</Slide>

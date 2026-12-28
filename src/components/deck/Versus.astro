@@ -1,0 +1,21 @@
+---
+import Slide from './Slide.astro';
+import Film from './Film.astro';
+
+/** What usually happens, and what happens here. */
+export interface Props { film: string; headline: string; rows: Array<[topic: string, usual: string, ours: string]> }
+const { film, headline, rows } = Astro.props;
+---
+
+<Slide id="why-nawora" title="Why Nawora" tone="white" class="panel">
+	<Film name={film} />
+	<div class="panel__main">
+		<h2 data-in>{headline}</h2>
+		<table class="versus">
+			<thead><tr data-in><td></td><th scope="col">Many suppliers</th><th scope="col">Nawora</th></tr></thead>
+			<tbody>
+				{rows.map(([topic, usual, ours]) => <tr data-in><th scope="row">{topic}</th><td>{usual}</td><td>{ours}</td></tr>)}
+			</tbody>
+		</table>
+	</div>
+</Slide>
