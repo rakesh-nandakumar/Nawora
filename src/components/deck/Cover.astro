@@ -1,0 +1,30 @@
+---
+import { COMPANIES, type CompanyKey } from '../../config/companies';
+import Slide from './Slide.astro';
+import LiveLogo from './LiveLogo.astro';
+import Headline from './Headline.astro';
+
+/** The company's logo, very large: the symbol is made by the live dots, the name is the logo file itself. */
+export interface Props { company: CompanyKey; line: string; intro: string; also?: CompanyKey }
+const { company, line, intro, also } = Astro.props;
+const second = also && COMPANIES[also];
+---
+
+<Slide id="cover" title="Welcome" quiet="left" ambient={1.1} class="cover">
+	<p class="cover__for lead" data-in>
+		<span data-client-line hidden>Prepared for <strong data-client></strong></span>
+		<span data-no-client>{intro}</span>
+	</p>
+	<LiveLogo company={company} class="cover__logo" />
+	{second && (
+		<p class="cover__also" data-in>
+			<span>with</span>
+			<img src={second.logo.onDark} alt={second.name} width="543" height="102" />
+		</p>
+	)}
+	<Headline as="h1" text={line} dot={false} class="cover__line" />
+	<p class="cover__hint" data-in>
+		<span class="only-mouse">Press <kbd>→</kbd> to begin</span>
+		<span class="only-touch">Swipe to begin</span>
+	</p>
+</Slide>

@@ -1,0 +1,20 @@
+---
+/** A headline that rises word by word. The red dot of the logo lands at its end. `|` breaks the line. */
+export interface Props {
+	text: string;
+	as?: 'h1' | 'h2';
+	/** false when a shape on the slide already uses the red dot. */
+	dot?: boolean;
+	class?: string;
+}
+const { text, as: Tag = 'h2', dot = true, class: extra = '' } = Astro.props;
+const lines = text.split('|').map((l) => l.trim().split(/\s+/));
+const total = lines.flat().length;
+let n = 0;
+---
+
+<Tag class:list={['h', extra]} aria-label={lines.flat().join(' ')}>
+	{lines.map((words) => (
+		<span class="h__line" aria-hidden="true">{words.map((w) => { const i = n++; return <><span class="h__w" style={`--i:${i}`}><span>{w}</span>{dot && i === total - 1 && <i class="h__dot" data-red />}</span>{' '}</>; })}</span>
+	))}
+</Tag>

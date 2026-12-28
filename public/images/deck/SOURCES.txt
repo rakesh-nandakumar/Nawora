@@ -1,0 +1,13 @@
+Photos used only by the /slide/ presentations. All are free stock photos from Pexels
+(Pexels License: free for commercial use, no attribution required).
+
+product-shoot     https://www.pexels.com/photo/17094508/
+podcast-camera    https://www.pexels.com/photo/6883807/
+ring-light        https://www.pexels.com/photo/7480538/
+gimbal            https://www.pexels.com/photo/39377143/
+creator           https://www.pexels.com/photo/8303436/
+dish-black-plate  https://www.pexels.com/photo/14702296/
+dish-fries        https://www.pexels.com/photo/1640772/
+dishes-table      https://www.pexels.com/photo/6605903/
+product-set       https://www.pexels.com/photo/40897051/
+phone-night       https://www.pexels.com/photo/28704057/

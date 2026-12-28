@@ -205,6 +205,23 @@ The one-off migration script has been removed; content is now edited by hand in 
 └── vercel.json          Redirects, caching and security headers
 ```
 
+## Presentations (`/slide/`)
+
+Two full-screen proposals for client meetings. They are not linked from the site, not in the sitemap and marked `noindex`; anyone who has the address can open them.
+
+| Address | What it is |
+| --- | --- |
+| `/slide/` | Choose a presentation, and optionally type the client's name |
+| `/slide/innovations/` | Nawora Innovations, with Nawora Printing as one part of it |
+| `/slide/media/` | Nawora Media, with the packages and prices from `src/data/marketing-packages.ts` |
+
+- **For a client:** add `?for=Client+Name` and the first and last slides are addressed to them.
+- **Straight to a slide:** add its id, e.g. `/slide/innovations/#printing`.
+- **Keys:** arrows, space or a clicker to move; `F` full screen; `I` all slides. On a phone, swipe.
+- **Client logos:** one list for both, `src/data/deck-clients.ts`. While it is empty, the slide shows sectors instead.
+- **Words and slides:** `src/pages/slide/`; shared slides in `src/components/deck/`.
+- **The dots:** `src/scripts/deck/shapes.ts` holds the shapes; a slide asks for one with `data-field="name"`.
+
 ## Editing content
 
 Each page is one file in `src/content/`: `pages/about.html` is `/about/`. A few settings sit at the top, and the body is HTML with short tags such as `<nw-card>` and `<nw-faq>`. The guide is [src/content/README.md](src/content/README.md).

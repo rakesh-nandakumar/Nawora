@@ -61,6 +61,8 @@ const leftover = /\bAnts\b|\bANTS\b|\bVero\b|ants\.lk|ants-|ants_|Ants Creation|
 
 for (const file of htmlFiles) {
   const rel = routeOf(file);
+  // The presentations are unlisted and noindex on purpose.
+  if (rel.startsWith('/slide/')) continue;
   const html = fs.readFileSync(file, 'utf8');
   // The RSS feed is served as /feed/index.html; it is XML, not a page.
   if (!/<html[\s>]/i.test(html.slice(0, 1000))) continue;

@@ -1,0 +1,44 @@
+---
+import '../../styles/deck.css';
+import { COMPANIES } from '../../config/companies';
+
+/** The door to the presentations. Not linked from anywhere: type /slide/ to get here. */
+const decks = [
+	{ href: '/slide/innovations/', main: COMPANIES.innovations, also: COMPANIES.printing, text: 'Software, websites, business systems and print' },
+	{ href: '/slide/media/', main: COMPANIES.media, also: null, text: 'Social media, advertising, search and branding' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Nawora presentations</title>
+		<meta name="robots" content="noindex, nofollow" />
+		<meta name="theme-color" content="#0B0B0B" />
+		<link rel="icon" href="/favicon.ico" sizes="48x48" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+	</head>
+	<body class="door">
+		<h1>Choose a presentation</h1>
+		<label class="door__for">Prepared for <input type="text" maxlength="60" placeholder="Client name (optional)" autocomplete="off" /></label>
+		<div class="door__decks">
+			{decks.map((d) => (
+				<a href={d.href}>
+					<img src={d.main.logo.onDark} alt={d.main.name} width="543" height="102" />
+					{d.also && <span class="door__also">with <img src={d.also.logo.onDark} alt={d.also.name} width="543" height="102" /></span>}
+					<span class="door__text">{d.text}</span>
+				</a>
+			))}
+		</div>
+		<script>
+			// The name goes into the address, so the link can also be sent as it is.
+			const input = document.querySelector<HTMLInputElement>('.door__for input')!;
+			const links = [...document.querySelectorAll<HTMLAnchorElement>('.door__decks a')].map((a) => ({ a, path: a.pathname }));
+			const set = () => { const name = input.value.trim(); links.forEach(({ a, path }) => (a.href = path + (name ? `?for=${encodeURIComponent(name)}` : ''))); };
+			input.addEventListener('input', set);
+			set();
+		</script>
+	</body>
+</html>

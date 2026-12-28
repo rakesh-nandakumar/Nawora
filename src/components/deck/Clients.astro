@@ -1,0 +1,27 @@
+---
+import { DECK_CLIENTS, DECK_SECTORS } from '../../data/deck-clients';
+import Slide from './Slide.astro';
+import Headline from './Headline.astro';
+
+/** One wall for both decks. The list is in src/data/deck-clients.ts. */
+const ready = DECK_CLIENTS.length > 0;
+const items = ready ? DECK_CLIENTS : DECK_SECTORS.map((name) => ({ name, logo: undefined }));
+// Near-square tiles, choosing the number of columns that leaves the fewest gaps in the last row.
+const ideal = Math.max(3, Math.min(10, Math.round(Math.sqrt(items.length * 1.6))));
+const gaps = (c: number) => Math.ceil(items.length / c) * c - items.length;
+const cols = [ideal, ideal + 1, ideal - 1, ideal + 2].filter((c) => c >= 3).sort((a, b) => gaps(a) - gaps(b))[0]!;
+---
+
+<Slide id="clients" title="Our clients" theme="paper" quiet="all" class="clients">
+	<div class="clients__top">
+		<Headline text={ready ? 'The people|we work for' : 'Businesses like|yours trust us'} />
+		<p class="lead" data-in>More than 100 clients in over 20 industries, in Sri Lanka and abroad.</p>
+	</div>
+	<ul class:list={['clients__wall', { 'is-names': !ready }]} style={`--cols:${cols};--rows:${Math.ceil(items.length / cols)}`} role="list">
+		{items.map((c, i) => (
+			<li style={`--n:${i}`}>
+				{c.logo ? <img src={c.logo} alt={c.name} width="240" height="120" loading="lazy" decoding="async" /> : <span>{c.name}</span>}
+			</li>
+		))}
+	</ul>
+</Slide>

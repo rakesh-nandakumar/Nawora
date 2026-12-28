@@ -1,0 +1,218 @@
+---
+import DeckLayout from '../../layouts/DeckLayout.astro';
+import Slide from '../../components/deck/Slide.astro';
+import Headline from '../../components/deck/Headline.astro';
+import Photo from '../../components/deck/Photo.astro';
+import Cover from '../../components/deck/Cover.astro';
+import Who from '../../components/deck/Who.astro';
+import Proof from '../../components/deck/Proof.astro';
+import Cycle from '../../components/deck/Cycle.astro';
+import Steps from '../../components/deck/Steps.astro';
+import Promises from '../../components/deck/Promises.astro';
+import Clients from '../../components/deck/Clients.astro';
+import Reach from '../../components/deck/Reach.astro';
+import Close from '../../components/deck/Close.astro';
+import { COMPANIES } from '../../config/companies';
+import { SITE } from '../../config/site';
+import { MARKETING_PACKAGES } from '../../data/marketing-packages';
+
+const up = '/images/uploads/2026/10/';
+const ins = '/images/insights/';
+const pic = '/images/deck/';
+
+/** In the order they appear below. */
+const slides: Array<[string, string]> = [
+	['cover', 'Welcome'],
+	['who-we-are', 'Who we are'],
+	['results', 'Our record'],
+	['one-swipe', 'One swipe'],
+	['services', 'What we do'],
+	['social', 'Social media'],
+	['production', 'Creative production'],
+	['ads-and-search', 'Ads and search'],
+	['branding', 'Branding'],
+	['leads', 'Leads'],
+	['packages', 'Packages'],
+	['how-it-runs', 'How it runs'],
+	['our-word', 'Our word'],
+	['clients', 'Our clients'],
+	['reach', 'Where we work'],
+	['next-step', 'Next step'],
+];
+
+const services = [
+	{ name: 'Social media management', text: 'Facebook, Instagram and TikTok, planned, posted and looked after.', src: `${pic}phone-night.webp`, alt: 'Hands scrolling a photo feed on a phone', w: 900, h: 1125 },
+	{ name: 'Content & creative', text: 'Posters, reels, ad creative, photography, video and podcasts.', src: `${pic}product-shoot.webp`, alt: 'Photographer shooting a product between two studio lights', w: 1400, h: 935 },
+	{ name: 'Paid advertising', text: 'Google, Facebook and Instagram campaigns, managed for return.', src: `${ins}weekly-ecommerce-reports.webp`, alt: 'Laptop showing campaign charts', w: 1200, h: 675 },
+	{ name: 'Google & AI search', text: 'SEO that helps people find you on Google and in AI answers.', src: `${ins}online-member-registration-payment-workflow.webp`, alt: 'Person browsing a website on a laptop', w: 1200, h: 675 },
+	{ name: 'Branding & identity', text: 'Strategy, logo and guidelines, carried through to print.', src: `${up}branded-packaging-and-stationery.webp`, alt: 'Branded boxes and stationery laid out together', w: 1536, h: 1024 },
+	{ name: 'Conversion & tracking', text: 'Better landing pages, and reports that tie spend to sales.', src: `${up}company-website-design-review.webp`, alt: 'Designer and business owner reviewing a web page on a monitor', w: 1376, h: 768 },
+];
+
+const social = [
+	{ name: 'Plan', text: 'A content calendar each month, matched to your offers and seasons.', status: 'Planned', src: `${pic}dish-fries.webp`, alt: 'Loaded fries on a wooden board, photographed from above', w: 900, h: 900 },
+	{ name: 'Create', text: 'Posts, reels, captions and hashtags from our own creative team.', status: 'In design', src: `${pic}dish-black-plate.webp`, alt: 'Plated dish on a black plate', w: 900, h: 900 },
+	{ name: 'Approve', text: 'You see every post first. Nothing is published without your yes.', status: 'Waiting for you', src: `${pic}dishes-table.webp`, alt: 'Table of dishes photographed from above', w: 900, h: 1125 },
+	{ name: 'Publish', text: 'Facebook, Instagram and TikTok kept active, with a report each month.', status: 'Published', src: `${pic}creator.webp`, alt: 'Creator filming himself with a ring light', w: 900, h: 1125 },
+];
+
+const reel = [
+	{ name: 'Product photography', src: `${pic}product-shoot.webp`, alt: 'Photographer shooting a product between two studio lights', w: 1400, h: 935 },
+	{ name: 'Reels', src: `${pic}gimbal.webp`, alt: 'Videographer filming with a camera on a gimbal', w: 900, h: 1125 },
+	{ name: 'Podcasts', src: `${pic}podcast-camera.webp`, alt: 'Two people recording a podcast, seen behind the camera', w: 1400, h: 935 },
+	{ name: 'Ad creative', src: `${pic}product-set.webp`, alt: 'Product set with coloured paper and lights', w: 900, h: 1125 },
+	{ name: 'Creator videos', src: `${pic}ring-light.webp`, alt: 'Creator recording herself on a phone inside a ring light', w: 1400, h: 935 },
+];
+---
+
+<DeckLayout title="Nawora Media: our proposal" company={COMPANIES.media} slides={slides}>
+	<Cover company="media" line="Made to stop the scroll" intro="What we do, and how we would do it for you" />
+
+	<Who headline="Clients trusted our systems.|Then they gave us their story" order={['media', 'innovations', 'printing']}>
+		<p>Businesses that ran on Nawora software did not want their name in unfamiliar hands. They asked us to run their social media, and Nawora Media was born.</p>
+	</Who>
+
+	<Proof />
+
+	<Slide id="one-swipe" title="One swipe" quiet="all" class="swipe">
+		<div class="swipe__text">
+			<Headline text="You get|one swipe" dot={false} />
+			<p class="lead" data-in>People choose to stop or keep going before they read a word. We make the thing they stop for.</p>
+		</div>
+		<div class="swipe__stream" data-field="rush"></div>
+	</Slide>
+
+	<Slide id="services" title="What we do" theme="paper" quiet="all" class="listing">
+		<Headline text="What we do" />
+		<Cycle items={services} />
+	</Slide>
+
+	<Slide id="social" title="Social media" quiet="all" class="social">
+		<Headline text="Nothing goes out|until you say yes" />
+		<div class="social__cycle" data-cycle="3400">
+			<ol class="social__steps" role="list">
+				{social.map((s) => <li data-in><button type="button" data-pick><b>{s.name}</b><span>{s.text}</span></button></li>)}
+			</ol>
+			<div class="phone" data-in>
+				<div class="phone__screen">
+					<div class="phone__top"><i></i><b data-no-client>Your brand</b><b data-client-line hidden><span data-client></span></b></div>
+					{social.map((s) => (
+						<div class="phone__post" data-pane>
+							<img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" decoding="async" />
+							<span>{s.status}</span>
+						</div>
+					))}
+					<div class="phone__foot" aria-hidden="true">
+						<svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.500 15.400 12 20 12 20z" /></svg>
+						<svg viewBox="0 0 24 24"><path d="M20 11.500a8 8 0 0 1-11.700 7.100L4 20l1.400-4.200A8 8 0 1 1 20 11.500z" /></svg>
+						<svg viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z" /></svg>
+					</div>
+				</div>
+			</div>
+		</div>
+	</Slide>
+
+	<Slide id="production" title="Creative production" theme="paper" quiet="all" class="production">
+		<div class="production__top">
+			<Headline text="One team for the photo,|the reel and the poster" />
+			<p class="lead" data-in>Planned as one campaign, and backed by an AI studio when you need more, faster.</p>
+		</div>
+		<div class="film" data-in>
+			<div class="film__track">
+				{[0, 1].map((copy) => (
+					<ul class="film__set" role="list" aria-hidden={copy ? 'true' : undefined}>
+						{reel.map((r) => (
+							<li style={`--ratio:${r.w / r.h}`}><img src={r.src} alt={copy ? '' : r.alt} width={r.w} height={r.h} loading="lazy" decoding="async" /><span>{r.name}</span></li>
+						))}
+					</ul>
+				))}
+			</div>
+		</div>
+	</Slide>
+
+	<Slide id="ads-and-search" title="Ads and search" quiet="all" class="curves">
+		<Headline text="Ads bring enquiries now.|Search keeps them coming" />
+		<div class="curves__pair">
+			<div>
+				<div class="curves__plot" data-field="bars" data-curve="ads"></div>
+				<h3 data-in>Paid ads</h3>
+				<p data-in>Enquiries as soon as campaigns go live. They stop when the spend stops.</p>
+			</div>
+			<div>
+				<div class="curves__plot" data-field="bars" data-curve="seo"></div>
+				<h3 data-in>Search (SEO)</h3>
+				<p data-in>Builds over months, and lasts after the work slows. Nothing to pay per click.</p>
+			</div>
+		</div>
+		<p class="curves__note" data-in>Shapes show the pattern, not client results. Most businesses run both.</p>
+	</Slide>
+
+	<Slide id="branding" title="Branding" theme="paper" quiet="all" class="split split--flip">
+		<div class="split__text">
+			<Headline text="One look, from|screen to signboard" />
+			<ul class="points" role="list">
+				<li data-in><h3>Strategy</h3><p>Who you are for and what you stand for, agreed before any design.</p></li>
+				<li data-in><h3>Logo and identity</h3><p>Logo, colour and type, designed as one system.</p></li>
+				<li data-in><h3>Guidelines</h3><p>A practical guide your staff and suppliers can follow.</p></li>
+				<li data-in><h3>In print, too</h3><p>Nawora Printing makes the cards, boxes and signs, so colours match.</p></li>
+			</ul>
+		</div>
+		<Photo class="split__photo" src={`${up}branded-packaging-and-stationery.webp`} alt="Branded boxes and stationery laid out together" width={1536} height={1024} />
+	</Slide>
+
+	<Slide id="leads" title="Leads" quiet="all" class="leads">
+		<div class="leads__top">
+			<Headline text="Every enquiry gets|a name and a follow-up" />
+			<p class="lead" data-in>Messages from your ads, pages and website land in Nawora CRM, so none of them is forgotten.</p>
+		</div>
+		<div class="leads__funnel" data-field="funnel"></div>
+		<ol class="points points--four" role="list">
+			<li data-in><h3>Message</h3><p>WhatsApp, lead form or website.</p></li>
+			<li data-in><h3>Lead</h3><p>Saved with the whole conversation.</p></li>
+			<li data-in><h3>Owner</h3><p>One person responsible, with reminders.</p></li>
+			<li data-in><h3>Sale</h3><p>Quotation accepted, invoice raised.</p></li>
+		</ol>
+	</Slide>
+
+	<Slide id="packages" title="Packages" theme="paper" quiet="all" class="packs">
+		<div class="packs__top">
+			<Headline text="Monthly packages" />
+			<p class="lead" data-in>Or a custom plan, priced for exactly what you need. Ad spend is separate, and paid directly by you.</p>
+		</div>
+		<ul class="packs__list" role="list">
+			{MARKETING_PACKAGES.map((p) => (
+				<li data-in>
+					<h3>{p.name}</h3>
+					<p class="packs__price"><span>{SITE.currency}</span> {p.monthly.toLocaleString('en-US')}</p>
+					<p class="packs__sum">{p.summary}</p>
+					<ul role="list">{p.includes.slice(0, 5).map((x) => <li>{x}</li>)}</ul>
+					<p class="packs__more">and {p.includes.length - 5} more</p>
+				</li>
+			))}
+		</ul>
+	</Slide>
+
+	<Steps
+		headline="How your campaign runs"
+		steps={[
+			['Audit', 'Your pages, website, tracking and competitors reviewed.'],
+			['Strategy', 'Goals, audience, channels and budget agreed.'],
+			['Launch', 'Content, campaigns and tracking go live.'],
+			['Improve', 'Budget moves to the ads and audiences that work.'],
+			['Report', 'What worked, what did not, and what changes next.'],
+		]}
+	/>
+
+	<Promises
+		items={[
+			['You approve every post', 'Nothing is published on your pages without your yes.'],
+			['Your ad money stays yours', 'You pay Google or Meta directly, from your own account, and see every rupee.'],
+			['Your pages stay yours', 'You give us the access we need, and can take it back at any time.'],
+			['Your artwork is yours', 'Editable files for the designs we make are free when you ask.'],
+		]}
+	/>
+
+	<Clients />
+	<Reach />
+	<Close company="media" headline="Let’s get you|noticed" next="Tell us who you want to reach. We will look at where you stand today and come back with a plan and a free quotation." />
+</DeckLayout>
