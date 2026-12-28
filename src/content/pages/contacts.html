@@ -1,0 +1,164 @@
+---
+title: Contact {{GROUP}}, Sri Lanka | Phone, WhatsApp & Email
+description: Contact {{SITE_NAME}} through the enquiry form, by phone, WhatsApp or email. Our teams assist clients in Sri Lanka and worldwide.
+bodyClass: page nw-is-contact
+published: 2026-10-11T17:22:48+05:30
+modified: 2026-12-24T03:48:52+05:30
+breadcrumbs:
+  - name: Home
+    path: /
+  - name: Contact {{SITE_NAME}}
+    path: /contacts/
+---
+
+<nw-page-head title="Contact {{SITE_NAME}}">
+  <p>Our teams are ready to assist clients in Sri Lanka and worldwide.</p>
+</nw-page-head>
+<nw-content>
+  <nw-group class="alignfull nw-band" id="direct-lines">
+    <div class="nw-container"> <nw-heading eyebrow="Contact" title="How to reach us">Call or WhatsApp {{TEL}}, or write to the relevant company by email.</nw-heading> {{COMPANIES_CONTACT}} </div>
+  </nw-group>
+  <nw-group class="alignfull nw-tinted nw-band">
+    <nw-group class="nw-container nw-contact">
+      <nw-group class="nw-contact__main">
+        <span class="nw-eyebrow">Project enquiry</span>
+        <h2 class="nw-contact__title">Send an enquiry</h2>
+        <p class="nw-contact__intro">Share your requirements and our team will respond with the next steps.</p>
+        <div class="nw-enquiry" id="enquiry">
+          <div class="nw-enquiry__status" role="status" aria-live="polite"> </div>
+          <form class="nw-enquiry__form" method="post" novalidate action="/api/enquiry/" data-wa="{{WA}}">
+            <input type="hidden" name="nw_t" value>
+            <input type="hidden" name="nw_from" value>
+            <div class="nw-hp" aria-hidden="true">
+              <label for="nw_website">Leave this field empty</label>
+              <input type="text" id="nw_website" name="nw_website" tabindex="-1" autocomplete="off">
+            </div>
+            <p class="nw-field nw-field--text">
+              <label for="nw_name"> Full name <span class="nw-req" aria-hidden="true">*</span> </label>
+              <input type="text" id="nw_name" name="name" placeholder="Your name" autocomplete="name" required>
+            </p>
+            <p class="nw-field nw-field--text">
+              <label for="nw_company"> Company </label>
+              <input type="text" id="nw_company" name="company" placeholder="Organisation name" autocomplete="organization">
+            </p>
+            <p class="nw-field nw-field--email">
+              <label for="nw_email"> Email <span class="nw-req" aria-hidden="true">*</span> </label>
+              <input type="email" id="nw_email" name="email" placeholder="you@company.com" autocomplete="email" required>
+            </p>
+            <p class="nw-field nw-field--tel">
+              <label for="nw_phone"> Telephone or WhatsApp <span class="nw-req" aria-hidden="true">*</span> </label>
+              <input type="tel" id="nw_phone" name="phone" placeholder="+94 …" autocomplete="tel" required>
+            </p>
+            <p class="nw-field nw-field--select">
+              <label for="nw_service"> Required service <span class="nw-req" aria-hidden="true">*</span> </label>
+              <select id="nw_service" name="service" required> <option value selected="selected">Select a service</option><optgroup label="{{INNOVATIONS}} — Technology" data-company="{{INNOVATIONS}}"><option value="enterprise">Enterprise software — {{PRODUCT_NAME}} ERP or {{PRODUCT_NAME}} HRM</option><option value="platform">{{PRODUCT_NAME}} CRM, {{PRODUCT_NAME}} POS or {{PRODUCT_NAME}} Membership</option><option value="appointments">Salon, spa or appointment system</option><option value="logistics">{{PRODUCT_NAME}} Logistics Management</option><option value="web">Website or e-commerce build</option><option value="mobile">Mobile app (Android)</option><option value="custom">Custom software or a bespoke system</option><option value="data">Data science, AI or analytics</option><option value="cybersecurity">Cybersecurity assessment</option><option value="managed-it">Managed IT support</option><option value="consultancy">Consultancy or training</option></optgroup><optgroup label="{{MEDIA}} — Marketing" data-company="{{MEDIA}}"><option value="marketing">Social media and digital marketing</option><option value="branding">Branding and design</option></optgroup><optgroup label="{{PRINTING}} — Print" data-company="{{PRINTING}}"><option value="printing">Printing and design</option></optgroup><option value="other">Other enquiry</option></select>
+            </p>
+            <p class="nw-field nw-field--select">
+              <label for="nw_budget"> Estimated project range <span class="nw-opt">(optional)</span> </label>
+              <select id="nw_budget" name="budget">
+                <option value selected="selected">Prefer not to say</option>
+                <option value="u500k">Under LKR 500,000</option>
+                <option value="500k2m">LKR 500,000 – 2,000,000</option>
+                <option value="2m5m">LKR 2,000,000 – 5,000,000</option>
+                <option value="5m15m">LKR 5,000,000 – 15,000,000</option>
+                <option value="o15m">Above LKR 15,000,000</option>
+              </select>
+            </p>
+            <p class="nw-field nw-field--textarea">
+              <label for="nw_message"> Project description <span class="nw-req" aria-hidden="true">*</span> </label>
+              <textarea id="nw_message" name="message" rows="6" placeholder="Your objectives, scope and timeline" required></textarea>
+            </p>
+            <p class="nw-field nw-field--checkbox">
+              <label class="nw-check" for="nw_consent">
+                <input type="checkbox" id="nw_consent" name="consent" value="1" required>
+                <span>I consent to these details being sent to {{SITE_NAME}} via WhatsApp and used to respond to my enquiry.</span>
+              </label>
+            </p>
+            <p class="nw-field nw-field--submit">
+              <button type="submit" class="nw-btn nw-btn--primary">Send via WhatsApp</button>
+            </p>
+            <p class="nw-privacy"> We use these details only to answer your enquiry. See our <a href="/privacy-policy/">privacy policy</a>. </p>
+          </form>
+        </div>
+      </nw-group>
+      <aside class="nw-contact__aside" aria-label="What happens next">
+        <div class="nw-nextsteps">
+          <span class="nw-eyebrow">What happens next</span>
+          <h3 class="nw-nextsteps__title">Our process</h3>
+          <ol class="nw-nextsteps__list">
+            <li>
+              <strong>Submit your enquiry</strong><span>Use the form, call or message us, with a brief description of the work and your timeline.</span>
+            </li>
+            <li>
+              <strong>Consultation</strong><span>A specialist from the relevant company contacts you to understand your requirements.</span>
+            </li>
+            <li>
+              <strong>Quotation</strong><span>You receive an itemised quotation at no charge. Print work is quoted from your specification; technology projects follow a short discovery session.</span>
+            </li>
+          </ol>
+        </div>
+      </aside>
+    </nw-group>
+  </nw-group>
+  <nw-group class="alignfull nw-band" id="faq">
+    <div class="nw-container">
+      <nw-heading eyebrow="Common questions" title="Frequently asked questions">
+        For anything further,
+        <a href="#direct-lines">contact our team</a>.
+      </nw-heading>
+      <div class="nw-faqlist">
+        <div class="nw-faqlist__col">
+          <p class="nw-faqlist__label">Contacting us</p>
+          <details class="nw-faq" open>
+            <summary>
+              <h3 class="nw-faq__q">How do I contact {{SITE_NAME}}?</h3>
+              <span class="nw-faq__sign" aria-hidden="true"></span>
+            </summary>
+            <div class="nw-faq__a">
+              <p>Call or WhatsApp {{TEL}}, complete the enquiry form on this page, or email {{EMAIL}}.</p>
+            </div>
+          </details>
+          <details class="nw-faq">
+            <summary>
+              <h3 class="nw-faq__q">How do I send files or get a quotation?</h3>
+              <span class="nw-faq__sign" aria-hidden="true"></span>
+            </summary>
+            <div class="nw-faq__a">
+              <p>Send print files by WhatsApp to {{TEL}} or by email to {{EMAIL}}, stating the quantity and finish required. For software, web or design projects, outline your requirements in the form on this page. Quotations are complimentary: print is quoted from your specification, and projects follow a short discovery session.</p>
+            </div>
+          </details>
+          <details class="nw-faq">
+            <summary>
+              <h3 class="nw-faq__q">Which languages can I use with your team?</h3>
+              <span class="nw-faq__sign" aria-hidden="true"></span>
+            </summary>
+            <div class="nw-faq__a">
+              <p>Our team serves customers in English and Sinhala by phone, WhatsApp, email and online. Wedding invitations can also be typeset in Tamil, and our design team lays out the wording for you to approve.</p>
+            </div>
+          </details>
+        </div>
+        <div class="nw-faqlist__col">
+          <p class="nw-faqlist__label">About {{SITE_NAME}}</p>
+          <details class="nw-faq">
+            <summary>
+              <h3 class="nw-faq__q">What is {{SITE_NAME}}?</h3>
+              <span class="nw-faq__sign" aria-hidden="true"></span>
+            </summary>
+            <div class="nw-faq__a">
+              <p>{{GROUP_FULL}} is a Sri Lankan group of companies. {{INNOVATIONS}} provides technology services, including enterprise software, web platforms, data science, cybersecurity and managed IT. {{MEDIA}} provides marketing and communications, and {{PRINTING}} provides commercial print.</p>
+            </div>
+          </details>
+          <details class="nw-faq">
+            <summary>
+              <h3 class="nw-faq__q">Which enterprise software platforms do you provide?</h3>
+              <span class="nw-faq__sign" aria-hidden="true"></span>
+            </summary>
+            <div class="nw-faq__a">
+              <p>{{INNOVATIONS}} provides {{PRODUCT_NAME}} ERP, {{PRODUCT_NAME}} CRM, {{PRODUCT_NAME}} HRM, {{PRODUCT_NAME}} POS &amp; Inventory, {{PRODUCT_NAME}} Logistics Management and {{PRODUCT_NAME}} Membership Management, and builds custom enterprise platforms when no product fits the process. Every platform can run in the cloud or on-premise, agreed during discovery, and live demos of {{PRODUCT_NAME}} ERP, {{PRODUCT_NAME}} CRM and {{PRODUCT_NAME}} HRM are available on request, online.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </nw-group>
+</nw-content>

@@ -1,11 +1,16 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
+import { htmlPages } from './content-kit/loader.ts';
 
 const link = z.object({ name: z.string(), path: z.string() });
 
+/**
+ * Pages, posts and solutions are .html files with a settings block at the top.
+ * How to edit them: src/content/README.md.
+ */
 const pageSchema = z.object({
-  /** Canonical path, always with a trailing slash ('/about/'). */
+  /** Canonical path, taken from the file name ('about.html' is '/about/'). */
   path: z.string(),
   title: z.string(),
   description: z.string().default(''),
@@ -14,31 +19,27 @@ const pageSchema = z.object({
   ogDescription: z.string().optional(),
   bodyClass: z.string().default(''),
   mainClass: z.string().default('wp-block-group is-layout-flow wp-block-group-is-layout-flow'),
-  /** The original inner HTML of <main>, links and assets rewritten. */
+  /** The page body, with its <nw-…> tags expanded to HTML. */
   main: z.string(),
-  styles: z.array(z.string()).default([]),
   jsonLd: z.array(z.any()).default([]),
   published: z.string().optional(),
   modified: z.string().optional(),
   featuredImage: z.string().optional(),
-  h1: z.string().default(''),
-  wpId: z.number().optional(),
   breadcrumbs: z.array(link).default([]),
-  source: z.string().default(''),
 });
 
 const pages = defineCollection({
-  loader: glob({ pattern: '**/*.json', base: './src/content/pages' }),
+  loader: htmlPages({ base: 'src/content/pages' }),
   schema: pageSchema,
 });
 
 const posts = defineCollection({
-  loader: glob({ pattern: '**/*.json', base: './src/content/posts' }),
+  loader: htmlPages({ base: 'src/content/posts' }),
   schema: pageSchema,
 });
 
 const solutions = defineCollection({
-  loader: glob({ pattern: '**/*.json', base: './src/content/solutions' }),
+  loader: htmlPages({ base: 'src/content/solutions', prefix: '/solutions/' }),
   schema: pageSchema,
 });
 

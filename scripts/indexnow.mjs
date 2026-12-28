@@ -27,8 +27,13 @@ if (fs.existsSync(sitemap)) {
       e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]
     );
   urls = walk(content)
-    .filter((f) => f.endsWith('.json'))
-    .map((f) => JSON.parse(fs.readFileSync(f, 'utf8')).path)
+    .filter((f) => f.endsWith('.html'))
+    .map((f) => {
+      // src/content/pages/about.html is /about/; solutions sit under /solutions/.
+      const [kind, ...rest] = path.relative(content, f).replaceAll('\\', '/').replace(/\.html$/, '').split('/');
+      const id = rest.join('/');
+      return id === 'home' ? '/' : `${kind === 'solutions' ? '/solutions/' : '/'}${id}/`;
+    })
     .filter(Boolean)
     .map((p) => new URL(p, SITE.url).href);
 }

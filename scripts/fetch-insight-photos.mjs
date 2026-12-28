@@ -12,8 +12,8 @@
  *       node scripts/fetch-insight-photos.mjs --sheet=<file.png>    (also write a contact sheet to review them)
  *
  * To add an Insight: find a free photo on pexels.com, add a row to scripts/insight-photos.json
- * (key = the post's file name without .json), add its alt text to ALT in
- * scripts/apply-insight-thumbs.mjs, then run `npm run thumbs:insights`.
+ * (key = the post's file name without .html), run `npm run thumbs:insights`, then add the card
+ * to the blog list pages (see "Add a blog post" in src/content/README.md).
  */
 import fs from 'node:fs';
 import path from 'node:path';

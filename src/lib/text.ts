@@ -3,6 +3,7 @@ export function htmlToText(html: string): string {
   const text = html
     .replace(/<script[\s\S]*?<\/script>/gi, '')
     .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/(?=<(?:h[1-6]|p|div|ul|ol|figure|figcaption)\b)/gi, '\n')
     .replace(/<(?:br|\/p|\/div|\/h[1-6]|\/li|\/tr|\/blockquote|\/section|\/td|\/th)\s*\/?>/gi, '\n')
     .replace(/<li[^>]*>/gi, '- ')
     .replace(/<[^>]+>/g, '')

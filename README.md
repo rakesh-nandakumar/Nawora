@@ -107,10 +107,11 @@ The halftone N identity is approved, and all files are generated (see above).
 - The theme scripts are ported to `src/scripts/`.
 
 ### Phase 3: Migrate content ✅
-- `scripts/migrate.mjs` copies every page's main content **exactly as it is**. It:
-  - rewrites links and asset paths
-  - swaps "Ants Creation" and the other brand strings for tokens filled from `site.ts`
-  - stores the pages as typed content collections (pages, posts, portfolio, solutions)
+The one-off migration script has been removed; content is now edited by hand in `src/content/` (see [src/content/README.md](src/content/README.md)). What the migration did:
+- It copied every page's main content **exactly as it was**, and:
+  - rewrote links and asset paths
+  - swapped "Ants Creation" and the other brand strings for tokens filled from `site.ts`
+  - stored the pages as typed content collections
 - Header, footer, navigation, consent banner, post cards and pagination are rebuilt as Astro components from the same markup.
 - The enquiry form posts to `/api/enquiry`, which validates, blocks spam (honeypot and timing check, rate limiting) and sends email through Resend.
 
@@ -167,14 +168,12 @@ The halftone N identity is approved, and all files are generated (see above).
 | `npm run prepare:assets` | Copy CSS, fonts, images and theme scripts from `design/` into the project |
 | `npm run fetch:missing` | Re-download the files HTTrack saved empty from ants.lk |
 | `npm run fetch:images` | Download any content image that is missing from `public/images/` |
-| `npm run migrate` | Rebuild `src/content/` from `design/` |
 | `astro dev --background` | Start the dev server in the background (`astro dev stop`, `status`, `logs`) |
 | `npm run build` | Build the production site |
 | `npm run serve` | Serve the built site on :4325 (production-like, gzip) |
 | `npm run audit:seo` | Audit the built HTML: titles, canonicals, links, JSON-LD, leftover branding |
 | `npm run diff:visual` | Playwright visual diff of the mirror against the dev server |
 | `npm run test:interactions` | Playwright check of the nav, consent, form and map |
-| `node scripts/revise-content.mjs` | Re-apply the Nawora content revision to `src/content/` |
 | `npm run indexnow` | Ping IndexNow with every URL (needs the key in `site.ts`) |
 
 ## Project structure
@@ -189,14 +188,14 @@ The halftone N identity is approved, and all files are generated (see above).
 │   └── favicon.*, apple-touch-icon.png, icon-*.png
 ├── scripts/
 │   ├── brand/           Logo generator + fonts (OFL)
-│   ├── migrate.mjs      design/ -> src/content/ (cheerio)
 │   ├── prepare-assets.mjs
 │   ├── fetch-missing.mjs, fetch-images.mjs
 │   ├── seo-audit.mjs, visual-diff.mjs, interactions.mjs
 │   └── indexnow.mjs
 ├── src/
 │   ├── config/site.ts   Single source of truth (domain, NAP, brand paths, IDs)
-│   ├── content/         Migrated pages, posts and solutions (JSON)
+│   ├── content/         Pages, posts and solutions (.html), open roles (.json)
+│   ├── content-kit/     The <nw-…> building blocks and the content loader
 │   ├── components/      layout (header, footer, consent) and seo
 │   ├── layouts/         BaseLayout.astro
 │   ├── lib/             brand tokens, URLs, schema.org graph
@@ -205,6 +204,10 @@ The halftone N identity is approved, and all files are generated (see above).
 │   └── styles/          Ported CSS with the nw- prefix
 └── vercel.json          Redirects, caching and security headers
 ```
+
+## Editing content
+
+Each page is one file in `src/content/`: `pages/about.html` is `/about/`. A few settings sit at the top, and the body is HTML with short tags such as `<nw-card>` and `<nw-faq>`. The guide is [src/content/README.md](src/content/README.md).
 
 ## Before launch
 

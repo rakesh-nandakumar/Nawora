@@ -4,13 +4,15 @@ import path from 'node:path';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
+import { parse } from 'yaml';
+import { pathOf } from './src/content-kit/loader.ts';
 import { SITE } from './src/config/site.ts';
 
-/** path -> lastmod, read straight from the migrated content JSON. */
+/** path -> lastmod, read straight from the settings at the top of each content file. */
 function lastmods() {
   const map = new Map();
   const root = 'src/content';
-  for (const collection of ['pages', 'posts', 'solutions']) {
+  for (const [collection, prefix] of [['pages', '/'], ['posts', '/'], ['solutions', '/solutions/']]) {
     const dir = path.join(root, collection);
     if (!fs.existsSync(dir)) continue;
     /** @param {string} dir @returns {string[]} */
@@ -18,10 +20,11 @@ function lastmods() {
       fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
         e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]
       );
-    for (const file of walk(dir).filter((f) => f.endsWith('.json'))) {
-      const data = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+    for (const file of walk(dir).filter((f) => f.endsWith('.html'))) {
+      const settings = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/.exec(fs.readFileSync(file, 'utf8'))?.[1];
+      const data = settings ? parse(settings) : {};
       const date = data.modified ?? data.published;
-      if (data.path && date) map.set(data.path, date);
+      if (date) map.set(data.path ?? pathOf(path.relative(dir, file), prefix), date);
     }
   }
   // Vacancies: the file name is the slug; the newest posting dates the lists.

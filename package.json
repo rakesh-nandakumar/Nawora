@@ -15,13 +15,12 @@
     "prepare:assets": "node scripts/prepare-assets.mjs",
     "fetch:missing": "node scripts/fetch-missing.mjs",
     "fetch:images": "node scripts/fetch-images.mjs",
-    "migrate": "node scripts/migrate.mjs",
     "audit:seo": "node scripts/seo-audit.mjs",
     "diff:visual": "node scripts/visual-diff.mjs",
     "test:interactions": "node scripts/interactions.mjs",
     "serve": "node scripts/serve-dist.mjs",
     "indexnow": "node scripts/indexnow.mjs",
-    "thumbs:insights": "node scripts/fetch-insight-photos.mjs && node scripts/apply-insight-thumbs.mjs",
+    "thumbs:insights": "node scripts/fetch-insight-photos.mjs",
     "video:render": "node scripts/hero-video/render.mjs landscape && node scripts/hero-video/render.mjs portrait",
     "video:encode": "node scripts/hero-video/encode.mjs"
   },
@@ -30,7 +29,8 @@
     "@astrojs/sitemap": "^3.7.8",
     "@astrojs/vercel": "^12.0.2",
     "astro": "^7.5.2",
-    "satori": "^0.67.1"
+    "satori": "^0.67.1",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

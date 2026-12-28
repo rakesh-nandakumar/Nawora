@@ -6,15 +6,7 @@ import VIDEO from '../scripts/thread/video.json';
 import { SITE } from '../config/site';
 
 const home = (await getCollection('pages')).find((entry) => entry.data.path === '/');
-if (!home) throw new Error('No home page in src/content/pages');
-
-// The migrated hero block is replaced by <ThreadHero />; the rest of the page stays as it is.
-const HERO_START = '<div class="wp-block-group alignfull nw-hp-hero ';
-const NEXT_BLOCK = '<div class="wp-block-group alignfull nw-band nw-hp-intro ';
-const from = home.data.main.indexOf(HERO_START);
-const to = home.data.main.indexOf(NEXT_BLOCK);
-if (from < 0 || to < from) throw new Error('Home hero block not found in src/content/pages/home.json');
-const main = home.data.main.slice(0, from) + home.data.main.slice(to);
+if (!home) throw new Error('No src/content/pages/home.html');
 
 const film = {
   '@type': 'VideoObject',
@@ -30,6 +22,6 @@ const film = {
 };
 ---
 
-<PageView entry={home} main={main} extraLd={[film]}>
+<PageView entry={home} extraLd={[film]}>
 	<ThreadHero slot="before" />
 </PageView>

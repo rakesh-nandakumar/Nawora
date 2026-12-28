@@ -14,7 +14,7 @@ function walk(dir) {
 }
 
 const refs = new Set();
-for (const file of walk(CONTENT).filter((f) => f.endsWith('.json'))) {
+for (const file of walk(CONTENT).filter((f) => f.endsWith('.html'))) {
   const text = fs.readFileSync(file, 'utf8');
   for (const m of text.matchAll(/\/images\/([^"'\s\\?#]+)/g)) refs.add(m[1]);
 }

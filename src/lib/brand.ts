@@ -6,8 +6,8 @@ import { PACKAGE_TOKENS } from './packages';
 const DOMAIN = new URL(SITE.url).hostname;
 
 /**
- * Fills the {{TOKENS}} written by scripts/migrate.mjs from the site config.
- * Changing SITE.url or a name updates every migrated page.
+ * Fills the {{TOKENS}} used in src/content/ from the site config.
+ * Changing SITE.url or a name updates every page.
  *
  * {{SITE_NAME}}, {{LEGAL_NAME}} and {{EMAIL}} depend on the page: a printing page speaks as Nawora
  * Printing, a marketing page as Nawora Media, and pages about the whole business as the group

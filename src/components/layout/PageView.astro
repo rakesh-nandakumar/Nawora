@@ -9,15 +9,13 @@ import { isDuplicate } from '../../lib/urls';
 
 export interface Props {
   entry: CollectionEntry<'pages'> | CollectionEntry<'posts'> | CollectionEntry<'solutions'>;
-  /** Replaces the entry's own HTML, e.g. with a section taken out. */
-  main?: string;
   /** More structured data, besides the entry's own. */
   extraLd?: unknown[];
 }
 
-const { entry, main, extraLd = [] } = Astro.props;
+const { entry, extraLd = [] } = Astro.props;
 const d = entry.data;
-const jsonLd = [...withVisibleFaqs(main ?? d.main, d.path, d.jsonLd), ...extraLd];
+const jsonLd = [...withVisibleFaqs(d.main, d.path, d.jsonLd), ...extraLd];
 ---
 
 <BaseLayout
@@ -36,5 +34,5 @@ const jsonLd = [...withVisibleFaqs(main ?? d.main, d.path, d.jsonLd), ...extraLd
 	robots={isDuplicate(d.path) ? 'noindex, follow' : undefined}
 >
 	<slot name="before" />
-	<Fragment set:html={imageVersion(withCompanyMark(brand(main ?? d.main, d.path), d.path))} />
+	<Fragment set:html={imageVersion(withCompanyMark(brand(d.main, d.path), d.path))} />
 </BaseLayout>
