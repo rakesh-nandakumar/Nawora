@@ -1,6 +1,6 @@
 """Turns the rendered shots into the film: grade, camera whips, the light switch, captions, sound.
 
-    python assemble.py <renders> <sound.wav|-> <out.mp4>          the whole film
+    python assemble.py <renders> <sound.wav|-> <out.mp4> [secs]   the whole film, or just its first seconds
     python assemble.py <renders> <folder> --stills 0.5 3.9 ...    single frames, for checking
 """
 import json, os, subprocess, sys
@@ -92,14 +92,14 @@ if __name__ == '__main__':
         for t in sys.argv[sys.argv.index('--stills') + 1:]:
             cv2.imwrite(f'{out}/t{float(t):05.2f}.png', frame(round(float(t) * FPS))[..., ::-1])
     else:
-        sound, out = sys.argv[2], sys.argv[3]
+        sound, out = sys.argv[2], sys.argv[3]; length = float(sys.argv[4]) if len(sys.argv) > 4 else T.LENGTH
         cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-']
         if sound != '-': cmd += ['-i', sound, '-c:a', 'aac', '-b:a', '192k', '-ar', '48000']
         cmd += ['-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-profile:v', 'high', '-g', str(FPS * 2),
-                '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', '-t', str(T.LENGTH), out]
+                '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', '-t', str(length), out]
         enc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         with Pool(os.cpu_count(), initializer=start, initargs=(src,)) as pool:
-            for i, f in enumerate(pool.imap(frame, range(FRAMES), chunksize=2)):
+            for i, f in enumerate(pool.imap(frame, range(round(length * FPS)), chunksize=2)):
                 enc.stdin.write(f.tobytes())
-                if i % 120 == 0: print(f'{i}/{FRAMES}', flush=True)
+                if i % 120 == 0: print(f'{i}/{round(length * FPS)}', flush=True)
         enc.stdin.close(); enc.wait(); print('wrote', out) if enc.returncode == 0 else sys.exit(enc.returncode)
