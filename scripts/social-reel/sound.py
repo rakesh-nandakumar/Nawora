@@ -1,6 +1,6 @@
-# The reel's sound: an original score at 98.75 BPM written on the cuts (the logo lands on beat 67),
-# the chalk, compass and paper effects that follow the drawing, and the narration on top.
-# Piano, strings, pizzicato and bells come from the FluidR3 General MIDI soundfont; the rest is synthesised.
+# The reel's sound: an original score at 97.93 BPM written on the cuts (the logo lands on beat 64),
+# the tea, the machines and the drops that follow the picture, and the narration on top.
+# Guitar, piano, strings, pizzicato and bells come from the FluidR3 General MIDI soundfont; the rest is synthesised.
 #   python3 sound.py [soundfont.sf2]     -> .build/mix.wav
 import json, os, subprocess, sys, tempfile
 import numpy as np, soundfile as sf, mido, pyloudnorm
@@ -9,7 +9,7 @@ from pedalboard import Pedalboard, Reverb, Compressor, HighpassFilter, LowShelfF
 here = os.path.dirname(os.path.abspath(__file__)); build = os.path.join(here, '.build')
 SF2 = sys.argv[1] if len(sys.argv) > 1 else '/usr/share/sounds/sf2/FluidR3_GM.sf2'
 T = json.load(open(os.path.join(here, 'timeline.json'))); L = T['lines']
-SR, BPM, O = 48000, 98.75, 0.58; B = 60 / BPM; at = lambda b: O + b * B
+SR, BPM, O = 48000, 97.93, 0.58; B = 60 / BPM; at = lambda b: O + b * B
 DUR = T['duration']; N = int((DUR + .02) * SR); rng = np.random.default_rng(5); tt = lambda n: np.arange(n) / SR
 HIT = T['impact']
 def bus(): return np.zeros((N, 2))
@@ -26,47 +26,46 @@ fx = lambda x, *p: Pedalboard(list(p))(x.T.astype(np.float32), SR).T.astype(floa
 # ------------------------------------------------------------------ score
 # chord by chord: (first beat, beats, bass, notes)
 CH = dict(D=(38, [62, 66, 69]), Bm=(35, [59, 62, 66]), G=(31, [59, 62, 67]), A=(33, [61, 64, 69]), Em=(40, [59, 64, 67]), Fsm=(30, [57, 61, 66]), Asus=(33, [62, 64, 69]), Dadd=(38, [62, 64, 66, 69]), Gm=(31, [58, 62, 67]), Dm=(38, [57, 62, 65]))
-prog = [(-1, 4, 'D'), (3, 4, 'G'), (7, 4, 'D'), (11, 2, 'Bm'), (13, 2, 'G'), (15, 1.5, 'A'), (16.5, 4, 'Dm'), (20.5, 4, 'Dm'), (24.5, 1.8, 'Gm'), (27, 3, 'Dm'),
-	(30, 3, 'D'), (33, 3, 'G'), (36, 3, 'Em'), (39, 2, 'G'), (41, 3, 'A'), (44, 3, 'Dadd'), (47, 3.5, 'Bm'), (50.5, 3, 'G'), (53.5, 3, 'D'), (56.5, 2.5, 'A'), (59, 3, 'G'), (62, 2.5, 'D'), (64.5, 2.5, 'Asus'), (67, 4, 'D'), (71, 3, 'G'), (74, 6, 'Dadd')]
+prog = [(-1, 3, 'D'), (2, 2, 'G'), (4, 4, 'Dm'), (8, 4, 'Dm'), (12, 3.3, 'Dm'), (15.3, 4.5, 'Gm'), (19.8, 3.2, 'Dm'), (24.4, 1.8, 'D'), (26.2, 1.8, 'G'), (28, 2.5, 'Bm'), (30.5, 2.5, 'Em'), (33, 1.6, 'A'),
+	(38, 2, 'D'), (40, 2, 'Bm'), (42, 2.5, 'G'), (44.5, 2.2, 'A'), (47, 3.5, 'D'), (50.5, 4, 'G'), (54.5, 4, 'A'), (58.6, 2.4, 'Bm'), (61, 3, 'Asus'), (64, 3, 'D'), (67, 3, 'G'), (70, 5, 'Dadd')]
 ev = {}  # program -> notes (t, dur, pitch, vel)
 def note(p, b, d, m, v): ev.setdefault(p, []).append((at(b), d * B, int(m), int(np.clip(v, 1, 127))))
-PIANO, PIZZ, STR, CEL, GLOCK, CELLO, HARP, TAIKO, CLAR = 0, 45, 48, 8, 9, 42, 46, 116, 71
+PIANO, PIZZ, STR, CEL, GLOCK, CELLO, HARP, TAIKO, CLAR, GTR, TABLA, FLUTE = 0, 45, 48, 8, 9, 42, 46, 116, 71, 24, 117, 73
+def strum(b, d, n, root, v, pat=(0, .75, 1.5, 2, 2.75, 3.5)):  # her music: a guitar with a lilt
+	note(GTR, b, d, root + 12, v + 8)
+	for i, o in enumerate(pat):
+		if o < d - .05: [note(GTR, b + o + k * .035, .9, x, v - (0 if i % 3 == 0 else 14)) for k, x in enumerate(n[(i % 2):] + [n[0] + 12])]
 for b, d, c in prog:
 	root, n = CH[c]
-	if b < 11:  # a person draws: a small curious tune, plucked
-		for i, k in enumerate([0, 2, 1, 2] if d >= 4 else [0, 2]): note(PIZZ, b + i, .5, n[k % 3] + (12 if i == 1 else 0), 74 - i * 4)
-		note(PIZZ, b, .5, root + 12, 78); note(PIANO, b, d, root + 12, 44); note(PIANO, b + .5, 2, n[1], 38)
-	elif b < 16.5:  # a million more: faster and faster
-		m = int(d * (4 if b < 13 else 6)); [note(PIZZ, b + i * d / m, .2, n[i % 3] + 12 * (i // 3 % 2), 58 + (b - 11) * 7 + i) for i in range(m)]; note(STR, b, d, root + 24, 52 + (b - 11) * 7); [note(STR, b, d, x, 46 + (b - 11) * 8) for x in n]
-	elif b < 27:  # the wall: a music box that has nothing to say
-		for i in range(int(d * 2)): note(CEL, b + i / 2, .4, [n[0], n[2], n[1], n[2]][i % 4] + 12, 62 if i % 2 == 0 else 48)
-		note(CELLO, b, d, root, 50); note(CELLO, b, d, root + 7, 40)
-	elif b < 30: note(CELLO, b, d, root, 62); note(CELLO, b, d, root + 12, 46); note(PIANO, b + 1, 2, 74, 40)
-	elif b < 39:  # it wobbles: warm, off-balance, with a grin
-		for i, (o, k) in enumerate([(0, 0), (.75, 2), (1.5, 1), (2, 2), (2.5, 0)]): note(PIZZ, b + o, .4, n[k] + 12, 84 - i * 4)
-		note(PIZZ, b, .5, root + 12, 90); note(PIZZ, b + 1.5, .5, root + 19, 74); [note(STR, b, d, x, 44) for x in n]
-	elif b < 47:  # nobody else could have drawn it
-		v = 58 if b < 41 else 74 if b < 44 else 92
-		[note(STR, b, d, x, v) for x in n + [n[0] + 12]]; note(CELLO, b, d, root + 12, v); note(CELLO, b, d, root, v)
-		for i in range(int(d * 2)): note(HARP, b + i / 2, 1, n[i % 3] + 12 * (i // 3 % 3), 58 + i * 3)
-		for i in range(int(d)): note(PIANO, b + i, 1, n[i % 3] + 12, 60 + i * 5 if b < 44 else 80)
-		note(PIANO, b, d, root, 72); note(PIANO, b, d, root + 12, 72)
-	elif b < 59:  # the machines get to work
-		for i in range(int(d * 4)): note(PIZZ, b + i / 4, .2, [n[0], n[2], n[1], n[2], n[0] + 12, n[2], n[1], n[2]][i % 8] + 12, (72 if i % 4 == 0 else 50) - (10 if b >= 50 else 0))
-		note(CELLO, b, d, root + 12, 58); [note(STR, b, d, x, 40 if b < 50 else 54) for x in n]
-	elif b < 67:  # and a human hand
-		[note(PIANO, b + o, 1.6, x, v) for o, x, v in [(0, n[0], 60), (.5, n[1], 50), (1, n[2], 56), (1.5, n[1] + 12, 62), (2, n[2], 52)] if o < d]; note(PIANO, b, d, root + 12, 62)
-		v = 44 + (b - 59) * 7; [note(STR, b, d, x, v) for x in n]; note(CELLO, b, d, root + 12, v)
-		if b > 64: [note(HARP, b + i / 6, .5, 62 + [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33][i], 48 + i * 4) for i in range(15)]
-	else:  # the logo
-		v = 98 if b == 67 else 74 if b == 71 else 60
-		[note(STR, b, d, x + o, v) for x in n for o in (0, 12)]; [note(PIANO, b, d, x, v) for x in n + [root, root + 12, n[0] + 12]]; note(CELLO, b, d, root, v); note(CELLO, b, d, root + 12, v)
-		if b < 74:
-			for i in range(int(d * 2)): note(HARP, b + i / 2, 1, n[i % 3] + 12 * (i // 3 % 2), 56)
-for b, m, v in [(3, 81, 50), (5, 78, 44), (44, 86, 78), (44.5, 90, 70), (45, 93, 74), (67, 86, 92), (67.5, 90, 80), (68, 93, 86), (69, 98, 76), (71, 91, 66), (72, 95, 62), (74, 90, 66), (75, 93, 58), (76, 98, 52)]: note(GLOCK, b, 2, m, v)
-for b, m in [(30, 78), (31.5, 81), (32.25, 79), (33, 78), (34.5, 74), (36, 76), (37.5, 79), (38.25, 71)]: note(CLAR, b, .9 if b % 1 else 1.3, m, 60)
-for b, m, d in [(59, 74, 1.5), (60.5, 78, .5), (61, 79, 1), (62, 81, 1.5), (63.5, 78, 1), (64.5, 76, 1), (65.5, 81, 1.5)]: note(PIANO, b, d, m + 0, 74)
-for i, b in enumerate([27, 27.4, 28.6, 29, 41, 42, 43, 43.5, 44, 44.75, 45.5, 46, 65, 65.5, 66, 66.25, 66.5, 66.75, 67, 67.75, 68.5]): note(TAIKO, b, .5, 45 if i % 2 else 41, 70 if b < 40 else 104 if b in (44, 67) else 64 + (b % 3) * 12)
+	if b < 4: strum(b, d, n, root, 74); note(CELLO, b, d, root + 12, 48)
+	elif b < 15: # the machine: the same small bar, over and over
+		for i in range(int(round(d * 2))): note(CEL, b + i / 2, .3, [74, 69, 77, 69][i % 4], 64 if i % 2 == 0 else 50); note(PIZZ, b + i / 2, .25, [38, 45][i % 2] + 12, 66 if i % 2 == 0 else 44)
+	elif b < 24: # ... and a thousand more of it, then the lights go out
+		if b < 19: [note(STR, b, d, x, 58) for x in n]; note(CELLO, b, d, root + 12, 64)
+		for i in range(int(d * 4) if b < 19 else 5): note(PIZZ, b + i / 4, .2, n[i % 3] + 12 * (i // 3 % 2), 60 + i if b < 19 else 60 - i * 8); note(CEL, b + i / 4, .2, n[(i + 1) % 3] + 12, 46 if b < 19 else 40 - i * 5)
+		if b > 19: note(CELLO, b, d + .6, root, 54); note(CEL, b + 2.4, 1.5, 74, 34)
+	elif b < 28: strum(b, d, n, root, 86, (0, .5, .75, 1.25, 1.5)); [note(STR, b, d, x + o, 78) for x in n for o in (0, 12)]; note(CELLO, b, d, root + 12, 80); [note(HARP, b + i / 4, .8, n[i % 3] + 12 * (1 + i // 3 % 2), 60 + i * 4) for i in range(int(d * 4))]
+	elif b < 38: # three jokes
+		for o, k in [(0, 0), (.75, 1), (1.5, 2), (2, 1)]:
+			if o < d: note(PIZZ, b + o, .3, n[k] + 12, 84); note(GTR, b + o, .4, n[k], 70)
+		note(PIZZ, b, .5, root + 12, 92)
+	elif b < 42: strum(b, d, n, root, 58, (0, 1, 1.5)); [note(STR, b, d, x + 12, 40) for x in n]; [note(HARP, b + i / 2, 1.4, n[i % 3] + 12 * (1 + i // 3), 50) for i in range(int(d * 2))]
+	elif b < 47: v = 66 if b < 44 else 82; strum(b, d, n, root, v, (0, .5, .75, 1.25, 1.5, 2)); [note(STR, b, d, x + o, v) for x in n for o in (0, 12)]; note(CELLO, b, d, root + 12, v); note(PIANO, b, d, root + 12, v)
+	elif b < 58: # the machines, put to good use: the same bar, but it dances now
+		for i in range(int(d * 4)): note(PIZZ, b + i / 4, .2, [n[0], n[2], n[1], n[2], n[0] + 12, n[2], n[1], n[2]][i % 8] + 12, 76 if i % 4 == 0 else 54)
+		for i in range(int(d * 2)): note(CEL, b + i / 2, .3, [n[0], n[2], n[1], n[2]][i % 4] + 12, 52)
+		strum(b, d, n, root, 60, (.5, 1.5, 2.5, 3.5)); note(CELLO, b, d, root + 12, 56)
+	elif b < 64: v = 60 + (b - 58) * 8; strum(b, d, n, root, v, (0, .75, 1.5, 2)); [note(STR, b, d, x, v) for x in n + [n[0] + 12]]; note(CELLO, b, d, root + 12, v); note(PIANO, b, d, root + 12, v)
+	else: v = 98 if b == 64 else 74 if b == 67 else 60; strum(b, d, n, root, v - 14, (0, .75, 1.5, 2.25)); [note(STR, b, d, x + o, v) for x in n for o in (0, 12)]; [note(PIANO, b, d, x, v) for x in n + [root, root + 12]]; note(CELLO, b, d, root, v); note(CELLO, b, d, root + 12, v)
+for b, m, d in [(-.3, 78, .7), (.5, 81, .7), (1.25, 83, .5), (1.75, 81, 1), (2.75, 79, 1), (24.4, 86, 1.2), (25.6, 83, .6), (26.2, 81, .8), (27, 83, .9), (38, 78, 1), (39, 81, 1.4), (40.5, 83, .5), (41, 81, 1), (42, 83, 1), (43, 86, 1.4), (44.5, 85, 1), (45.5, 88, 1.1), (58.6, 78, .8), (59.4, 81, .8), (60.2, 83, .8), (61, 86, 1.4), (62.4, 88, 1.4)]: note(FLUTE, b, d, m, 66 if b < 24 or 37 < b < 42 else 84)
+for b, m in [(28, 71), (28.75, 74), (29.5, 73), (30.5, 71), (31.25, 76), (32, 74), (33, 73), (33.75, 76)]: note(CLAR, b, .5, m, 72)
+for i in range(16): note(HARP, 34.6 + i * .17, .4, 93 - [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33, 36][i], 84 - i)  # the tea falls
+for i in range(15): note(HARP, 62.4 + i / 9.4, .5, 62 + [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33][i], 48 + i * 4)
+for b, m, v in [(64, 86, 92), (64.5, 90, 80), (65, 93, 86), (66, 98, 76), (67, 91, 66), (68, 95, 62), (70, 90, 66), (71, 93, 58), (72, 98, 52)]: note(GLOCK, b, 2, m, v)
+for i, b in enumerate([24.4, 25.4, 26.2, 26.95, 27.4, 42, 43, 43.5, 44.5, 45, 45.5, 46, 61, 62, 62.5, 63, 63.25, 63.5, 63.75, 64, 65.5, 67]): note(TAIKO, b, .5, 45 if i % 2 else 41, 104 if b == 64 else 66 + (b % 3) * 12)
+for a_, b_ in ((-.0, 4), (24.4, 28), (28, 34), (42, 46.5), (58.6, 63)):  # hand drums whenever she is there
+	x = a_
+	while x < b_ - .1: k = round((x - a_) * 4) % 8; v = [84, 0, 46, 66, 0, 56, 72, 40][k]; v and note(TABLA, x, .3, [48, 0, 60, 55, 0, 62, 50, 64][k], v * (.7 if a_ < 1 else .85)); x += .25
 def play(prog_no, notes):
 	mid = mido.MidiFile(ticks_per_beat=960); tr = mido.MidiTrack(); mid.tracks.append(tr); tr.append(mido.MetaMessage('set_tempo', tempo=500000)); tr.append(mido.Message('program_change', program=prog_no))
 	msgs = sorted([(t + rng.normal(0, .003) * (prog_no != CEL), 1, m, v) for t, d, m, v in notes] + [(t + d, 0, m, 0) for t, d, m, v in notes]); last = 0
@@ -74,68 +73,64 @@ def play(prog_no, notes):
 	with tempfile.TemporaryDirectory() as d:
 		mid.save(d + '/a.mid'); subprocess.run(['fluidsynth', '-ni', '-g', '.6', '-R', '0', '-C', '0', '-r', str(SR), '-F', d + '/a.wav', SF2, d + '/a.mid'], check=True, capture_output=True); a, _ = sf.read(d + '/a.wav')
 	out = bus(); a = a[:N]; out[:len(a)] = a; return out
-GAIN = {PIANO: 1.0, PIZZ: 1.15, STR: .8, CEL: .75, GLOCK: .5, CELLO: .9, HARP: .8, TAIKO: 1.0, CLAR: .6}
+GAIN = {PIANO: .9, PIZZ: 1.1, STR: .8, CEL: .8, GLOCK: .5, CELLO: .9, HARP: .75, TAIKO: 1.0, CLAR: .6, GTR: 1.25, TABLA: .55, FLUTE: .5}
 music = sum(play(p, n) * GAIN[p] for p, n in ev.items())
-# a soft pulse while the machines work, and the clockwork behind the wall
 def kick(): n = int(.4 * SR); t = tt(n); return np.sin(2 * np.pi * np.cumsum(46 + 95 * np.exp(-t / .03)) / SR) * np.exp(-t / .16)
 def click(f=2400, d=.012): n = int(.08 * SR); t = tt(n); return (np.sin(2 * np.pi * f * t) + .5 * np.sin(2 * np.pi * f * 1.51 * t)) * np.exp(-t / d)
 def shake(): n = int(.1 * SR); t = tt(n); return flt(rng.uniform(-1, 1, n), [5000, 12000], 'band') * np.minimum(1, t / .008) * np.exp(-t / .03)
-for i in range(47, 59): add(music, kick(), at(i), .20 if i < 50 else .14); [add(music, shake(), at(i + s / 4), .10 if s % 2 else .05, -.3) for s in range(4)]
-for i in range(20): b = 16.5 + i / 2; add(music, click(1900 if i % 4 else 2500, .006), at(b), .035, .3 if i % 2 else -.3)
-music = fx(music, HighpassFilter(28), Reverb(room_size=.62, damping=.45, wet_level=.2, dry_level=.85, width=1))
-# the wipe swallows the music, and the dark opens in near silence
-g = np.ones(N); t = tt(N); w0 = L['but']['t'] - .86; g *= 1 - np.clip((t - w0) / .7, 0, 1) * np.clip((L['but']['t'] - .05 - t) / .02, 0, 1); music *= g[:, None]
+for i in range(47, 58): add(music, kick(), at(i), .18); [add(music, shake(), at(i + s / 4), .10 if s % 2 else .05, -.3) for s in range(4)]
+music = fx(music, HighpassFilter(28), Reverb(room_size=.6, damping=.45, wet_level=.18, dry_level=.87, width=1))
 
 # ------------------------------------------------------------------ effects
-sfx = bus(); hash_ = lambda i: rng.uniform()
-def scratch(d, f=(1700, 6500), rough=26, a=.02):
-	"""Chalk on paper: grainy noise that catches as it is dragged."""
-	n = int(d * SR); x = flt(rng.uniform(-1, 1, n), list(f), 'band'); k = int(SR / rough); m = np.interp(np.arange(n), np.arange(0, n + k, k), rng.uniform(.25, 1, len(np.arange(0, n + k, k)))); grit = flt((rng.uniform(0, 1, n) > .9985) * rng.uniform(-1, 1, n), [900, 5000], 'band') * 7
-	e = np.minimum(1, tt(n) / a) * np.minimum(1, (d - tt(n)) / .06); return (x * m + grit) * e
+sfx = bus()
+W = lambda l, i: L[l]['words'][i]
 def whoosh(d, lo, hi, peak=.6):
 	n = int(d * SR); k = np.linspace(0, 1, n); out = np.zeros(n); x = rng.uniform(-1, 1, n); step = 1024; z = None
 	for i in range(0, n, step):
 		f = lo * (hi / lo) ** (k[i]); s = signal.butter(2, [f * .6, min(f * 1.7, SR * .47)], 'band', fs=SR, output='sos'); z = np.zeros((s.shape[0], 2)) if z is None else z; out[i:i + step], z = signal.sosfilt(s, x[i:i + step], zi=z)
 	return out * np.where(k < peak, (k / peak) ** 2, ((1 - k) / (1 - peak)) ** 1.5)
 def boom(d=2.4, f=38): n = int(d * SR); t = tt(n); return np.tanh(1.6 * np.sin(2 * np.pi * np.cumsum(f + 70 * np.exp(-t / .05)) / SR) * np.exp(-t / (d / 4))) + flt(rng.uniform(-1, 1, n), 320, 'low') * np.exp(-t / .12) * 1.4
-def pop(f=520): n = int(.09 * SR); t = tt(n); return np.sin(2 * np.pi * np.cumsum(f * (1 + 1.2 * np.exp(-t / .012))) / SR) * np.exp(-t / .02)
 def ding(f, d=.9): n = int(d * SR); t = tt(n); return sum(np.sin(2 * np.pi * f * m * t) * np.exp(-t / (d * q)) * a for m, q, a in [(1, .3, 1), (2.76, .12, .4), (5.4, .06, .2)]) * np.minimum(1, t / .002)
-def flap(): n = int(.09 * SR); t = tt(n); return flt(rng.uniform(-1, 1, n), [250, 1500], 'band') * np.sin(np.pi * np.clip(t / .09, 0, 1)) ** 2
-W = lambda l, i: L[l]['words'][i]
-end = L['ask']['end'] + .18; add(sfx, scratch(end + .05), 0, .42, -.05)  # the hand draws
-add(sfx, whoosh(.5, 500, 1600), end + .05, .25, .5)
-tc = W('now', 2) - .1; td = L['flaw']['t'] - .12; d = td - tc  # the compass
-n = int(d * SR); add(sfx, np.sin(2 * np.pi * np.cumsum(np.linspace(420, 840, n)) / SR) * np.sin(np.pi * np.linspace(0, 1, n)) ** .5 * .5, tc, .05)
-for i in range(36): k = (i + .5) / 36; add(sfx, click(3200, .003), tc + d * (.5 - np.cos(np.pi * k) / 2 if False else (k / 4) ** (1 / 3) if k < .5 else 1 - ((1 - k) / 4) ** (1 / 3)), .10, .2)
-add(sfx, click(1500, .02), tc - .4, .14); add(sfx, ding(1760, .7), td, .10)
-for i in (0, 1): add(sfx, pop(620 + 90 * i), W('every', i), .30, .4 - i * .8)
-a, b = L['another']['t'] + .05, L['million']['end'] + .1  # a million copies
-for i in range(150): r = np.exp(rng.uniform(0, np.log(2600))) if i > 14 else i + 1; add(sfx, pop(500 + 700 * np.log(r) / 8 + rng.uniform(-60, 60)), a + np.log(r) / np.log(2600) * (b - a), .16 if r < 12 else .06, rng.uniform(-.8, .8))
-add(sfx, whoosh(b - a + .2, 180, 3800, .93), a, .30); add(sfx, boom(1.0, 52), b + .1, .22)
-tw = W('websites', 4) - .25; add(sfx, whoosh(.8, 2600, 400, .2), L['websites']['t'] - .16, .22)  # circles turn into pages
-for i in range(26): add(sfx, click(1100 + 60 * (i % 5), .008), tw + i * .036, .07, -.7 + i / 18)
-for i in range(5): add(sfx, flt(rng.uniform(-1, 1, 2600), 500, 'low') * np.exp(-tt(2600) / .012), L['websites']['t'] + .35 + i * .4, .5, -.5 + i * .12)  # footsteps
-add(sfx, click(900, .03), L['flaw2']['t'], .2); add(sfx, whoosh(1.1, 3800, 900, .3), W('forgot', 2) - .1, .10)
-for i in range(5): add(sfx, scratch(.30, (300, 3200), 40, .01), w0 + .02 + i * .115, .62, (-.5, .5)[i % 2])  # black ink
-add(sfx, boom(2.0, 36), L['but']['t'] - .12, .5)
-add(sfx, scratch(L['but']['end'] + .24 - L['but']['t'], (1200, 9000), 50), L['but']['t'] - .1, .42); add(sfx, whoosh(.62, 200, 5200, .9), L['wob']['t'] - .5, .5)
-for m in (L['lean']['t'] - .22, L['close']['t'] - .2): add(sfx, whoosh(.55, 260, 700, .5), m - .28, .42); add(sfx, scratch(.5, (500, 2200), 18), m - .25, .22); add(sfx, pop(210), m + .24, .4)
-for i in range(44): add(sfx, flap(), W('close', 2) + i * .043 + rng.uniform(0, .02), .20 * (1 - i / 50), rng.uniform(0, .9))
-f0, f1 = W('noone', 4) - .1, L['noone']['end'] + .15  # filling it in
-def filling(f0, f1, n=17, g=.42):
-	for i in range(n):
-		inv = lambda k: .5 - np.sin(np.arcsin(1 - 2 * k) / 3); a, b = f0 + (f1 - f0) * inv(i / n), f0 + (f1 - f0) * inv((i + 1) / n); add(sfx, scratch(max(.05, b - a), (1300, 5600), 40, .006), a, g, .4 * (1 if i % 2 else -1))
-filling(f0, f1); add(sfx, whoosh(1.0, 300, 2600, .6), L['thats']['t'] - .6, .4); add(sfx, boom(2.6, 37), W('thats', 2), .55)
-add(sfx, scratch(.34, (300, 3000), 40), L['so']['t'] - .3, .5); add(sfx, whoosh(.6, 300, 1300, .4), L['so']['t'] - .15, .32)
-s0, s1 = W('so', 2) - .1, L['inv']['t'] - .32
-for i in range(28): add(sfx, click(1700 + 45 * i, .01), s0 + (s1 - s0) * (i / 28) ** .8 + .16, .11, -.3 + .2 * (i % 4))
-for l, f in (('inv', 1175), ('stock', 1319), ('mid', 1568)): t0 = W(l, 1) - .06; add(sfx, whoosh(.46, 700, 3000, .8), t0 - .42, .2, .4); add(sfx, ding(f), t0 + .44, .16, .4); add(sfx, ding(f * 1.5, .7), t0 + .52, .10, .4)
-n = int((L['and']['t'] - L['inv']['t']) * SR); c = tt(n); cr = sum(np.sin(2 * np.pi * f * c) * (np.sin(2 * np.pi * r * c) > .2) * (np.sin(2 * np.pi * 27 * c) > 0) for f, r in ((4300, .9), (4750, .7))); add(sfx, flt(cr, [3800, 5400], 'band') * np.minimum(1, c / .4) * np.minimum(1, (c[-1] - c) / .3), L['inv']['t'] - .1, .018, -.4)  # crickets
-c0, c1 = W('and', 3) - .05, W('one', 2) - .05; add(sfx, scratch(c1 - c0, rough=30), c0, .5, .2); filling(c1 + .1, L['one']['end'] + .1)
-add(sfx, whoosh(HIT - T['assemble'] + .02, 160, 5200, .97), T['assemble'], .55)
-for i in range(48): add(sfx, pop(420 + 12 * i), T['assemble'] + .42 + (HIT - T['assemble'] - .42) * (.15 + .85 * rng.uniform()), .13, rng.uniform(-.8, .8))
-add(sfx, boom(3.2, 36), HIT, .85); add(sfx, scratch(.12, (900, 7000)), HIT, .5); add(sfx, ding(1175, 2.4), HIT, .12)
-at_ = L['slogan']['end'] + .45; add(sfx, scratch(.4, (400, 3600), 40), at_, .34); add(sfx, pop(700), at_ + .3, .2)
+def thunk(f=110, d=.05): n = int(.25 * SR); t = tt(n); return np.sin(2 * np.pi * np.cumsum(f * (1 + 1.4 * np.exp(-t / .01))) / SR) * np.exp(-t / d) + flt(rng.uniform(-1, 1, n), [600, 3200], 'band') * np.exp(-t / .012) * .9
+def plip(f): n = int(.14 * SR); t = tt(n); return np.sin(2 * np.pi * np.cumsum(f * (1 + .9 * np.clip(t / .05, 0, 1) ** 2)) / SR) * np.exp(-t / .03) * np.minimum(1, t / .002)  # a drop of water: the bubble's pitch rises
+def pouring(d, f0=420, f1=900, rate=70, a=.06):
+	"""Tea into a glass: a thin hiss, and bubbles whose pitch climbs as the glass fills."""
+	n = int(d * SR); x = flt(rng.uniform(-1, 1, n), [1400, 6500], 'band') * .16; k = int(SR / 24); m = len(np.arange(0, n + k, k)); x *= np.interp(np.arange(n), np.arange(0, n + k, k), rng.uniform(.5, 1, m))
+	for t0 in rng.uniform(0, max(.01, d - .1), int(d * rate)): b = plip((f0 + (f1 - f0) * t0 / d) * rng.uniform(.75, 1.7)) * rng.uniform(.08, .4); i = int(t0 * SR); b = b[:n - i]; x[i:i + len(b)] += b
+	return x * np.minimum(1, tt(n) / a) * np.minimum(1, (d - tt(n)) / a)
+def splash(d=.7): n = int(d * SR); t = tt(n); return flt(rng.uniform(-1, 1, n), [500, 7000], 'band') * np.exp(-t / .11) * np.minimum(1, t / .004) + np.pad(pouring(d * .9, 500, 700, 60), (0, n))[:n] * .8
+ms = L['machine']['t'] - .12; add(sfx, pouring(ms + .05, 380, 760, 80), 0, .55)
+# the machine: a clunk as it steps, a jet of tea as it rests
+tn, ts, dark, he = L['name']['t'], L['sites']['t'], L['nobody']['t'], L['hers']['t']
+for i in range(-1, 24):
+	b0 = at(i)
+	if ms - .1 < b0 < dark + .3 and not tn < b0 < ts: add(sfx, thunk(95), b0 + .2, .30 if b0 < tn else .22, -.1); add(sfx, whoosh(.24, 500, 900, .5), b0, .14)
+	if ms < b0 + .27 < dark and not tn - .1 < b0 + .27 < ts: add(sfx, pouring(.27, 500, 1300, 60, .02), b0 + .27, .34 if b0 < tn else .5)
+n = int((dark - ms + .3) * SR); h = tt(n); add(sfx, (np.sin(2 * np.pi * 50 * h) + .5 * np.sin(2 * np.pi * 100 * h + .4) + flt(rng.uniform(-1, 1, n), 400, 'low')) * np.minimum(1, h / .1) * np.minimum(1, (h[-1] - h) / .5), ms, .035)
+for i in range(3): add(sfx, click(1900, .02), L['cup']['t'] + .03 + i * .05, .16, -.4 + i * .4)
+add(sfx, whoosh(.35, 700, 2600, .7), L['level']['t'] - .02, .2); add(sfx, whoosh(.45, 400, 1600, .6), tn - .12, .28)
+for i in range(9): add(sfx, thunk(260 + 20 * (i % 3), .02), tn + .25 + i * .17, .24, .1)
+add(sfx, whoosh(1.4, 240, 3600, .5), ts - .12, .45)
+for i in range(9): add(sfx, thunk(150 - i * 8, .06), dark + .06 + i * .13, .42, -.5 + i * .12)
+add(sfx, thunk(70, .1), dark + 1.15, .5); n = int(1.3 * SR); add(sfx, np.sin(2 * np.pi * 100 * tt(n)) * (.6 + .4 * rng.uniform()) * np.minimum(1, tt(n) / .02) * np.minimum(1, (1.3 - tt(n)) / .2), dark + 1.15, .02)
+add(sfx, click(3000, .02), he - .1, .3); add(sfx, ding(1175, 1.8), he - .06, .12); add(sfx, whoosh(1.6, 200, 900, .5), he - .1, .2)  # her lamp
+for i in range(30): add(sfx, flt(rng.uniform(-1, 1, 2200), [180, 900], 'band') * np.exp(-tt(2200) / .011), he + .3 + i * .062 + rng.uniform(0, .04), .16, rng.uniform(-.8, .8))
+h1 = W('strong', 3); add(sfx, boom(1.0, 50), h1, .6); add(sfx, whoosh(.3, 300, 2400, .9), h1 - .3, .35)
+s0 = L['sweet']['t'] - .08; n = int((L['high']['t'] - .1 - s0) * SR); x = flt(rng.uniform(-1, 1, n), [3500, 11000], 'band') * np.interp(np.arange(n), np.arange(0, n + 1200, 1200), rng.uniform(.5, 1, len(np.arange(0, n + 1200, 1200)))); add(sfx, x * np.minimum(1, tt(n) / .05) * np.minimum(1, (n / SR - tt(n)) / .08), s0, .34, .1); add(sfx, ding(1568, .8), W('sweet', 3), .08)
+p0, p1 = W('high', 3) - .1, L['high']['end'] + .25; n = int((p1 - p0) * SR); k = np.linspace(0, 1, n); add(sfx, np.sin(2 * np.pi * np.cumsum(1500 * (260 / 1500) ** k + 14 * np.sin(2 * np.pi * 7 * tt(n))) / SR) * np.sin(np.pi * k) ** .4, p0, .07)
+add(sfx, pouring(p0 - L['high']['t'] + .2, 700, 900, 30), L['high']['t'] - .1, .3); add(sfx, whoosh(p1 - p0, 300, 3000, .75), p0, .55); add(sfx, splash(), p1 - .1, .75); add(sfx, boom(.8, 60), p1 - .1, .3); add(sfx, pouring(L['eyes']['t'] - p1, 420, 800, 110), p1, .6)
+be = L['eyes']['t'] - .12; add(sfx, whoosh(.3, 900, 250, .7), be - .26, .4); add(sfx, whoosh(1.9, 300, 700, .4), be + .1, .16); add(sfx, whoosh(1.1, 350, 1800, .5), L['yours']['t'] - .3, .34)
+for i in range(4): add(sfx, whoosh(.9, 300 + 80 * i, 900 + 200 * i, .35), L['yours']['t'] + .35 + i * .16, .15, -.6 + i * .4)
+w0, w1 = L['wash']['t'] - .12, L['pour']['t'] - .14; n = int((w1 - w0) * SR); h = tt(n); add(sfx, flt(rng.uniform(-1, 1, n), [250, 1500], 'band') * (.6 + .4 * np.sin(2 * np.pi * 6.5 * h)) * np.minimum(1, h / .1) * np.minimum(1, (h[-1] - h) / .1), w0, .11); add(sfx, pouring(w1 - w0, 500, 800, 26), w0, .2)
+for i in range(46, 60):
+	if w0 < at(i) < w1 - .2: add(sfx, thunk(105), at(i) + .2, .2)
+for l, i in (('inv', 0), ('stock', 1), ('mid', 2)):
+	t0 = W(l, 1) - .1; pan = -.5 + i * .5; add(sfx, whoosh(.26, 600, 2200, .8), t0 - .18, .34, pan); add(sfx, click(1300, .02), t0 + .08, .26, pan); add(sfx, thunk(85, .08), t0 + .42, .75, pan); add(sfx, ding((1175, 1319, 1568)[i]), t0 + .46, .13, pan)
+add(sfx, pouring(T['assemble'] - w1 + .1, 380, 820, 85), w1, .5); add(sfx, whoosh(.5, 500, 1600, .5), T['assemble'] - .1, .35)
+a0 = T['assemble'] + .2; sc = [0, 2, 4, 7, 9]  # drops: each one a note, climbing with the letter
+for i in range(48): k = (i + .5) / 48; m = 69 + int(k * 14) // 5 * 12 + sc[int(k * 14) % 5]; add(sfx, plip(440 * 2 ** ((m - 69) / 12)), a0 + .05 + (HIT - .17 - a0) * k + rng.uniform(-.01, .01), .26, rng.uniform(-.6, .6))
+add(sfx, whoosh(.5, 1800, 300, .9), HIT - .5, .4); add(sfx, boom(3.0, 37), HIT, .85); add(sfx, splash(.9), HIT, .5); add(sfx, plip(294), HIT, .5); add(sfx, ding(1175, 2.4), HIT, .12)
+for x in (L['slogan']['end'] + .5,): add(sfx, plip(660), x, .3); add(sfx, plip(880), x + .12, .25)
 sfx = fx(sfx, HighpassFilter(30), Reverb(room_size=.3, damping=.6, wet_level=.09, dry_level=.95, width=.9))
 
 # ------------------------------------------------------------------ narration and mix

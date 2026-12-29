@@ -1,388 +1,269 @@
 // The reel, scene by scene. draw(g, t) paints the frame at t seconds.
-import { W, H, C, clamp, lerp, seg, inOut, out, outX, inn, back, smooth, hash, hash2, noise, boil, canvas, once, paper, START, radiusAt, angleAt, circlePts, tracePts, chalk, scribble, wipe, mono, spaced, caption } from './kit.js';
+import { W, H, C, clamp, lerp, seg, inOut, out, outX, inn, back, smooth, hash, hash2, noise, canvas, once, tooth, box, gouges, steam, stream, wipe, mono, spaced, caption } from './kit.js';
 
 export let T; // the timeline: when every word is spoken (timeline.json)
 const art = {}; // the woodcuts, each a list of frames
+const B = 60 / 97.93, beat = (t) => (t - 0.58) / B; // the music's beat: the machine moves on it
 const word = (line, i) => T.lines[line].words[i];
-/** Caption text for a spoken line; words between * are set in the serif. rows: how many words on each row. */
+/** Caption for a spoken line; words between * are the key words. rows: how many words on each row. */
 function cap(line, text, rows) {
 	let em = false; const ws = text.split(' ').map((raw, i) => { let w = raw; if (w.startsWith('*')) { em = true; w = w.slice(1); } const s = em; if (w.endsWith('*')) { em = false; w = w.slice(0, -1); } return [w, word(line, i), s]; });
 	const r = []; let k = 0; for (const n of rows) { r.push(ws.slice(k, k + n)); k += n; } return r;
 }
-
 export async function load(base = '.') {
 	T = await (await fetch(`${base}/timeline.json`)).json();
 	const list = await (await fetch(`${base}/art/index.json`)).json();
 	await Promise.all(Object.entries(list).map(async ([name, files]) => { art[name] = await Promise.all(files.map(async (f) => createImageBitmap(await (await fetch(`${base}/art/${f}`)).blob()))); }));
-	art.logo = new Image(); art.logo.src = '/brand/nawora-stacked-on-light.svg'; await art.logo.decode();
-	await Promise.all(['700 40px Archivo', '500 40px "Source Serif 4 It"', '500 40px "Plex Mono"'].map((f) => document.fonts.load(f, 'Aag0')));
+	art.logo = new Image(); art.logo.src = '/brand/nawora-stacked-on-dark.svg'; await art.logo.decode();
+	await Promise.all(['800 40px Archivo', '500 40px "Plex Mono"'].map((f) => document.fonts.load(f, 'Aag0')));
 }
-
-/** Where things are on the woodcuts, 0..1 of the picture: the feet, the phone's screen, the lamps. */
-const AT = {
-	balance: 0.51, sit: 0.55, edge: 0.565, raise: 0.5, phone: 0.51, screen: [[0.2988, 0.1079], [0.7207, 0.1057], [0.7285, 0.7641], [0.3076, 0.7679]],
-	nightFocus: [0.52, 0.64], nightLights: [[0.48, 0.67, 0.42], [0.88, 0.7, 0.5]], laptop: [0.9, 0.755], badges: [[230, 700], [540, 610], [850, 700]],
-};
-/** Places a woodcut: (ax, ay) is the point of the picture, 0..1, that sits at x, y. h: height on screen. */
-function cut(g, name, t, x, y, h, { ax = 0.5, ay = 1, rot = 0, flip = 1, sx = 1, alpha = 1, fps = 8, frame = null } = {}) {
-	const f = art[name]; if (!f) return; const im = f[(frame ?? Math.floor(t * fps)) % f.length], k = h / im.height;
-	g.save(); g.globalAlpha *= alpha; g.translate(x, y); g.rotate(rot); g.scale(k * flip * sx, k); g.drawImage(im, -ax * im.width, -ay * im.height); g.restore();
-}
-const bg = (g, kind = 'light') => g.drawImage(paper(kind), 0, 0);
-/** Hand-held life: a small drift in steps, like artwork moved under a rostrum camera. */
-function drift(g, t, a = 1) { const s = Math.floor(t * 8); g.translate((hash2(s, 1) - 0.5) * 2.2 * a, (hash2(s, 2) - 0.5) * 2.2 * a); }
 function zoomAt(g, x, y, k, r = 0) { g.translate(x, y); g.rotate(r); g.scale(k, k); g.translate(-x, -y); }
+function shake(g, t, at, a = 16) { const s = t >= at ? Math.exp(-(t - at) * 11) : 0; if (s > 0.01) g.translate(noise(t * 38, 1) * a * s, noise(t * 38, 2) * a * s); }
+/** A full-frame woodcut, 1080 wide (or more), its printing plates shifting a little like hand-pulled prints. */
+function plate(g, name, t, { x = 0, y = 0, fps = 6 } = {}) { const f = art[name], im = f[Math.floor(t * fps) % f.length]; g.drawImage(im, x, y, W, W * im.height / im.width); }
+/** Darkens an edge of the picture so the caption stays easy to read. */
+function dusk(g, y0, y1, col = '8,12,30', a = 0.8) { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, `rgba(${col},${a})`); q.addColorStop(1, `rgba(${col},0)`); g.fillStyle = q; g.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0)); }
+/** Lamp light that breathes. */
+function lamp(g, t, x, y, r, a = 0.25, col = '255,196,90', seed = 0) { g.save(); g.globalCompositeOperation = 'screen'; const f = a * (1 + 0.18 * noise(t * 5, seed) + 0.1 * noise(t * 13, seed + 1)), q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${col},${f})`); q.addColorStop(1, `rgba(${col},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore(); }
+/** Points where the woodcuts meet the moving parts, in frame pixels. */
+const AT = { pour: { x: 515, y0: 615, x1: 539, y1: 1662, w: 17, dy: -50 }, sugar: [540, 700, 540, 1050], roof: [540, 1000], look: [540, 1000], eyes: [540, 1200], give: [540, 1000], shop: [540, 600], road: [[540, 1900], [540, 700]], doors: [[200, 1300], [540, 1300], [880, 1300]] };
 
-/** Chalk dust thrown off at a moving point. at(τ) gives the point at time τ. */
-function dust(g, t, at, t0, t1, { rate = 70, col = C.red, grav = 500, spread = 130, size = 5 } = {}) {
-	const life = 0.75; g.save(); g.fillStyle = col;
-	for (let i = Math.floor(Math.max(t0, t - life) * rate); i < Math.min(t, t1) * rate; i++) {
-		const b = i / rate, age = t - b; if (age < 0 || age > life || b < t0) continue;
-		const p = at(b); if (!p) continue;
-		const a = hash2(i, 71) * 6.28, v = hash2(i, 72) * spread, r = size * (0.25 + hash2(i, 73) ** 2) * (1 - age / life);
-		g.globalAlpha = 0.9 * (1 - age / life); g.beginPath(); g.arc(p[0] + Math.cos(a) * v * age, p[1] + Math.sin(a) * v * age + grav * age * age * 0.5, r, 0, 7); g.fill();
+/* ================================================================== 1. she pours */
+function sPour(g, t) {
+	const L = T.lines, u = seg(t, 0, L.machine.t), A = AT.pour;
+	g.save(); zoomAt(g, 540, 420, lerp(1.0, 1.04, u)); plate(g, 'pour', t, { y: A.dy }); lamp(g, t, 930, 700, 480, 0.25);
+	pourFx(g, t, A); g.restore();
+	caption(g, t + 0.12, cap('same', 'She has never made the *same tea twice.*', [4, 4]), 262, { size: 95 });
+}
+function pourFx(g, t, A) {
+	stream(g, t, A.x, A.y0, A.y1, { x1: A.x1, w: A.w ?? 20, wob: 4 });
+	for (let i = 0; i < 16; i++) { const b = (t * 2.1 + hash(i)) % 1, n = Math.floor(t * 2.1 + hash(i)), a = -Math.PI / 2 + (hash2(i, n) - 0.5) * 1.7, v = 60 + hash2(i, n + 7) * 90; g.fillStyle = i % 3 ? '#C2281A' : '#F2A65A'; g.globalAlpha = 1 - b; g.beginPath(); g.arc(A.x1 + Math.cos(a) * v * b, A.y1 + Math.sin(a) * v * b + 170 * b * b, 4.5 * (1 - b) + 1, 0, 7); g.fill(); } g.globalAlpha = 1;
+	steam(g, t, A.x1 + 10, A.y1 - 30, { h: 430, w: 80, n: 5, alpha: 0.6, thick: 13, seed: 3 });
+}
+
+/* ================================================================== 2. the machine */
+const NAMES = ['Bakery', 'Salon', 'Garage', 'Hotel', 'Florist', 'Clinic', 'Tailor', 'Gym'];
+const NAVY = '#0B1431', PALE = '#DDD8CF';
+/** A small web page, printed as the cup's label. Drawn 200 × 230 at scale 1, from its top left. */
+function page(g, name, flip = 1) {
+	g.fillStyle = C.paper; g.fillRect(0, 0, 200, 230); g.fillStyle = NAVY; g.fillRect(0, 0, 200, 26); g.fillStyle = C.paper; for (let i = 0; i < 3; i++) g.fillRect(12 + i * 15, 9, 8, 8); g.globalAlpha *= 0.6; g.fillRect(110, 11, 20, 4); g.fillRect(136, 11, 20, 4); g.fillRect(162, 11, 26, 4); g.globalAlpha /= 0.6;
+	g.fillStyle = '#C9C3B8'; g.fillRect(12, 38, 176, 66); g.fillStyle = '#B5AEA1'; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(12 + i * 32, 104); g.lineTo(28 + i * 32, 104); g.lineTo(44 + i * 32, 38); g.lineTo(28 + i * 32, 38); g.fill(); }
+	g.save(); g.translate(0, 142); g.scale(1, flip); g.fillStyle = NAVY; g.font = '800 38px Archivo'; g.textAlign = 'left'; g.letterSpacing = '-1px'; g.fillText(name, 12, 0); g.letterSpacing = '0px'; g.restore();
+	g.fillStyle = '#A9A296'; g.fillRect(12, 158, 160, 7); g.fillRect(12, 172, 122, 7); g.fillStyle = NAVY; g.fillRect(12, 192, 82, 24); g.fillStyle = C.paper; g.font = '700 12px Archivo'; g.fillText('Read more', 23, 208);
+}
+/** A straight tumbler standing at (x, y). tea: how full, 0..1. */
+function tumbler(g, x, y, s, { tea = 1, name = 'Bakery', flip = 1, dirty = 0, label = true, glass = 'rgba(255,255,255,.55)', line = NAVY } = {}) {
+	g.save(); g.translate(x, y); g.scale(s, s); const a = 138, b = 112, h = 400, shape = (ins, top) => { const k = top / h; g.beginPath(); g.moveTo(-b + ins, -ins * 1.4); g.lineTo(-lerp(b, a, k) + ins, -top); g.lineTo(lerp(b, a, k) - ins, -top); g.lineTo(b - ins, -ins * 1.4); g.closePath(); };
+	shape(0, h); g.fillStyle = glass; g.fill();
+	if (tea > 0) { const top = 12 + 318 * tea; shape(9, top); g.fillStyle = '#A3180F'; g.fill(); g.save(); g.clip(); g.fillStyle = '#6E0A15'; g.fillRect(48, -h, 100, h); g.fillStyle = '#E1451F'; g.fillRect(-120, -top, 240, 13); g.fillStyle = 'rgba(255,190,120,.55)'; g.fillRect(-112, -h, 15, h); g.restore(); }
+	if (dirty > 0) { g.save(); shape(4, h - 4); g.clip(); g.globalAlpha = dirty; g.fillStyle = '#8A5A2B'; for (let i = 0; i < 9; i++) { box(g, -120 + hash2(i, 5) * 190, -h + hash2(i, 6) * 330, 30 + hash2(i, 7) * 70, 16 + hash2(i, 8) * 50, i, 8); g.fill(); } g.restore(); }
+	g.strokeStyle = line; g.lineWidth = 9; g.lineJoin = 'round'; shape(0, h); g.stroke(); g.lineWidth = 15; g.beginPath(); g.moveTo(-b, -5); g.lineTo(b, -5); g.stroke();
+	g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.moveTo(98, -h + 34); g.lineTo(112, -h + 34); g.lineTo(100, -120); g.lineTo(90, -120); g.fill();
+	if (label) { g.save(); g.translate(-88, -286); g.scale(0.88, 0.88); page(g, name, flip); g.restore(); }
+	g.restore();
+}
+/** How far the belt has moved, in cups: it steps once a beat and rests while the tea is poured. */
+const belt = (t) => { const b = beat(t), i = Math.floor(b); return i + inOut(clamp((b - i) / 0.42)); };
+const GAP = 372, PITCH = 760;
+function line(g, t, y, dir, id, { halo = false } = {}) { // one production line: belt, cups, pipe, nozzle
+	const m = belt(t), b = beat(t), f = b - Math.floor(b), span = Math.ceil(9);
+	g.fillStyle = NAVY; g.fillRect(-4200, y, 9500, 34); g.fillStyle = '#8B0D1A'; g.fillRect(-4200, y + 34, 9500, 14); g.fillStyle = C.gold;
+	const off = ((m * GAP * dir) % 93 + 93) % 93; for (let x = -4200 + off; x < 5300; x += 93) g.fillRect(x, y + 13, 30, 7);
+	for (let k = -11; k <= 11; k++) {
+		const i = Math.floor(m), x = 540 + dir * (k + (m - i)) * GAP, n = ((i - k) * 3 + id * 5) % 8; if (x < -4000 || x > 5000) continue;
+		const pouring = k + (m - i), full = pouring > 0.98 ? 1 : pouring < -0.02 ? 0 : 0; let tea = k >= 1 || (k === 0 && f > 0.44) ? (k === 0 ? smooth(seg(f, 0.46, 0.9)) : 1) : 0; if (k === 0 && f < 0.42) tea = 0; if (k + (m - i) > 0.001 && k === 0 && f < 0.42) tea = 0;
+		tumbler(g, x, y, 1, { tea, name: NAMES[(n + 8) % 8] });
 	}
-	g.restore();
 }
-
-/** The hand with the chalk; its tip is at (x, y). */
-const TIP = { x: 236 / 1884, y: 1352 / 1644 }; // where the chalk touches, on the picture (art/hand is 1884 × 1644)
-function hand(g, t, x, y, { rot = 0, h = 1640, lift = 0 } = {}) {
-	const tip = T.tip ?? TIP;
-	cut(g, 'hand', t, x + lift * 0.7, y - lift, h, { ax: TIP.x, ay: TIP.y, rot: rot + 0.018 * Math.sin(t * 9) });
-}
-
-/** The red circle, kept as three hand-drawn versions so it boils without being redrawn each frame. */
-function redCircle(g, t, cx, cy, R, { fill = 0, close = 0, glow = false } = {}) {
-	const base = 340, pad = 90, sz = (base + pad) * 2, s = boil(t);
-	const key = `red-${s}-${glow ? 1 : 0}-${close ? 1 : 0}`;
-	const im = once(key, sz, sz, (q) => chalk(q, circlePts(sz / 2, sz / 2, base, { close }), { w: 46, seed: s, ...(glow ? { edge: '#E9D9B4' } : {}) }));
-	const k = R / base; g.drawImage(im, cx - sz / 2 * k, cy - sz / 2 * k, sz * k, sz * k);
-	if (fill) { g.save(); scribble(g, circlePts(cx, cy, R, { close: 1 }), cx, cy, R, fill, s, { gap: C.crimson }); g.restore(); }
-}
-
-/** Where the hand draws its circle. */
-const DISC = { x: 520, y: 780, R: 352 };
-
-/* ================================================================== 1. a person draws a circle */
-const penU = (t, a, b) => { const k = seg(t, a, b); return clamp(k + 0.028 * Math.sin(k * 20) * (1 - k) * Math.min(1, k * 6)); };
-function sPerson(g, t) {
-	bg(g); g.save(); drift(g, t);
-	const push = lerp(1.07, 1, out(seg(t, 0, 2.8))); zoomAt(g, 540, 800, push);
-	const { x: cx, y: cy, R } = DISC, a = -0.9, b = T.lines.ask.end + 0.18, pts = circlePts(cx, cy, R), at = (x) => pts[Math.round(penU(x, a, b) * (pts.length - 1))];
-	chalk(g, pts, { w: 46, to: penU(t, a, b), seed: boil(t) });
-	dust(g, t, at, 0, b);
-	const p = at(t), off = inn(seg(t, b + 0.02, b + 0.5)), u = penU(t, a, b);
-	hand(g, t, p[0] + off * 900, p[1] - off * 120, { rot: 0.10 * Math.sin(angleAt(u)) - 0.05 - off * 0.2, lift: 26 * smooth(seg(t, b, b + 0.12)) });
-	g.restore();
-	caption(g, t, cap('ask', 'Ask a *person* to draw a circle.', [3, 4]), 1392, { end: T.lines.now.t - 0.02 });
-}
-
-/* ================================================================== 2–4. a machine draws it, a million times */
-const RINGS = (() => { const l = []; for (let j = -34; j <= 34; j++) for (let i = -20; i <= 20; i++) if (i || j) l.push([i, j, j === 0 && Math.abs(i) === 1 ? 0.1 : Math.max(Math.abs(i), Math.abs(j) * 0.74) + (j < 0 && Math.abs(i) < 2 && j > -3 ? 1.2 : 0) + hash2(i, j) * 0.3]); return l.sort((a, b) => a[2] - b[2]); })();
-const rank = new Map(RINGS.map(([i, j], k) => [`${i},${j}`, k]));
-[[0, 1], [1, 1], [-1, 1]].forEach(([i, j], k) => rank.set(`${i},${j}`, k - 10));
-function cellAt(t) { // pixels from one circle to the next
-	const a = T.lines.every.words[0], m = T.lines.another.t, e = T.lines.million.end + 0.35;
-	let s = 470; s = lerp(s, 330, inOut(seg(t, a - 0.12, a + 0.5)));
-	return s * Math.exp(Math.log(37 / 330) * lerp(seg(t, m, e), smooth(seg(t, m, e)), 0.45));
+/** The housing: a printed navy panel that holds the caption. */
+function housing(g, h, seed = 1) {
+	const im = once(`housing-${h}-${seed}`, W, h + 30, (q) => { q.fillStyle = NAVY; box(q, -20, -20, W + 40, h + 20, seed, 3); q.fill(); gouges(q, 0, h - 120, W, 110, 90, { len: 130, col: '#2A3A6B', wid: 4, seed }); gouges(q, 760, 0, 320, h - 60, 70, { ang: Math.PI / 2, len: 120, col: '#22305C', wid: 4, seed: seed + 9 }); q.fillStyle = C.red; q.fillRect(0, h - 26, W, 12); });
+	g.drawImage(im, 0, 0);
 }
 function sMachine(g, t) {
-	const L = T.lines, t0 = L.now.t, tc = L.now.words[2] - 0.1, td = L.flaw.t - 0.12, wall = L.websites.t - 0.16;
-	bg(g); g.save(); drift(g, t, 0.6);
-	const s = cellAt(t), k0 = inOut(seg(t, t0 - 0.12, t0 + 0.5)), zoomed = seg(s, 330, 37);
-	const cx = lerp(DISC.x, 540, k0), cy = lerp(lerp(DISC.y, 560, k0), 840, inOut(seg(t, L.another.t, L.million.end))), R = lerp(DISC.R, 0.44 * s, k0);
-	const clearA = smooth(seg(s, 150, 80)), holes = [[250, 830, 210, 420], [150, 930, 1300, 1470]]; // room for the counter and the caption
-	g.strokeStyle = C.ink; g.lineCap = 'round';
-	for (const [i, j] of RINGS) {
-		const x = cx + i * s, y = cy + j * s; if (x < -s || x > W + s || y < -s || y > H + s) continue;
-		const r = rank.get(`${i},${j}`); let k;
-		if (r === -10) k = inOut(seg(t, tc, td)); else if (r === -9) k = out(seg(t, L.every.words[0] - 0.05, L.every.words[0] + 0.4)); else if (r === -8) k = out(seg(t, L.every.words[1] - 0.05, L.every.words[1] + 0.4));
-		else { const at = L.another.t + 0.05 + Math.log(r + 1.0001) / Math.log(2600) * (L.million.end - 0.1 - L.another.t - 0.05); k = out(seg(t, at, at + 0.28)); }
-		if (k <= 0) continue;
-		const inHole = ([a, b, c, d]) => x > a - s * 0.4 && x < b + s * 0.4 && y > c - s * 0.4 && y < d + s * 0.4;
-		if (inHole(holes[0]) || (clearA > 0 && inHole(holes[1]))) { if (clearA >= 1 || inHole(holes[0])) continue; g.globalAlpha = 1 - clearA; } else g.globalAlpha = lerp(0.92, 0.62, zoomed);
-		g.lineWidth = r === -10 ? lerp(5, 1.7, seg(s, 470, 60)) : lerp(1.7, 3.6, seg(s, 40, 330));
-		const a0 = -Math.PI / 2 + (r < 0 ? 0 : hash(r) * 6.28); g.beginPath(); g.arc(x, y, s * 0.44, a0, a0 + k * 6.2832); g.stroke();
+	const L = T.lines, t0 = L.machine.t - 0.12, tn = L.name.t, ts = L.sites.t, dark = L.nobody.t, hp = 700, base = 1560;
+	g.fillStyle = PALE; g.fillRect(0, 0, W, H);
+	const near = inOut(seg(t, tn - 0.1, tn + 0.32)), far = inOut(seg(t, ts - 0.12, ts + 1.25)), z = lerp(lerp(1, 1.86, near), 0.25, far), cy = lerp(lerp(1160, 1405, near), base - 200, far), sy = lerp(lerp(1160, 1330, near), 1270, far);
+	g.save(); shake(g, t, tn + 0.3, 5); g.translate(540, sy); g.scale(z, z); g.translate(-540, -cy);
+	const stopT = near > 0 && t < ts ? Math.min(t, 0.58 + Math.ceil(beat(tn - 0.1)) * B - 0.001) : t; // the belt waits while the names are changed
+	const lift = near * (1 - far) * 500;
+	if (far < 1) { g.save(); g.globalAlpha = 1 - far; g.fillStyle = NAVY; g.fillRect(-900, base + 40, 2900, 520); gouges(g, -200, base + 110, 1500, 190, 90, { len: 150, col: '#2A3A6B', wid: 4, seed: 71 }); g.fillStyle = C.gold; for (let i = -6; i < 12; i++) g.fillRect(60 + i * 186, base + 74, 16, 16); g.restore(); }
+	// pipe and nozzle
+	const f = beat(stopT) - Math.floor(beat(stopT)), rows = far > 0 ? [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4] : [0];
+	for (const j of rows) { const y = base + j * PITCH, py = y - 640 - (j ? 0 : lift); g.fillStyle = NAVY; if (far > 0) g.fillRect(-4200, py - 40, 9500, 40); g.fillRect(480, py - 300 * (j ? 0 : 1 - far), 120, 90 + 300 * (j ? 0 : 1 - far)); g.fillRect(512, py + 88, 56, 42); g.fillStyle = C.red; g.fillRect(480, py + 60, 120, 12);
+		if (f > 0.44 && f < 0.92 && !lift) { const top = py + 130, a = seg(f, 0.44, 0.5), e = seg(f, 0.88, 0.92), by = y - 40; g.fillStyle = '#A3180F'; g.fillRect(527, lerp(top, by, e), 26, (by - top) * (a - e)); g.fillStyle = '#E1451F'; g.fillRect(532, lerp(top, by, e), 6, (by - top) * (a - e)); } }
+	if (far > 0) for (let j = -5; j <= 4; j++) if (j) line(g, t, base + j * PITCH, j % 2 ? -1 : 1, Math.abs(j));
+	line(g, stopT, base, 1, 0);
+	if (near > 0 && far < 0.4) { // the name on the front, changed again and again
+		const n0 = tn + 0.25, step = 0.17, i = Math.max(0, Math.floor((t - n0) / step)), k = seg(t, n0 + i * step, n0 + i * step + 0.12), nm = NAMES[(i + 3) % 8], x = 540 - 88, y = base - 286; g.save(); g.globalAlpha = 1 - far * 2.5; g.translate(x, y); g.scale(0.88, 0.88); page(g, t < n0 ? 'Hotel' : nm, t < n0 ? 1 : Math.max(0.04, Math.abs(1 - 2 * (1 - k)) ** 0.7)); g.restore();
+		const r = seg(t, word('name', 1), word('name', 1) + 0.18) * (1 - far); if (r > 0) { g.strokeStyle = C.red; g.lineWidth = 6; g.globalAlpha = r * (1 - far * 2) > 0 ? r * (1 - far * 2) : 0; g.strokeRect(x + 2, y + 96, 172, 38); g.globalAlpha = 1; }
 	}
-	g.globalAlpha = 1;
-	// the drafting instrument around the first one
-	const ins = seg(t, tc - 0.3, tc + 0.05) * (1 - seg(t, L.every.t - 0.1, L.every.t + 0.15));
-	if (ins > 0) {
-		const y = cy + s, r = s * 0.44, k = inOut(seg(t, tc, td)), a = -Math.PI / 2 + k * 6.2832;
-		g.save(); g.globalAlpha = ins; g.strokeStyle = 'rgba(11,11,11,.32)'; g.lineWidth = 1.5; const l = (r + 78) * out(ins);
-		g.beginPath(); g.moveTo(cx - l, y); g.lineTo(cx + l, y); g.moveTo(cx, y - l); g.lineTo(cx, y + l); g.stroke();
-		for (let i = 0; i < 72; i++) { const q = i / 72 * 6.2832, big = i % 6 === 0; if (i / 72 > ins) break; g.lineWidth = big ? 2.4 : 1.2; g.strokeStyle = i / 72 <= k ? C.ink : 'rgba(11,11,11,.3)'; g.beginPath(); g.moveTo(cx + Math.sin(q) * (r + 24), y - Math.cos(q) * (r + 24)); g.lineTo(cx + Math.sin(q) * (r + (big ? 46 : 36)), y - Math.cos(q) * (r + (big ? 46 : 36))); g.stroke(); }
-		g.strokeStyle = C.ink; g.lineWidth = 2.5; g.beginPath(); g.moveTo(cx, y); g.lineTo(cx + Math.cos(a) * r, y + Math.sin(a) * r); g.stroke();
-		g.fillStyle = C.ink; for (const [x1, y1, q] of [[cx, y, 7], [cx + Math.cos(a) * r, y + Math.sin(a) * r, 12]]) { g.beginPath(); g.arc(x1, y1, q, 0, 7); g.fill(); }
-		g.fillStyle = C.paper; g.fillRect(cx - 105, y + 34, 210, 92); g.fillStyle = 'rgba(11,11,11,.66)'; g.font = mono(20); spaced(g, 'DEVIATION', cx, y + 62, 5);
-		g.fillStyle = C.ink; g.font = '700 46px Archivo'; g.textAlign = 'center'; g.fillText(((1 - k) ** 2 * 0.9 * (0.6 + 0.4 * hash(Math.floor(t * 20)))).toFixed(3), cx, y + 112);
-		g.restore();
+	// same cup, same level: checked against each other
+	const c1 = seg(t, L.cup.t, L.cup.t + 0.14) * (1 - seg(t, L.level.t - 0.12, L.level.t)); if (c1 > 0) for (let k = -1; k <= 1; k++) { const x = 540 + k * GAP, o = 26 + (1 - out(c1)) * 60; g.strokeStyle = C.red; g.lineWidth = 11; g.globalAlpha = c1; for (const [sx, sy2] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const px = x + sx * (138 + o * 0.6), py = base - 200 + sy2 * (200 + o); g.beginPath(); g.moveTo(px - sx * 52, py); g.lineTo(px, py); g.lineTo(px, py - sy2 * 52); g.stroke(); } g.globalAlpha = 1; }
+	const l1 = out(seg(t, L.level.t, L.level.t + 0.3)) * (1 - near); if (l1 > 0) { const y = base - 330; g.strokeStyle = C.red; g.lineWidth = 12; g.globalAlpha = clamp(l1 * 3) * (1 - near); g.setLineDash([46, 22]); g.beginPath(); g.moveTo(-20, y); g.lineTo(lerp(-20, 1120, l1), y); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
+	g.restore();
+	// the lights go out, line by line
+	if (t > dark - 0.1) { const n = 9, y0 = hp - 20, rh = (H - y0) / n; for (let i = 0; i < n; i++) { const k = seg(t, dark + 0.05 + i * 0.13, dark + 0.12 + i * 0.13); if (k > 0) { g.fillStyle = `rgba(6,10,26,${0.93 * k})`; g.fillRect(0, y0 + i * rh, W, rh + 1); } } }
+	const lone = smooth(seg(t, dark + 1.15, dark + 1.6)); if (lone > 0) { // one cup left out in the light, and nobody comes
+		g.save(); g.fillStyle = `rgba(5,8,20,${lone})`; g.fillRect(0, hp - 20, W, H); g.globalAlpha = lone; const q = g.createLinearGradient(0, hp, 0, 1600); q.addColorStop(0, 'rgba(245,230,200,.42)'); q.addColorStop(1, 'rgba(245,230,200,.13)'); g.fillStyle = q; g.beginPath(); g.moveTo(490, hp - 20); g.lineTo(590, hp - 20); g.lineTo(890, 1600); g.lineTo(190, 1600); g.fill(); g.fillStyle = '#3A4260'; g.beginPath(); g.ellipse(540, 1600, 350, 44, 0, 0, 7); g.fill(); g.fillStyle = '#0B0F22'; g.beginPath(); g.ellipse(560, 1602, 200, 22, 0, 0, 7); g.fill(); tumbler(g, 540, 1596, 1.12, { name: 'Bakery', glass: 'rgba(235,232,225,.85)' }); g.restore(); }
+	tooth(g, 0.5); housing(g, hp);
+	const o = { size: 118 };
+	caption(g, t, cap('machine', 'This machine has never made a *different one.*', [2, 3, 3]), 290, { size: 118, end: L.cup.t - 0.02 });
+	caption(g, t, cap('cup', '*Same* cup.', [2]), 300, { ...o, end: tn - 0.02 }); caption(g, t, cap('level', '*Same* level.', [2]), 440, { ...o, end: tn - 0.02 });
+	caption(g, t, cap('name', '*New name* on the front.', [2, 3]), 340, { ...o, end: ts - 0.02 });
+	caption(g, t, cap('sites', 'A lot of *websites* are made like that now.', [4, 3, 2]), 272, { size: 114, end: dark - 0.02 });
+	caption(g, t, cap('nobody', 'And *nobody* crosses town for one.', [2, 2, 2]), 272, { size: 118, end: L.hers.t - 0.42 });
+	const f2 = seg(t, L.hers.t - 0.55, L.hers.t - 0.3); if (f2 > 0) { g.fillStyle = `rgba(5,8,20,${f2})`; g.fillRect(0, 0, W, H); }
+}
+
+/* ================================================================== 3. the whole town comes */
+const along = (P, k) => { const S = [0]; for (let i = 1; i < P.length; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const d = k * S.at(-1); let i = 1; while (i < P.length - 1 && S[i] < d) i++; const f = (d - S[i - 1]) / (S[i] - S[i - 1]); return [lerp(P[i - 1][0], P[i][0], f), lerp(P[i - 1][1], P[i][1], f)]; };
+function sTown(g, t) {
+	const L = T.lines, a = L.hers.t - 0.3, u = seg(t, a, L.strong.t), on = seg(t, L.hers.t - 0.1, L.hers.t + 0.06), S = AT.shop;
+	g.save(); zoomAt(g, S[0], S[1] + 60, lerp(1.0, 1.16, smooth(u))); plate(g, 'town', t);
+	g.fillStyle = `rgba(5,8,22,${lerp(1, on ? 0.12 : 0.62, seg(t, a, a + 0.3))})`; g.fillRect(-50, -50, W + 100, H + 100);
+	if (on > 0) { lamp(g, t, S[0], S[1], 620, 0.5 * on); lamp(g, t, S[0], S[1], 210, 0.6 * on); steam(g, t, S[0], S[1] - 50, { h: 330, w: 40, n: 4, col: '#FFE2A8', alpha: 0.75 * on, thick: 8, seed: 6 }); }
+	for (let i = 0; i < 46; i++) { // lanterns and headlights, climbing the road
+		const k = (hash(i) + (t - a) * (0.09 + hash2(i, 3) * 0.05)) % 1, p = along(AT.road, k), q = lerp(1, 0.32, k), vis = seg(t, L.hers.t + hash2(i, 4) * 0.5, L.hers.t + 0.25 + hash2(i, 4) * 0.5) * clamp((1 - k) * 12); if (vis <= 0) continue;
+		const x = p[0] + (hash2(i, 5) - 0.5) * 80 * q, y = p[1] + (hash2(i, 6) - 0.5) * 26 * q + Math.sin(t * 9 + i) * 3 * q; lamp(g, t, x, y, 58 * q, 0.75 * vis, '255,205,110', i); g.globalAlpha = vis; g.fillStyle = '#FFE9B8'; g.beginPath(); g.arc(x, y, 7.5 * q, 0, 7); g.fill(); g.globalAlpha = 1;
 	}
-	// the human circle stays in the middle of it all
-	if (s < 120) { const q = 0.62 * s + 8; g.fillStyle = C.paper; g.beginPath(); g.arc(cx, cy, Math.min(q, s * 0.5), 0, 7); g.fill(); }
-	redCircle(g, t, cx, cy, Math.max(R, 21));
-	// the counter
-	const ca = seg(t, L.another.t - 0.05, L.another.t + 0.25);
-	if (ca > 0) {
-		const c = Math.min(1e6, Math.round(Math.exp(lerp(Math.log(3), Math.log(1e6), seg(t, L.another.t, L.million.end + 0.22)))));
-		g.globalAlpha = ca; g.fillStyle = 'rgba(11,11,11,.66)'; g.font = mono(24); spaced(g, 'CIRCLES DRAWN', 540, 276, 7);
-		const pop = 1 + 0.16 * (1 - outX(seg(t, L.million.end + 0.22, L.million.end + 0.7))) * (c >= 1e6 ? 1 : 0); g.save(); g.translate(540, 366); g.scale(pop, pop); g.fillStyle = C.ink; g.font = '700 92px Archivo'; g.letterSpacing = '-3px'; g.textAlign = 'center'; g.fillText(c.toLocaleString('en-US'), 0, 0); g.restore(); g.globalAlpha = 1;
-	}
-	g.restore();
-	caption(g, t, cap('now', 'Now ask a *machine.*', [4]), 1470, { end: L.flaw.t - 0.05 });
-	caption(g, t, [[...cap('flaw', 'Flawless.', [1])[0], ...cap('every', 'Every time.', [2])[0]]], 1470, { end: L.another.t - 0.04 });
-	caption(g, t, [...cap('another', 'So it draws another.', [4]), ...cap('million', 'And a *million* more.', [4])], 1370, { end: wall - 0.02, halo: C.paper });
+	g.restore(); dusk(g, 0, 760, '6,10,26', 0.75);
+	caption(g, t, cap('hers', 'They cross town for *hers.*', [2, 2, 1]), 300, { size: 124 });
 }
 
-/* ================================================================== 5–6. the wall of websites */
-const CW = 216, CH = 252;
-function card() { // one website. They are all this one.
-	return once('card', 400, 468, (g) => {
-		g.scale(2, 2); g.fillStyle = '#FBF9F6'; g.strokeStyle = 'rgba(11,11,11,.62)'; g.lineWidth = 2; g.beginPath(); g.roundRect(2, 2, 196, 230, 9); g.fill(); g.stroke();
-		g.fillStyle = 'rgba(11,11,11,.5)'; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(14 + i * 9, 13, 2.4, 0, 7); g.fill(); }
-		g.fillRect(140, 11.5, 14, 3); g.fillRect(158, 11.5, 14, 3); g.fillRect(176, 11.5, 14, 3); g.globalAlpha = 0.35; g.fillRect(2, 23, 196, 1.2); g.globalAlpha = 1;
-		g.fillStyle = '#DAD3C8'; g.fillRect(12, 34, 176, 88); g.fillStyle = '#B7AEA1'; g.beginPath(); g.moveTo(12, 122); g.lineTo(64, 66); g.lineTo(100, 104); g.lineTo(128, 78); g.lineTo(188, 122); g.fill(); g.beginPath(); g.arc(152, 56, 9, 0, 7); g.fill();
-		g.fillStyle = C.ink; g.font = '700 16.5px Archivo'; g.textAlign = 'center'; g.fillText('Welcome to', 100, 147); g.fillText('our website', 100, 166);
-		g.fillStyle = 'rgba(11,11,11,.28)'; g.fillRect(40, 177, 120, 3.4); g.fillRect(54, 185, 92, 3.4);
-		g.fillStyle = '#4A4643'; g.beginPath(); g.roundRect(62, 198, 76, 21, 10.5); g.fill(); g.fillStyle = '#FBF9F6'; g.font = '700 10.5px Archivo'; g.fillText('Read more', 100, 212.3);
-	});
+/* ================================================================== 4. too strong, too sweet, too high */
+function sStrong(g, t) {
+	const L = T.lines, a = L.strong.t - 0.06, hit = word('strong', 3), k = back(seg(t, hit - 0.05, hit + 0.22), 2.6);
+	g.save(); shake(g, t, hit, 26); zoomAt(g, 540, 1180, (t < hit - 0.05 ? lerp(1.0, 1.02, seg(t, a, hit)) : lerp(1.02, 1.17, k)) + 0.02 * seg(t, hit, L.sweet.t), (t < hit - 0.05 ? 0 : -0.028 * k)); plate(g, 'strong', t, { fps: t > hit ? 14 : 6 }); steam(g, t, 560, 1290, { h: 330, w: 80, n: 3, alpha: 0.4, thick: 8, seed: 12 }); g.restore();
+	caption(g, t, cap('strong', 'A little too *strong.*', [3, 1]), 330, { size: 128, strip: C.ink });
 }
-function sWall(g, t) {
-	const L = T.lines, t0 = L.websites.t - 0.16, tw = L.websites.words[4] - 0.25, tf = L.forgot.words[2] - 0.1;
-	bg(g); g.save(); drift(g, t, 0.6);
-	const z = outX(seg(t, t0, t0 + 0.75)), sx = lerp(37, CW, z), sy = lerp(37, CH, z), cx = 540, cy = lerp(840, 866, z), top = 448, pan = 14 * (t - t0);
-	const flash = (1 - outX(seg(t, L.flaw2.t, L.flaw2.t + 0.8))) * (t >= L.flaw2.t ? 1 : 0);
-	for (let j = -12; j <= 12; j++) for (let i = -15; i <= 15; i++) {
-		const x = cx + i * sx, y = cy + j * sy + (z > 0.5 ? -0 : 0); if (x < -sx || x > W + sx || y < -sy || y > H + sy) continue;
-		const cut0 = smooth(seg(y - sy / 2, top - 60, top - 10)); if (z > 0.6 && cut0 <= 0) continue;
-		const m = back(seg(t, tw + (i + 3) * 0.07 + (j + 3) * 0.05, tw + 0.42 + (i + 3) * 0.07 + (j + 3) * 0.05), 1.1);
-		const gone = smooth(seg(t, tf + hash2(i + 40, j + 60) * 0.7, tf + 0.35 + hash2(i + 40, j + 60) * 0.7));
-		g.save(); g.globalAlpha = (z > 0.6 ? cut0 : 1) * lerp(1, 0.1, gone); g.translate(x, y); if (gone) { g.translate(0, gone * 10); }
-		if (m > 0.02) { // each circle becomes a page
-			const w = lerp(sx * 0.84, 200, clamp(m, 0, 1.06)), h = lerp(sx * 0.84, 234, clamp(m, 0, 1.06)), r = lerp(sx * 0.42, 9, clamp(m));
-			g.save(); g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, Math.max(0, r)); g.clip(); g.globalAlpha *= clamp(m * 1.6 - 0.3); g.drawImage(card(), -w / 2, -h / 2, w, h); g.restore();
-			g.strokeStyle = C.ink; g.globalAlpha *= lerp(0.6, 0.75, m); g.lineWidth = 2 + flash * 5; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, Math.max(0, r)); g.stroke();
-		} else { g.strokeStyle = C.ink; g.globalAlpha *= 0.62; g.lineWidth = lerp(1.7, 3, z); g.beginPath(); g.arc(0, 0, sx * lerp(0.44, 0.42, z), 0, 7); g.stroke(); }
-		g.restore();
-	}
-	// the one red circle turns into one of them
-	const lose = seg(t, t0 + 0.75, tw + 0.12); if (lose < 1) { g.globalAlpha = 1 - smooth(lose); redCircle(g, t, cx, cy, Math.max(21, sx * 0.42)); g.globalAlpha = 1; }
-	// she walks along it, stops, and turns to go
-	const wa = t0 + 0.25, wb = L.flaw2.t - 0.35, u = seg(t, wa, wb), v = seg(t, L.forgot.t, L.forgot.t + 1.9), walking = (u > 0 && u < 1) || v > 0;
-	const x = lerp(-300, 560, 1 - (1 - u) ** 1.6) + inn(v) * 0 + v ** 1.7 * 900, step = Math.floor(t * 9) % 6, bob = walking ? 9 * (1 - Math.cos(step / 6 * 2 * Math.PI)) : 0;
-	const gy = 1600; if (art.ground) cut(g, 'ground', t, 540, 1950 + (1 - outX(seg(t, t0 + 0.1, t0 + 0.9))) * 480, 470, { fps: 0 });
-	if (u > 0 && v < 1) cut(g, walking ? 'walk' : 'back', t, x, gy - bob, 930, { rot: walking ? 0.012 * Math.sin(step / 6 * 2 * Math.PI) : 0, frame: walking ? step : null });
-	g.restore();
-	caption(g, t, cap('websites', "And that's how most business *websites* look today.", [4, 2, 2]), 262, { end: L.flaw2.t - 0.06, size: 80, lead: 1.16, halo: C.paper });
-	caption(g, t, [cap('flaw2', 'Flawless.', [1])[0], cap('forgot', 'And instantly *forgotten.*', [3])[0]], 290, { end: L.but.t - 0.28, halo: C.paper });
-	const w = seg(t, L.but.t - 0.86, L.but.t - 0.12); if (w > 0) wipe(g, w, C.ink, { seed: 4, n: 5 });
+function sSweet(g, t) {
+	const L = T.lines, a = L.sweet.t - 0.08, [x0, y0, x1, y1] = AT.sugar, hit = word('sweet', 3);
+	g.save(); zoomAt(g, 540, 1150, lerp(1.1, 1.0, out(seg(t, a, a + 0.5)))); plate(g, 'sweet', t); lamp(g, t, x1, y1 + 180, 460, 0.2);
+	for (let i = 0; i < 260; i++) { const ph = hash(i) + (t * (1.7 + hash2(i, 2) * 0.6)), k = ph % 1, n = Math.floor(ph), sp = (hash2(i, n) - 0.5), x = lerp(x0, x1, k) + sp * lerp(44, 86, k), y = y0 + (y1 - y0) * k * k; const z = 3 + hash2(i, 9) * 6; g.fillStyle = i % 5 ? '#FBF6EA' : '#E9D7AE'; g.save(); g.translate(x, y); g.rotate(ph * 9); g.fillRect(-z / 2, -z / 2, z, z); g.restore(); }
+	for (let i = 0; i < 70; i++) { const ph = hash2(i, 31) + t * 1.8, k = ph % 1, n = Math.floor(ph), an = -Math.PI / 2 + (hash2(i, n + 3) - 0.5) * 2.4, v = 120 + hash2(i, n + 5) * 260, z = 3 + hash2(i, 33) * 5; g.globalAlpha = 1 - k; g.fillStyle = '#FBF6EA'; g.fillRect(x1 + Math.cos(an) * v * k, y1 + Math.sin(an) * v * k + 420 * k * k, z, z); } g.globalAlpha = 1;
+	g.restore(); dusk(g, 0, 620, '6,10,26', 0.6);
+	caption(g, t, cap('sweet', 'A little too *sweet.*', [3, 1]), 330, { size: 128 });
+}
+/** The pour that starts on the rooftops: one very tall picture, and the camera falls with the tea. */
+function sHigh(g, t) {
+	const L = T.lines, a = L.high.t - 0.1, p0 = word('high', 3) - 0.1, p1 = L.high.end + 0.25, k = inOut(seg(t, p0, p1)), DEPTH = 7600, cam = DEPTH * k, R = AT.roof, K = AT.look, v = Math.abs(inOut(seg(t + 0.016, p0, p1)) - inOut(seg(t - 0.016, p0, p1))) * DEPTH;
+	g.fillStyle = '#0A1230'; g.fillRect(0, 0, W, H); g.save(); if (t < p0) zoomAt(g, 540, 900, lerp(1.0, 1.05, seg(t, a, p0))); g.translate(0, -cam);
+	if (cam < H) { plate(g, 'roof', t); const q = g.createLinearGradient(0, 1500, 0, 1930); q.addColorStop(0, 'rgba(10,18,48,0)'); q.addColorStop(1, 'rgba(10,18,48,1)'); g.fillStyle = q; g.fillRect(0, 1500, W, 440); }
+	// night air on the way down: stars, clouds, birds asleep on wires, palm heads, window lights
+	for (let i = 0; i < 300; i++) { const y = 1750 + hash2(i, 51) * (DEPTH - 1700), x = hash2(i, 52) * W, z = 2 + hash2(i, 53) ** 3 * 5; if (y < cam - 60 || y > cam + H + 60) continue; g.fillStyle = i % 4 ? '#F5E6C0' : C.gold; g.globalAlpha = 0.35 + hash2(i, 54) * 0.6; g.fillRect(x, y - v * 0.3, z, z + v * 0.6); } g.globalAlpha = 1;
+	const band = (y, col, n, seed) => { if (y > cam + H + 300 || y < cam - 500) return; g.fillStyle = col; for (let i = 0; i < n; i++) { const x = hash2(i, seed) * 1300 - 110, w = 260 + hash2(i, seed + 1) * 320, yy = y + hash2(i, seed + 2) * 160; g.beginPath(); g.moveTo(x, yy); g.quadraticCurveTo(x + w * 0.5, yy - 50, x + w, yy); g.quadraticCurveTo(x + w * 0.5, yy + 26, x, yy); g.fill(); } };
+	band(2300, '#24356B', 6, 60); band(2900, '#8B0D1A', 4, 64); band(3600, '#1C2A58', 7, 68); band(4900, '#24356B', 5, 72); band(5700, '#8B0D1A', 4, 76); band(6500, '#1C2A58', 7, 80);
+	if (cam + H > DEPTH) { plate(g, 'look', t, { y: DEPTH }); const q = g.createLinearGradient(0, DEPTH, 0, DEPTH + 330); q.addColorStop(0, 'rgba(10,18,48,1)'); q.addColorStop(1, 'rgba(10,18,48,0)'); g.fillStyle = q; g.fillRect(0, DEPTH - 6, W, 336); lamp(g, t, K[0], DEPTH + K[1] + 120, 480, 0.2); }
+	const head = lerp(R[1] + 60, DEPTH + K[1], inOut(seg(t, p0 - 0.35, p1 - 0.05))), tip = t < p0 - 0.3 ? H + 60 : Math.max(H + 60, head); // the tea keeps just ahead of the camera
+	stream(g, t, R[0], Math.max(R[1], cam - 40), Math.min(tip, cam + H + 40), { x1: R[0], w: 24, wob: 6, speed: 2300 });
+	if (t > p1 - 0.12) { const s = t - p1 + 0.12; for (let i = 0; i < 90; i++) { const cyc = 0.55, b = hash2(i, 41) * cyc, age = ((s - b) % cyc + cyc) % cyc; if (s < b) continue; const n = Math.floor((s - b) / cyc), first = n === 0 ? 1.5 : 0.7, an = -Math.PI / 2 + (hash2(i, 42 + n) - 0.5) * 1.9, sp = (240 + hash2(i, 43 + n) * 620) * first; g.fillStyle = i % 4 ? '#B8231A' : '#F2A65A'; g.beginPath(); g.arc(K[0] + Math.cos(an) * sp * age, DEPTH + K[1] + Math.sin(an) * sp * age + 1500 * age * age, (3 + hash2(i, 44) * 8) * (1 - age / cyc), 0, 7); g.fill(); } }
+	if (v > 30) { g.globalAlpha = clamp((v - 30) / 200) * 0.5; g.fillStyle = '#F5E6C0'; for (let i = 0; i < 26; i++) g.fillRect(hash2(i, Math.floor(t * 30)) * W, cam + hash2(i, Math.floor(t * 30) + 9) * H, 3, 200 + v); g.globalAlpha = 1; }
+	g.restore(); dusk(g, 0, 640, '6,10,26', 0.55);
+	caption(g, t, cap('high', 'And poured from *much too high.*', [2, 2, 2]), 300, { size: 124, end: p1 + 0.75 });
 }
 
-/* ================================================================== 7. but this one? */
-function sDark(g, t) {
-	const L = T.lines, t0 = L.but.t - 0.12, z0 = L.wob.t - 0.42;
-	bg(g, 'dark'); g.save(); drift(g, t);
-	const z = inn(seg(t, z0, L.wob.t - 0.02)), cx = 540, cy = 800, R = 325, a = t0 + 0.02, b = L.but.end + 0.12;
-	zoomAt(g, 540, 800 - z * 150, 1 + z * 2.6 + 0.05 * seg(t, t0, z0), z * 0.35);
-	const pts = circlePts(cx, cy, R), u = out(seg(t, a, b)), at = (x) => pts[Math.round(out(seg(x, a, b)) * (pts.length - 1))];
-	const gl = g.createRadialGradient(cx, cy, 80, cx, cy, 700); gl.addColorStop(0, 'rgba(225,37,27,.0)'); gl.addColorStop(0.45, `rgba(225,37,27,${0.2 * u})`); gl.addColorStop(1, 'rgba(225,37,27,0)'); g.fillStyle = gl; g.fillRect(-400, -400, W + 800, H + 800);
-	if (u >= 1) redCircle(g, t, cx, cy, R, { glow: true }); else chalk(g, pts, { w: 44, to: u, seed: boil(t), edge: '#E9D9B4' });
-	dust(g, t, at, a, b, { rate: 190, col: '#F3D9A0', spread: 420, grav: 260, size: 7 });
-	if (u > 0 && u < 1) { const p = at(t); g.save(); g.translate(p[0], p[1]); g.strokeStyle = '#FFF3D6'; g.lineCap = 'round'; for (let i = 0; i < 9; i++) { const q = hash2(i, Math.floor(t * 16)) * 6.28, l = 26 + hash2(i + 9, Math.floor(t * 16)) * 60; g.lineWidth = 2 + hash(i) * 3; g.beginPath(); g.moveTo(Math.cos(q) * 16, Math.sin(q) * 16); g.lineTo(Math.cos(q) * l, Math.sin(q) * l); g.stroke(); } g.restore(); }
-	g.restore();
-	caption(g, t, cap('but', 'But this *one?*', [3]), 1370, { end: L.wob.t - 0.25, col: C.paper, em: '#F2C9A0', size: 96 });
+/* ================================================================== 5. eyes closed; every business has its own */
+/** Two lids that close over the picture. k: 0 open, 1 closed. */
+function lids(g, k) { if (k <= 0) return; const e = smooth(k), m = 1010; g.fillStyle = '#070B1C'; g.beginPath(); g.moveTo(-10, -10); g.lineTo(W + 10, -10); g.lineTo(W + 10, lerp(-300, m, e)); g.quadraticCurveTo(540, lerp(-420, m + 230 * (1 - e) + 2, e), -10, lerp(-300, m, e)); g.fill(); g.beginPath(); g.moveTo(-10, H + 10); g.lineTo(W + 10, H + 10); g.lineTo(W + 10, lerp(H + 300, m, e)); g.quadraticCurveTo(540, lerp(H + 420, m - 2, e), -10, lerp(H + 300, m, e)); g.fill(); }
+const blinkT = () => T.lines.eyes.t - 0.12;
+function sEyes(g, t) {
+	const L = T.lines, a = blinkT(), u = seg(t, a, L.yours.t), E = AT.eyes;
+	g.save(); zoomAt(g, 540, 1150, lerp(1.12, 1.0, out(u)), Math.sin(t * 1.4) * 0.006); plate(g, 'eyes', t);
+	steam(g, t, E[0], E[1], { h: 900, w: 130, n: 7, col: '#FFF3D6', alpha: 0.72, thick: 15, seed: 21, lean: 60 }); g.restore(); dusk(g, 0, 700, '70,30,6', 0.5);
+	caption(g, t, cap('eyes', "You'd know it with your *eyes closed.*", [3, 2, 2]), 300, { size: 122, shade: 'rgba(50,20,0,.55)' });
+}
+function sStreet(g, t) {
+	const L = T.lines, a = L.yours.t - 0.18, u = seg(t, a, L.wash.t);
+	g.save(); zoomAt(g, 540, 1300, lerp(1.14, 1.0, out(u))); plate(g, 'street', t);
+	const cols = ['#C4161C', '#FFF6E2', '#0B1431', '#8B0D1A', '#FFF6E2']; AT.doors.forEach(([x, y], i) => { const k = outX(seg(t, L.yours.t + 0.35 + i * 0.16, L.yours.t + 1.5 + i * 0.16)); if (k > 0) steam(g, t, x, y, { h: 620 * k + 60 * Math.sin(t * 2 + i), w: 74, n: 4, col: cols[i % 5], alpha: 0.85, thick: 17, seed: 30 + i * 7, lean: 90, speed: 1.1 }); });
+	g.restore(); dusk(g, 0, 640, '90,30,6', 0.55);
+	caption(g, t, cap('yours', '*Your business* has something like that, too.', [2, 2, 3]), 290, { size: 116, shade: 'rgba(60,20,0,.6)' });
+	const k = 1 - outX(seg(t, a, a + 0.55)); if (k > 0.01) { g.save(); g.globalAlpha = k; g.fillStyle = '#F3DFB0'; g.fillRect(0, 0, W, H); g.restore(); steam(g, t * 2, 540, H + 200, { h: 2300, w: 900, n: 14, col: '#FFFDF4', alpha: k, thick: 70, seed: 50 }); }
 }
 
-/* ================================================================== 8. it wobbles, it leans, it never closes */
-/** The windy sky, turning slowly about the eye of its swirl. */
-function sky(g, t, alpha = 1, k = 1.16, turn = 0) { const f = art.sky; if (!f) return; const im = f[Math.floor(t * 8) % f.length], h = H * k, w = h * im.width / im.height; g.save(); g.globalAlpha *= alpha; g.translate(W * 0.62, H * 0.27); g.rotate(turn); g.drawImage(im, -0.62 * w, -0.27 * h, w, h); g.restore(); }
-/** A crow, s wide, flapping in steps. It faces the way it flies: dir 1 is right, -1 left. */
-function crow(g, t, i, x, y, s, dir = 1, rot = 0) { const f = art.crows; if (!f) return; const im = f[i % f.length], q = Math.floor(t * 12 + i * 5) % 4, flap = [1, 0.72, 0.42, 0.72][q]; g.save(); g.translate(x, y - [0, 3, 8, 3][q]); g.rotate(rot * dir); g.scale(s / 300 * dir, s / 300 * flap); g.drawImage(im, -im.width / 2, -im.height / 2); g.restore(); }
-function sWheel(g, t) {
-	const L = T.lines, a = L.wob.t - 0.06, m1 = L.lean.t - 0.22, m2 = L.close.t - 0.2;
-	bg(g); g.save(); drift(g, t);
-	const roll = (m) => inOut(seg(t, m - 0.26, m + 0.26)), r1 = roll(m1), r2 = roll(m2), D = Math.PI / 180;
-	// the circle turns under her like a wheel: first its wobble comes to the top, then its lean, then its gap
-	const rot = lerp(lerp(-157, -272, r1), -371, r2) * D - (t - a) * 0.012;
-	const R = lerp(lerp(1180, 1010, r1), 560, r2), cx = lerp(540, 455, r2), topY = lerp(lerp(960, 930, r1), 900, r2), cy = topY + R, w = lerp(112, 74, r2);
-	sky(g, t, 0.4, 1.22, -0.05 + (t - a) * 0.014);
-	const pts = circlePts(cx, cy, R, { rot, n: 420 });
-	g.save(); tracePts(g, circlePts(cx, cy, R, { rot, close: 1, n: 420 })); g.closePath(); g.clip(); g.drawImage(paper(), 0, 0); g.restore();
-	chalk(g, pts, { w, seed: boil(t) });
-	const topOf = (x) => { let best = null; for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; if ((x0 - x) * (x1 - x) <= 0 && x0 !== x1) { const y = lerp(y0, y1, (x - x0) / (x1 - x0)); if (y < cy && (!best || y < best[0])) best = [y, Math.atan2(y1 - y0, x1 - x0)]; } } return best; };
-	const px = r2 > 0.5 ? Math.min(lerp(540, 470, r2), pts[0][0] - 34) : 540, hit = topOf(px) ?? [topY, 0], prev = topOf(px - 40) ?? hit, next = topOf(px + 40) ?? hit, slope = Math.atan2(next[0] - prev[0], 80);
-	const hop = (Math.sin(Math.PI * r1) + Math.sin(Math.PI * r2)) * 120, fy = hit[0] - w * 0.36 - hop, sw = Math.sin(t * 5.2) * 0.055 + Math.sin(t * 8.1) * 0.02;
-	if (r1 < 0.5) cut(g, 'balance', t, px, fy + 6, 780, { ax: AT.balance, rot: sw + slope * 0.3 });
-	else if (r2 < 0.5) cut(g, 'sit', t, px, fy + 34, 560, { ax: AT.sit, rot: slope * 0.85 });
-	else cut(g, 'edge', t, px, fy + 6, 700, { ax: AT.edge, rot: sw * 0.45 });
-	// crows leave through the gap
-	const tb = L.close.words[2] - 0.12; for (let i = 0; i < 10; i++) { const q = t - tb - i * 0.09; if (q <= 0) continue; const v = 0.75 + hash2(i, 3) * 0.5; crow(g, t, i, 690 + q * 330 * (hash2(i, 5) * 1.5 - 0.35), cy - 330 + hash2(i, 7) * 90 - q * 560 * v - q * q * 260, (90 + hash2(i, 6) * 70) * Math.min(1, 0.4 + q * 2), hash2(i, 5) > 0.23 ? 1 : -1, -0.5); }
-	g.restore();
-	caption(g, t, cap('wob', 'It *wobbles.*', [2]), 1330, { end: m1 - 0.12, size: 100 });
-	caption(g, t, cap('lean', 'It *leans* to one side.', [2, 3]), 1270, { end: m2 - 0.12, size: 96 });
-	caption(g, t, cap('close', 'It never quite *closes.*', [3, 1]), 1370, { end: L.noone.t - 0.12, size: 88, x: 455 });
-	const fl = 1 - seg(t, a - 0.02, a + 0.3); if (fl > 0) { g.globalAlpha = fl; g.fillStyle = C.paper; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+/* ================================================================== 6. the machines do the washing-up */
+const TICKETS = [['Invoice', 'INV-0482', 'Rs 18,500', 'SENT'], ['Stock', 'Sugar 1 kg', '1,284 left', 'COUNTED'], ['Message', '11:47 pm', '“Open Sunday?”', 'REPLIED']];
+function sWash(g, t) {
+	const L = T.lines, a = L.wash.t - 0.12, rail = 660, base = 1600, m = belt(t);
+	g.fillStyle = '#C9A227'; g.fillRect(0, 0, W, H); g.save(); { const z = lerp(1.5, 1, inOut(seg(t, L.inv.t - 0.5, L.inv.t + 0.12))) + 0.04 * seg(t, a, L.inv.t - 0.5); zoomAt(g, 540, 1500, z); }
+	const floor = once('washbg', W, H, (q) => { q.fillStyle = '#C9A227'; q.fillRect(0, 0, W, H); gouges(q, 0, 640, W, 900, 260, { ang: Math.PI / 2, len: 190, col: '#DDBB4E', wid: 6, seed: 4 }); gouges(q, 0, 640, W, 900, 120, { ang: Math.PI / 2, len: 150, col: '#A9861A', wid: 4, seed: 14 }); q.fillStyle = '#8B0D1A'; q.fillRect(0, base + 40, W, 400); gouges(q, 0, base + 60, W, 280, 130, { len: 180, col: '#C2281A', wid: 5, seed: 24 }); });
+	g.drawImage(floor, 0, 0);
+	// the belt carries cups through the washer
+	const off = 0; g.fillStyle = NAVY; g.fillRect(0, base, W, 36); g.fillStyle = C.paper; const o2 = ((m * 330) % 82 + 82) % 82; for (let x = -82 + o2; x < W + 82; x += 82) g.fillRect(x, base + 14, 28, 7);
+	for (let k = -3; k <= 3; k++) { const x = 540 + (k + m - Math.floor(m)) * 330, i = Math.floor(m) - k, clean = x > 540; if (Math.abs(x - 540) > 760) continue; tumbler(g, x, base, 0.62, { tea: 0, dirty: clean ? 0 : 1, label: false, glass: clean ? 'rgba(255,255,255,.85)' : 'rgba(230,205,150,.6)' }); if (clean) for (let s = 0; s < 3; s++) { const q = (t * 1.6 + hash2(i, s)) % 1, r = 24 * Math.sin(q * Math.PI), sx = x + (hash2(i, s + 4) - 0.5) * 170, sy = base - 40 - hash2(i, s + 8) * 220; g.fillStyle = '#FFFDF6'; g.beginPath(); for (let e = 0; e < 8; e++) { const an = e * Math.PI / 4, rr = e % 2 ? r * 0.25 : r; g.lineTo(sx + Math.cos(an) * rr, sy + Math.sin(an) * rr); } g.fill(); } }
+	const jig = Math.sin(t * 40) * 1.6, wx = 330, ww = 420, wy = base - 420; g.save(); g.translate(jig, 0); g.fillStyle = NAVY; box(g, wx, wy, ww, 440, 5, 3); g.fill(); g.save(); g.beginPath(); g.rect(wx + 44, wy + 92, ww - 88, 210); g.clip(); g.fillStyle = '#F5F2ED'; g.fillRect(wx, wy, ww, 440);
+	for (let i = 0; i < 9; i++) { const x = wx + 60 + i * 38; g.fillStyle = i % 2 ? C.red : '#8B0D1A'; const h = 210; g.save(); g.translate(x, wy + 92); g.transform(1, 0, Math.sin(t * 13 + i * 0.7) * 0.16, 1, 0, 0); g.fillRect(-15, 0, 28, h * (0.86 + 0.1 * Math.sin(t * 17 + i))); g.restore(); } g.restore();
+	g.strokeStyle = C.gold; g.lineWidth = 8; g.strokeRect(wx + 44, wy + 92, ww - 88, 210); g.fillStyle = C.gold; for (let i = 0; i < 4; i++) g.fillRect(wx + 46 + i * 34, wy + 36, 20, 20); g.fillStyle = Math.floor(beat(t) * 2) % 2 ? C.red : '#5A0A12'; g.fillRect(wx + ww - 84, wy + 34, 40, 24); g.restore();
+	for (let i = 0; i < 34; i++) { const ph = hash(i) + t * (0.5 + hash2(i, 2) * 0.5), k = ph % 1, n = Math.floor(ph), x = wx + (hash2(i, n) < 0.5 ? -10 : ww + 10) + (hash2(i, n + 1) - 0.5) * 130, r = (8 + hash2(i, 4) * 24) * Math.sin(Math.PI * k) ** 0.6; g.fillStyle = 'rgba(255,253,246,.92)'; g.strokeStyle = NAVY; g.lineWidth = 3.5; g.beginPath(); g.arc(x + Math.sin(ph * 6) * 14, base - 30 - k * 300, r, 0, 7); g.fill(); g.stroke(); }
+	// the ticket rail: the jobs come in, and are done
+	g.fillStyle = NAVY; g.fillRect(0, rail + 24, W, 22); g.fillStyle = '#3B4B80'; g.fillRect(0, rail + 28, W, 4);
+	['inv', 'stock', 'mid'].forEach((id, i) => { const at = word(id, id === 'stock' ? 1 : 1) - 0.1, k = seg(t, at - 0.16, at + 0.1); if (k <= 0) return; const x = 200 + i * 340, age = t - at, sw = Math.exp(-Math.max(0, age) * 3.4) * Math.sin(age * 13) * 0.16, st = at + 0.42, s = seg(t, st - 0.12, st); const [h1, l1, l2, done] = TICKETS[i];
+		g.save(); g.translate(x, rail + 34); g.rotate(sw + (i - 1) * 0.012); g.translate(0, lerp(-900, 0, out(k))); g.fillStyle = 'rgba(60,40,0,.28)'; g.fillRect(-138, 12, 296, 396); g.fillStyle = C.paper; box(g, -148, -8, 296, 398, i + 2, 2.6); g.fill(); g.fillStyle = NAVY; g.fillRect(-34, -30, 68, 52); g.fillStyle = C.gold; g.fillRect(-20, -18, 40, 9);
+		g.fillStyle = NAVY; g.textAlign = 'left'; g.font = '800 50px Archivo'; g.letterSpacing = '-1px'; g.fillText(h1, -122, 92); g.letterSpacing = '0px'; g.fillRect(-122, 112, 244, 6); g.font = mono(29); g.fillText(l1, -122, 162); g.fillText(l2, -122, 204); g.fillStyle = '#B9B2A5'; g.fillRect(-122, 232, 244, 5); 
+		if (s > 0) { const e = lerp(2.3, 1, inn(s)); g.save(); g.translate(0, 304); g.rotate(-0.1); g.scale(e, e); g.globalAlpha = clamp(s * 2); const big = done.length > 6 ? 40 : 52; g.font = `800 ${big}px Archivo`; g.textAlign = 'center'; const w = g.measureText(done).width + 44; g.strokeStyle = C.red; g.lineWidth = 8; box(g, -w / 2, -40, w, 78, i, 2.4); g.stroke(); g.fillStyle = C.red; g.fillText(done, 0, big * 0.36); g.restore(); }
+		g.restore(); });
+	g.restore(); tooth(g, 0.45); housing(g, 600, 3);
+	caption(g, t, cap('wash', 'So let *machines* do the washing-up.', [3, 2, 1]), 262, { size: 116, end: L.inv.t - 0.04 });
+	const c = { size: 128, lead: 1.1 }; caption(g, t, cap('inv', 'The *invoices.*', [1, 1]), 320, { ...c, end: L.stock.t - 0.02 }); caption(g, t, cap('stock', 'The *stock counts.*', [1, 2]), 320, { ...c, end: L.mid.t - 0.02 }); caption(g, t, cap('mid', 'The messages at *midnight.*', [2, 2]), 320, { ...c });
 }
 
-/* ================================================================== 9–10. nobody else could have drawn it */
-function sHold(g, t) {
-	const L = T.lines, a = L.noone.t - 0.1, f0 = L.noone.words[4] - 0.1, f1 = L.noone.end + 0.15, b = L.thats.t;
-	bg(g); g.save(); drift(g, t);
-	zoomAt(g, 540, 760, lerp(1.12, 1, out(seg(t, a, a + 0.8))) + 0.06 * smooth(seg(t, b - 0.1, L.so.t)));
-	const s = inOut(seg(t, b - 0.55, b + 0.35));
-	if (s > 0) { g.save(); g.beginPath(); const d = lerp(-300, 3400, s); g.moveTo(-200, -200); for (let i = 0; i <= 40; i++) { const q = i / 40, x = lerp(d, -200, q), y = lerp(-200, d, q), r = noise(i * 0.9, 77) * 120 * Math.min(1, s * 4); g.lineTo(x + r, y + r); } g.closePath(); g.clip(); sky(g, t, 0.86, 1.24 + 0.03 * (t - b), 0.06 - (t - b) * 0.03); g.restore(); }
-	const cx = 540, cy = 790, R = 335, k = smooth(seg(t, f0, f1)), beat = 1 + 0.035 * Math.exp(-Math.max(0, t - L.thats.words[2]) * 7) * (t >= L.thats.words[2] ? 1 : 0);
-	// crows: startled out to both sides at first, then back to wheel around her once the words have gone
-	for (let i = 0; i < 12; i++) { const q = t - a - 0.1 - hash2(i, 8) * 0.7, d = i % 2 ? 1 : -1; if (q > 0) crow(g, t, i, cx + d * (250 + q * (330 + hash2(i, 9) * 260)), cy + 220 - hash2(i, 10) * 330 - q * 90 + Math.sin(q * 6 + i) * 10, 100 + hash2(i, 11) * 80, d, -0.25); }
-	for (let i = 0; i < 9; i++) { const e = out(seg(t, b - 0.15 + i * 0.05, b + 0.75 + i * 0.05)); if (e <= 0) continue; const q = i * 0.7 + (t - b) * 0.75 + (1 - e) * -0.8, r = lerp(1250, 455 + hash2(i, 12) * 60, e); crow(g, t, i, cx + Math.cos(q) * r, cy - 40 + Math.sin(q) * r * 0.92, 95 + hash2(i, 13) * 75, Math.sin(q) > 0 ? -1 : 1, Math.cos(q) * 0.35); }
-	if (art.ground) cut(g, 'ground', t, 540, 2010, 440, { fps: 0 });
-	g.save(); zoomAt(g, cx, cy, beat);
-	redCircle(g, t, cx, cy, R, { fill: k }); g.restore();
-	cut(g, 'raise', t, 540 + (0), 1888 + (1 - back(seg(t, a, a + 0.4), 1.2)) * 60, 1030, { ax: AT.raise });
-	g.restore();
-	caption(g, t, cap('noone', 'And *no one else* alive could have drawn it.', [4, 5]), 262, { end: b - 0.1, size: 76, halo: C.paper });
-	caption(g, t, cap('thats', "That's *your business.*", [1, 2]), 735, { end: L.so.t - 0.12, size: 92, col: C.paper, em: C.paper });
-	const o = seg(t, L.so.t - 0.3, L.so.t + 0.02); if (o > 0) wipe(g, o, C.paper, { seed: 12, n: 5, ang: 2.42 });
+/* ================================================================== 7. and she keeps pouring */
+function sKeep(g, t) {
+	const L = T.lines, a = L.pour.t - 0.14, cut = word('pour', 4) + 0.02, G = AT.give, A = AT.pour;
+	if (t < cut) { const z = lerp(1.75, 1.62, seg(t, a, cut)); g.save(); g.translate(540, 960); g.scale(z, z); g.translate(-lerp(A.x, A.x1, 0.8), -lerp(A.y0, A.y1, 0.6)); plate(g, 'pour', t, { y: A.dy }); pourFx(g, t, A); g.restore(); }
+	else { const u = seg(t, cut, T.assemble + 0.3); g.save(); zoomAt(g, G[0], G[1], lerp(1.0, 1.12, out(u))); plate(g, 'give', t); lamp(g, t, G[0], G[1], 640, 0.22); steam(g, t, G[0], G[1] - 160, { h: 620, w: 110, n: 6, col: '#FFF3D6', alpha: 0.7, thick: 13, seed: 40 }); g.restore(); }
+	dusk(g, 0, 720, '14,4,12', 0.88);
+	caption(g, t, cap('pour', 'And *you* keep pouring the tea.', [2, 2, 2]), 300, { size: 128 });
+	const k = seg(t, T.assemble, T.assemble + 0.28); if (k > 0) wipe(g, k, '#0A1230', { ang: 1.45, seed: 3, n: 4 });
 }
 
-/* ================================================================== 11. let the machines draw the million */
-function sPhone(g, t) {
-	const L = T.lines, a = L.so.t - 0.1, b = L.inv.t - 0.2;
-	bg(g); g.save(); drift(g, t, 0.8);
-	const rise = (1 - back(seg(t, a - 0.1, a + 0.6), 1.1)) * 900, tilt = Math.sin(t * 1.5) * 0.008, push = 1 + 0.05 * (t - a);
-	zoomAt(g, 540, 1000, push, tilt); g.translate(0, rise);
-	const h = 1500, im = art.phone[Math.floor(t * 8) % art.phone.length], k = h / im.height, x0 = 540 - im.width * k * (AT.phone), y0 = 530;
-	g.drawImage(im, x0, y0, im.width * k, h);
-	const q = AT.screen.map(([x, y]) => [x0 + x * im.width * k, y0 + y * h]); // the screen's corners
-	const P = (u, v) => { const l = [lerp(q[0][0], q[3][0], v), lerp(q[0][1], q[3][1], v)], r = [lerp(q[1][0], q[2][0], v), lerp(q[1][1], q[2][1], v)]; return [lerp(l[0], r[0], u), lerp(l[1], r[1], u)]; };
-	const sw = Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]), sh = Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]), n = 4, rows = Math.max(5, Math.floor(sh / sw * n) - 1), r = sw / n * 0.36, s0 = L.so.words[2] - 0.1, s1 = b - 0.12;
-	g.lineCap = 'round'; g.lineJoin = 'round';
-	for (let i = 0; i < n * rows; i++) {
-		const at = lerp(s0, s1, (i / (n * rows)) ** 0.8), k1 = out(seg(t, at, at + 0.22)), k2 = out(seg(t, at + 0.16, at + 0.34)); if (k1 <= 0) continue;
-		const [x, y] = P(((i % n) + 0.5) / n * 0.94 + 0.03, (Math.floor(i / n) + 0.5) / rows * 0.86 + 0.09);
-		g.strokeStyle = C.ink; g.lineWidth = 4; g.beginPath(); g.arc(x, y, r, -1.57, -1.57 + 6.2832 * k1); g.stroke();
-		if (k2 > 0) { g.strokeStyle = C.red; g.lineWidth = 6.5; const c = [[-0.42, 0.02], [-0.1, 0.34], [0.46, -0.34]].map(([u, v]) => [x + u * r, y + v * r]), m = clamp(k2 * 2), m2 = clamp(k2 * 2 - 1); g.beginPath(); g.moveTo(...c[0]); g.lineTo(lerp(c[0][0], c[1][0], m), lerp(c[0][1], c[1][1], m)); if (m2 > 0) g.lineTo(lerp(c[1][0], c[2][0], m2), lerp(c[1][1], c[2][1], m2)); g.stroke(); }
-	}
-	g.restore();
-	caption(g, t, cap('so', 'So let the *machines* draw the million.', [4, 3]), 300, { end: b, halo: C.paper });
-}
-
-/* ================================================================== 12. the night shift */
-function badge(g, t, at, x, y, r, icon, label, note) {
-	const k = out(seg(t, at, at + 0.45)), done = back(seg(t, at + 0.42, at + 0.66), 2); if (k <= 0) return;
-	g.save(); g.translate(x, y); g.fillStyle = `rgba(8,14,34,${0.97 * k})`; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
-	g.strokeStyle = C.paper; g.lineWidth = 5; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.arc(0, 0, r, -1.57, -1.57 + 6.2832 * k); g.stroke();
-	g.globalAlpha = clamp(k * 2 - 0.8); g.strokeStyle = '#EBC765'; g.fillStyle = '#EBC765'; g.lineWidth = 4.5; g.save(); g.translate(0, -26); icon(g); g.restore();
-	g.fillStyle = C.paper; g.font = mono(23); spaced(g, label, 0, 44, 2); g.fillStyle = 'rgba(245,242,237,.72)'; g.font = mono(18); spaced(g, note, 0, 70, 2);
-	g.globalAlpha = 1; if (done > 0) { g.translate(r * 0.72, -r * 0.72); g.scale(done, done); g.fillStyle = C.red; g.beginPath(); g.arc(0, 0, 27, 0, 7); g.fill(); g.strokeStyle = C.paper; g.lineWidth = 6; g.beginPath(); g.moveTo(-11, 1); g.lineTo(-3, 9); g.lineTo(12, -9); g.stroke(); }
-	g.restore();
-}
-const icons = {
-	invoice: (g) => { g.beginPath(); g.moveTo(-22, -32); g.lineTo(22, -32); g.lineTo(22, 30); g.lineTo(11, 22); g.lineTo(0, 30); g.lineTo(-11, 22); g.lineTo(-22, 30); g.closePath(); g.moveTo(-11, -16); g.lineTo(11, -16); g.moveTo(-11, -3); g.lineTo(11, -3); g.moveTo(-11, 10); g.lineTo(3, 10); g.stroke(); },
-	stock: (g) => { g.beginPath(); g.moveTo(0, -34); g.lineTo(31, -18); g.lineTo(31, 16); g.lineTo(0, 32); g.lineTo(-31, 16); g.lineTo(-31, -18); g.closePath(); g.moveTo(-31, -18); g.lineTo(0, -2); g.lineTo(31, -18); g.moveTo(0, -2); g.lineTo(0, 32); g.stroke(); },
-	message: (g) => { g.beginPath(); g.moveTo(-34, -28); g.lineTo(34, -28); g.lineTo(34, 16); g.lineTo(-6, 16); g.lineTo(-20, 31); g.lineTo(-20, 16); g.lineTo(-34, 16); g.closePath(); g.moveTo(-18, -12); g.lineTo(18, -12); g.moveTo(-18, 2); g.lineTo(6, 2); g.stroke(); },
-};
-function sNight(g, t) {
-	const L = T.lines, a = L.inv.t - 0.2, b = L.and.t - 0.1, k = seg(t, a, b), im = art.night[0];
-	g.fillStyle = C.navy; g.fillRect(0, 0, W, H); g.save(); drift(g, t);
-	const z = lerp(1.02, 1.2, k) + 0.12 * (1 - outX(seg(t, a, a + 0.6))), [fx, fy] = AT.nightFocus; zoomAt(g, fx * W, fy * H, z);
-	const hh = H * 1.005, ww = hh * im.width / im.height; g.drawImage(art.night[Math.floor(t * 8) % art.night.length], (W - ww) / 2, (H - hh) / 2, ww, hh);
-	// lamplight breathes
-	g.globalCompositeOperation = 'soft-light'; const fl = 0.42 + 0.12 * noise(t * 5, 3) + 0.1 * noise(t * 13, 4);
-	for (const [x, y, r] of AT.nightLights) { const q = g.createRadialGradient(x * W, y * H, 0, x * W, y * H, r * W); q.addColorStop(0, `rgba(255,214,120,${fl})`); q.addColorStop(1, 'rgba(255,214,120,0)'); g.fillStyle = q; g.fillRect(0, 0, W, H); }
-	g.globalCompositeOperation = 'source-over'; g.restore();
-	const sh = g.createLinearGradient(0, 0, 0, 660); sh.addColorStop(0, 'rgba(5,9,26,.94)'); sh.addColorStop(0.58, 'rgba(5,9,26,.84)'); sh.addColorStop(1, 'rgba(5,9,22,0)'); g.fillStyle = sh; g.fillRect(0, 0, W, 660);
-	// each job flies up out of the laptop she left on, and is done
-	const lx = fx * W + ((W - ww) / 2 + AT.laptop[0] * ww - fx * W) * z, ly = fy * H + ((H - hh) / 2 + AT.laptop[1] * hh - fy * H) * z;
-	[[L.inv.words[1], icons.invoice, 'INV-0482', 'SENT'], [L.stock.words[1], icons.stock, '1,284 IN', 'COUNTED'], [L.mid.words[1], icons.message, '11:47 PM', 'ANSWERED']].forEach(([w, icon, label, note], i) => {
-		const [bx, by] = AT.badges[i], t0 = w - 0.42, fly = (q) => { const e = inOut(q), mx = lerp(lx, bx, 0.35), my = by - 60; return [lerp(lerp(lx, mx, e), lerp(mx, bx, e), e), lerp(lerp(ly, my, e), lerp(my, by, e), e)]; };
-		const glow = Math.exp(-Math.max(0, t - t0) * 5) * (t > t0 ? 1 : 0); if (glow > 0.01) { const q = g.createRadialGradient(lx, ly, 0, lx, ly, 420); q.addColorStop(0, `rgba(255,226,150,${0.75 * glow})`); q.addColorStop(1, 'rgba(255,226,150,0)'); g.fillStyle = q; g.fillRect(0, 0, W, H); }
-		g.fillStyle = '#FFE3A0'; for (let j = 0; j < 26; j++) { const q = seg(t, t0, t0 + 0.42) - j * 0.014, fade = 1 - seg(t, t0 + 0.42, t0 + 0.7); if (q <= 0 || fade <= 0) continue; const [x, y] = fly(Math.min(1, q)); g.globalAlpha = (1 - j / 26) * fade; g.beginPath(); g.arc(x, y, 13 * (1 - j / 30), 0, 7); g.fill(); } g.globalAlpha = 1;
-		badge(g, t, w - 0.06, bx, by, 122, icon, label, note);
-	});
-	const o = { col: C.paper, em: '#EBC765', size: 92, lead: 1.22 };
-	caption(g, t, cap('inv', 'The *invoices.*', [1, 1]), 262, { ...o, end: L.stock.t - 0.04 });
-	caption(g, t, cap('stock', 'The *stock counts.*', [1, 2]), 262, { ...o, end: L.mid.t - 0.04 });
-	caption(g, t, cap('mid', 'The *midnight messages.*', [1, 2]), 262, { ...o, end: b });
-	const inA = 1 - seg(t, a - 0.02, a + 0.16); if (inA > 0) { g.globalAlpha = inA; g.fillStyle = C.ink; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
-}
-
-/* ================================================================== 13. and keep a human hand on the one */
-function sClose(g, t) {
-	const L = T.lines, a = L.and.t - 0.1, c0 = L.and.words[3] - 0.05, c1 = L.one.words[2] - 0.05, f0 = c1 + 0.1, f1 = L.one.end + 0.1;
-	bg(g); g.save(); drift(g, t); zoomAt(g, DISC.x, DISC.y, lerp(1, 1.045, smooth(seg(t, a, f1))));
-	const { x: cx, y: cy, R } = DISC, k = smooth(seg(t, c0, c1)), full = circlePts(cx, cy, R, { close: 1 }), n0 = 260, tipI = (x) => Math.round(lerp(n0, full.length - 1, smooth(seg(x, c0, c1)))), at = (x) => full[tipI(x)];
-	if (k > 0) chalk(g, circlePts(cx, cy, R, { close: k }), { w: 43, seed: boil(t) }); else redCircle(g, t, cx, cy, R);
-	const fk = smooth(seg(t, f0, f1)); if (fk > 0) scribble(g, full, cx, cy, R, fk, boil(t), { gap: C.crimson });
-	dust(g, t, at, c0, c1, { rate: 110 });
-	const p = at(t), inn1 = 1 - out(seg(t, a + 0.05, c0)), off = inn(seg(t, f1 - 0.1, f1 + 0.35));
-	let hx = p[0], hy = p[1]; if (fk > 0 && t < f1 + 0.4) { const n = 17, d = fk * n, i = Math.min(n - 1, Math.floor(d)), q = clamp(d - i), dir = i % 2 ? -1 : 1, o1 = lerp(-1.14, 1.14, i / (n - 1)) * R, half = Math.sqrt(Math.max(0, R * R - o1 * o1)) * 0.95, s1 = lerp(-half, half, smooth(q)) * dir, ca = Math.cos(-0.95), sa = Math.sin(-0.95), m = smooth(seg(t, f0, f0 + 0.15)); hx = lerp(p[0], cx + ca * s1 - sa * o1, m); hy = lerp(p[1], cy + sa * s1 + ca * o1, m); }
-	hand(g, t, hx + inn1 * 700 + off * 900, hy - inn1 * 160 - off * 150, { rot: -0.1 + inn1 * 0.2, lift: 40 * inn1 });
-	g.restore();
-	caption(g, t, [cap('and', 'And keep a *human hand*', [5])[0], ...cap('one', 'on the one people *remember.*', [4, 1])], 1392, { end: T.assemble, size: 82, lead: 1.18 });
-}
-
-/* ================================================================== 14. the million make the N, the one makes it Nawora */
+/* ================================================================== 8. the drops become the logo */
 const DOTS = [[1, 1, .635, 0, 0, 1, 2], [1, 1, .994, .359, 0, 1, 1], [1, 1, 1, .895, 0, 1, 1], [1, 1, .732, 1, .728, 1, 1], [1, 1, 0, .891, 1, 1, 1], [1, 1, 0, .359, .997, 1, 1], [1, 1, 0, 0, .635, 1, 1]]; // 0: a faint dot · 2: the red one
+/** A falling drop: round below, drawn out to a tail above. */
+function drop(g, x, y, r, tail) { g.beginPath(); g.moveTo(x, y - r - tail); g.bezierCurveTo(x + r * 0.25, y - r - tail * 0.4, x + r, y - r * 0.8, x + r, y); g.arc(x, y, r, 0, Math.PI); g.bezierCurveTo(x - r, y - r * 0.8, x - r * 0.25, y - r - tail * 0.4, x, y - r - tail); g.fill(); }
+function splash(g, x, y, r, age, col, n, seed, pow = 1) { if (age < 0 || age > 0.55) return; g.fillStyle = col; g.globalAlpha = 1 - age / 0.55; for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (hash2(i, seed) - 0.5) * 2.7, v = r * (5 + 13 * hash2(i, seed + 1)) * pow; g.beginPath(); g.arc(x + Math.cos(a) * v * age, y + Math.sin(a) * v * age + r * 34 * age * age, r * (0.1 + 0.2 * hash2(i, seed + 2)) * (1 - age), 0, 7); g.fill(); } g.globalAlpha = 1; }
+function night(g) { g.drawImage(once('night-bg', W, H, (q) => { q.fillStyle = '#0A1230'; q.fillRect(0, 0, W, H); const r = q.createRadialGradient(540, 800, 60, 540, 800, 1150); r.addColorStop(0, 'rgba(52,72,140,.42)'); r.addColorStop(1, 'rgba(4,7,20,.7)'); q.fillStyle = r; q.fillRect(0, 0, W, H);
+	for (let i = 0; i < 520; i++) { const a = hash2(i, 1) * 6.283, d = 620 + hash2(i, 2) * 800; q.save(); q.translate(540 + Math.cos(a) * d, 800 + Math.sin(a) * d); q.rotate(a); gouges(q, 0, 0, 1, 1, 1, { len: 150, wid: 4, col: i % 9 ? '#26376F' : '#8B0D1A', seed: i, alpha: clamp((d - 560) / 500) }); q.restore(); } }), 0, 0); }
 function sLogo(g, t) {
-	const L = T.lines, a = T.assemble, hit = T.impact;
-	bg(g); g.save();
-	const sh = Math.exp(-Math.max(0, t - hit) * 9) * (t >= hit ? 1 : 0); g.translate(noise(t * 40, 1) * 16 * sh, noise(t * 40, 2) * 16 * sh); drift(g, t, 0.5 * (1 - seg(t, hit, hit + 0.4)));
-	zoomAt(g, 540, 800, 1 + 0.03 * sh + 0.022 * seg(t, hit, T.duration));
+	const L = T.lines, a = T.assemble + 0.2, hit = T.impact; night(g); g.save(); shake(g, t, hit, 20); zoomAt(g, 540, 800, 1 + 0.03 * seg(t, hit, T.duration));
 	// built large; on the hit it draws back into the approved lockup, with the name under it
-	const size = 540, x0 = 540 - size / 2, y0 = 470, K1 = 860 / 418.9, pull = inOut(seg(t, hit + 0.02, hit + 0.55)), z0 = lerp(1, K1 * 150 / size, pull);
-	const X1 = 540 - (141.05 + 75 - 6.6) * K1, Y1 = 470;
-	g.save(); g.translate(540, lerp(y0, Y1 + 0.8 * K1, pull)); g.scale(z0, z0); g.translate(-540, -y0);
-	const c = size / 7, full = c * 0.475, D = [x0 + 6.5 * c, y0 + 0.5 * c], ink = C.logoInk;
-	// the machines' circles fly in and fill
+	const size = 560, x0 = 540 - size / 2, y0 = 500, K1 = 860 / 418.9, pull = inOut(seg(t, hit + 0.1, hit + 0.6)), z0 = lerp(1, K1 * 150 / size, pull), X1 = 540 - (141.05 + 75 - 6.6) * K1, Y1 = 430, white = '#FAF8F5';
+	g.save(); g.translate(540, lerp(y0, Y1 + 0.8 * K1, pull)); g.scale(z0, z0); g.translate(-540, -y0); const c = size / 7, full = c * 0.475, D = [x0 + 6.5 * c, y0 + 0.5 * c];
 	DOTS.forEach((row, j) => row.forEach((q, i) => {
-		if (q === 2) return; const id = j * 7 + i, x = x0 + (i + 0.5) * c, y = y0 + (j + 0.5) * c;
-		const land = lerp(a + 0.42, hit, 0.15 + 0.85 * (hash(id) * 0.5 + (6 - i + j) / 12 * 0.5)), k = seg(t, land - 0.62, land), e = inOut(k); if (k <= 0) return;
-		const ang = hash2(id, 4) * 6.28, far = 1250, sx = 540 + Math.cos(ang) * far, sy = 800 + Math.sin(ang) * far, sw = Math.sin(e * Math.PI) * 170 * (hash2(id, 5) > 0.5 ? 1 : -1);
-		const px = lerp(sx, x, e) - Math.sin(ang) * sw, py = lerp(sy, y, e) + Math.cos(ang) * sw, f = back(seg(t, land - 0.04, land + 0.3), 2.4), r = q ? full * q : c * 0.1;
-		g.strokeStyle = ink; g.lineWidth = 3.4; g.globalAlpha = 1 - clamp(f); if (g.globalAlpha > 0) { g.beginPath(); g.arc(px, py, lerp(full * 1.5, full, e), 0, 7); g.stroke(); }
-		if (f > 0) { g.globalAlpha = q ? 1 : 0.14; g.fillStyle = ink; g.beginPath(); g.arc(px, py, Math.max(0, r * f), 0, 7); g.fill(); }
-	})); g.globalAlpha = 1;
-	// a few of the million that find no place, and streak past
-	for (let i = 0; i < 46; i++) { const b = a + 0.1 + hash2(i, 91) * (hit - a - 0.35), k = seg(t, b, b + 0.75); if (k <= 0 || k >= 1) continue; const q = hash2(i, 92) * 6.28, r = lerp(1300, 60, k ** 1.4); g.strokeStyle = ink; g.globalAlpha = 0.34 * Math.sin(k * Math.PI); g.lineWidth = 2; g.beginPath(); g.arc(540 + Math.cos(q + k) * r, 670 + Math.sin(q + k) * r, lerp(46, 6, k), 0, 7); g.stroke(); } g.globalAlpha = 1;
-	// the one drawn by hand: shrinks, arcs up, and lands last
-	const k = inOut(seg(t, a, a + 0.55)), k2 = seg(t, hit - 0.42, hit), e2 = inn(k2);
-	const hx = lerp(lerp(DISC.x, D[0] + 40, k), D[0], e2), hy = lerp(lerp(DISC.y, 270, k) - Math.sin(k * Math.PI) * 40, D[1], e2), hR = lerp(lerp(DISC.R * 1.045, full * 1.55, k), full, e2), s = boil(t), settle = seg(t, hit + 0.1, hit + 0.6);
-	if (settle < 1) { const im = once(`disc-${s}`, 800, 800, (q) => { chalk(q, circlePts(400, 400, 340, { close: 1 }), { w: 46, seed: s }); scribble(q, circlePts(400, 400, 340, { close: 1 }), 400, 400, 340, 1, s, { gap: C.crimson }); }), z = hR / 340 * 400; g.globalAlpha = 1 - settle; g.drawImage(im, hx - z, hy - z, z * 2, z * 2); g.globalAlpha = 1; }
-	if (settle > 0) { g.globalAlpha = settle; g.fillStyle = C.red; g.beginPath(); g.arc(D[0], D[1], full, 0, 7); g.fill(); g.globalAlpha = 1; }
-	if (t >= hit) { const q = outX(seg(t, hit, hit + 0.9)); for (let i = 0; i < 3; i++) { g.strokeStyle = C.red; g.globalAlpha = (1 - q) * 0.7; g.lineWidth = 8 * (1 - q); g.beginPath(); g.arc(D[0], D[1], full + q * (170 + i * 150), 0, 7); g.stroke(); } g.globalAlpha = 1; dust(g, t, () => D, hit, hit + 0.12, { rate: 420, spread: 900, grav: 900, size: 12 }); }
+		if (q === 2) return; const id = j * 7 + i, x = x0 + (i + 0.5) * c, y = y0 + (j + 0.5) * c, r = q ? full * q : c * 0.1, land = lerp(a + 0.05, hit - 0.12, clamp((6 - j) / 6 * 0.72 + hash(id) * 0.28)), k = seg(t, land - 0.34, land), e = k * k; // the bottom row fills first
+		g.fillStyle = white; if (k > 0 && k < 1) drop(g, x, lerp(-260, y, e), r * 0.62, r * (1.2 + 3.4 * k));
+		if (t >= land) { const s = t - land, f = 1 + 0.5 * Math.exp(-s * 11) * Math.cos(s * 34); g.globalAlpha = q ? 1 : 0.16; g.beginPath(); g.ellipse(x, y, r * f, r * (2 - f), 0, 0, 7); g.fill(); g.globalAlpha = 1; if (q) splash(g, x, y, r, s, white, 7, id * 5); }
+	}));
+	const k = seg(t, hit - 0.5, hit); g.fillStyle = C.red; if (k > 0 && k < 1) drop(g, D[0], lerp(-330, D[1], k * k), full * 0.85, full * (1.5 + 5 * k)); // the last drop is hers
+	if (t >= hit) { const s = t - hit, f = 1 + 0.6 * Math.exp(-s * 8) * Math.cos(s * 26); g.beginPath(); g.ellipse(D[0], D[1], full * f, full * (2 - f), 0, 0, 7); g.fill(); splash(g, D[0], D[1], full, s, C.red, 34, 777, 1.5); const q = outX(seg(s, 0, 0.9)); for (let i = 0; i < 2; i++) { g.strokeStyle = C.red; g.globalAlpha = 0.8 * (1 - q); g.lineWidth = 9 * (1 - q) + 0.1; g.beginPath(); g.arc(D[0], D[1], full + q * (170 + i * 170), 0, 7); g.stroke(); } g.globalAlpha = 1; }
 	g.restore();
 	// name: the approved logo artwork, unmasked from below its own baseline
-	const im = art.logo, vb = [6.6, -259.6, 418.9, 299.34], K = K1, X = X1, Y = Y1, line = (y) => (y - vb[1]) * K + Y;
-	for (const [y1, y2, at] of [[-74, 6, hit + 0.3], [12, 40, hit + 0.5]]) { const q = outX(seg(t, at, at + 0.7)); if (q <= 0) continue; g.save(); g.beginPath(); g.rect(0, line(y1), W, (y2 - y1) * K); g.clip(); g.drawImage(im, 0, (y1 - vb[1]) / vb[3] * im.naturalHeight, im.naturalWidth, (y2 - y1) / vb[3] * im.naturalHeight, X, line(y1) + (1 - q) * (y2 - y1) * K, vb[2] * K, (y2 - y1) * K); g.restore(); }
+	const im = art.logo, vb = [6.6, -259.6, 418.9, 299.34], ly = (y) => (y - vb[1]) * K1 + Y1;
+	for (const [y1, y2, at] of [[-74, 6, hit + 0.3], [12, 40, hit + 0.5]]) { const q = outX(seg(t, at, at + 0.7)); if (q <= 0) continue; g.save(); g.beginPath(); g.rect(0, ly(y1), W, (y2 - y1) * K1); g.clip(); g.drawImage(im, 0, (y1 - vb[1]) / vb[3] * im.naturalHeight, im.naturalWidth, (y2 - y1) / vb[3] * im.naturalHeight, X1, ly(y1) + (1 - q) * (y2 - y1) * K1, vb[2] * K1, (y2 - y1) * K1); g.restore(); }
 	g.restore();
-	const S = L.slogan; caption(g, t, cap('slogan', '*Behind every better business.*', [4]), 1262, { size: 62, em: C.red });
-	const u = outX(seg(t, S.end - 0.05, S.end + 0.5)); if (u > 0) { g.globalAlpha = u; g.fillStyle = C.ink; g.font = mono(36); spaced(g, 'nawora.lk', 540, 1346 + (1 - u) * 20, 3); g.globalAlpha = 1; }
-}
-/** The last call: a brushed pill with an invitation to pass it on. */
-function pill(g, t) {
-	const at = T.lines.slogan.end + 0.45, k = out(seg(t, at, at + 0.4)); if (k <= 0) return;
-	const w = 700, y = 1486, line = []; for (let i = 0; i <= 20; i++) line.push([540 - w / 2 + w * i / 20, y + noise(i * 0.4, 5) * 3]);
-	chalk(g, line, { w: 104, to: k, seed: boil(t), col: C.ink, dark: '#000', light: '#2A2727', gap: '#3A3634', crumbs: 0.7 });
-	g.globalAlpha = seg(t, at + 0.22, at + 0.45); g.fillStyle = C.paper; g.font = '700 40px Archivo'; g.textAlign = 'center'; g.fillText('Send this to a business owner', 540, y + 14); g.globalAlpha = 1;
+	const S = L.slogan, ws = S.text.split(' '); g.textAlign = 'left'; g.font = '700 58px Archivo'; g.letterSpacing = '-1px'; const sp = 15, wd = ws.map((w) => g.measureText(w).width); let x = 540 - (wd.reduce((p, q) => p + q, 0) + sp * 3) / 2;
+	ws.forEach((w, i) => { const q = outX(seg(t, S.words[i] - 0.05, S.words[i] + 0.4)); g.globalAlpha = q; g.fillStyle = '#EBC765'; g.fillText(w, x, 1196 + (1 - q) * 26); x += wd[i] + sp; }); g.globalAlpha = 1; g.letterSpacing = '0px';
+	const u = outX(seg(t, S.end, S.end + 0.5)); g.globalAlpha = u; g.fillStyle = C.paper; g.font = mono(36); spaced(g, 'nawora.lk', 540, 1274 + (1 - u) * 20, 3);
+	const v = outX(seg(t, S.end + 0.5, S.end + 1)); g.globalAlpha = v; g.textAlign = 'center'; g.font = '700 50px Archivo'; g.fillStyle = C.paper; g.fillText('What do people come back to you for?', 540, 1452 + (1 - v) * 24); g.font = mono(34); g.fillStyle = '#C3CAE0'; g.fillText('Tell us in the comments', 540, 1508 + (1 - v) * 24); g.globalAlpha = 1;
 }
 
 /* ================================================================== the cut */
-let grainTiles;
+let grain;
 export function draw(g, t) {
-	const L = T.lines; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
-	if (t < L.now.t - 0.12) sPerson(g, t);
-	else if (t < L.websites.t - 0.16) sMachine(g, t);
-	else if (t < L.but.t - 0.12) sWall(g, t);
-	else if (t < L.wob.t - 0.06) sDark(g, t);
-	else if (t < L.noone.t - 0.1) sWheel(g, t);
-	else if (t < L.so.t) sHold(g, t);
-	else if (t < L.inv.t - 0.2) sPhone(g, t);
-	else if (t < L.and.t - 0.1) sNight(g, t);
-	else if (t < T.assemble) sClose(g, t);
-	else { sLogo(g, t); pill(g, t); }
-	// film grain, a new pattern each 1/12 s
-	grainTiles ??= [0, 1, 2, 3].map((s) => { const c = canvas(540, 960), q = c.getContext('2d'), im = q.createImageData(540, 960); for (let i = 0; i < im.data.length; i += 4) { const v = hash2(i, 900 + s); im.data[i] = im.data[i + 1] = im.data[i + 2] = v > 0.5 ? 255 : 0; im.data[i + 3] = Math.abs(v - 0.5) * 26; } q.putImageData(im, 0, 0); return c; });
-	g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(grainTiles[Math.floor(t * 12) % 4], 0, 0, W, H);
+	const L = T.lines; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; const b0 = blinkT();
+	if (t < L.machine.t - 0.12) sPour(g, t);
+	else if (t < L.hers.t - 0.3) sMachine(g, t);
+	else if (t < L.strong.t - 0.06) sTown(g, t);
+	else if (t < L.sweet.t - 0.08) sStrong(g, t);
+	else if (t < L.high.t - 0.1) sSweet(g, t);
+	else if (t < b0) sHigh(g, t);
+	else if (t < L.yours.t - 0.18) sEyes(g, t);
+	else if (t < L.wash.t - 0.12) sStreet(g, t);
+	else if (t < L.pour.t - 0.14) sWash(g, t);
+	else if (t < T.assemble + 0.28) sKeep(g, t);
+	else sLogo(g, t);
+	lids(g, t < b0 ? inn(seg(t, b0 - 0.24, b0)) : 1 - inOut(seg(t, b0 + 0.02, b0 + 0.36)) || 0);
+	grain ??= [0, 1, 2, 3].map((s) => { const c = canvas(540, 960), q = c.getContext('2d'), im = q.createImageData(540, 960); for (let i = 0; i < im.data.length; i += 4) { const v = hash2(i, 900 + s); im.data[i] = im.data[i + 1] = im.data[i + 2] = v > 0.5 ? 255 : 0; im.data[i + 3] = Math.abs(v - 0.5) * 26; } q.putImageData(im, 0, 0); return c; });
+	g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(grain[Math.floor(t * 12) % 4], 0, 0, W, H);
 }

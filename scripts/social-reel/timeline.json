@@ -1,258 +1,246 @@
 {
- "duration": 47.51,
- "assemble": 39.722,
- "impact": 41.292,
+ "duration": 46.2,
+ "assemble": 38.151,
+ "impact": 39.791,
  "lines": {
-  "ask": {
-   "text": "Ask a person to draw a circle.",
-   "t": 0.35,
-   "end": 2.023,
+  "same": {
+   "text": "She has never made the same tea twice.",
+   "t": 0.3,
+   "end": 2.342,
    "words": [
-    0.35,
-    0.57,
-    0.73,
-    0.93,
-    1.19,
-    1.39,
-    1.53
+    0.3,
+    0.46,
+    0.58,
+    0.84,
+    1.08,
+    1.26,
+    1.48,
+    1.74
    ]
   },
-  "now": {
-   "text": "Now ask a machine.",
-   "t": 2.973,
-   "end": 4.115,
+  "machine": {
+   "text": "This machine has never made a different one.",
+   "t": 3.092,
+   "end": 5.265,
    "words": [
-    2.973,
-    3.193,
-    3.453,
-    3.573
+    3.092,
+    3.272,
+    3.672,
+    4.072,
+    4.332,
+    4.572,
+    4.732,
+    4.892
    ]
   },
-  "flaw": {
-   "text": "Flawless.",
-   "t": 5.015,
-   "end": 5.706,
+  "cup": {
+   "text": "Same cup.",
+   "t": 5.965,
+   "end": 6.741,
    "words": [
-    5.015
+    5.965,
+    6.265
    ]
   },
-  "every": {
-   "text": "Every time.",
-   "t": 6.006,
-   "end": 6.798,
+  "level": {
+   "text": "Same level.",
+   "t": 6.961,
+   "end": 7.735,
    "words": [
-    6.006,
-    6.266
+    6.961,
+    7.261
    ]
   },
-  "another": {
-   "text": "So it draws another.",
-   "t": 7.348,
-   "end": 8.497,
+  "name": {
+   "text": "New name on the front.",
+   "t": 7.955,
+   "end": 9.229,
    "words": [
-    7.348,
-    7.528,
-    7.628,
-    7.908
+    7.955,
+    8.155,
+    8.395,
+    8.615,
+    8.755
    ]
   },
-  "million": {
-   "text": "And a million more.",
-   "t": 8.847,
-   "end": 9.929,
+  "sites": {
+   "text": "A lot of websites are made like that now.",
+   "t": 9.979,
+   "end": 11.964,
    "words": [
-    8.847,
-    8.967,
-    9.067,
-    9.267
+    9.979,
+    10.119,
+    10.279,
+    10.399,
+    10.759,
+    11.019,
+    11.179,
+    11.359,
+    11.579
    ]
   },
-  "websites": {
-   "text": "And that's how most business websites look today.",
-   "t": 10.729,
-   "end": 13.273,
+  "nobody": {
+   "text": "And nobody crosses town for one.",
+   "t": 12.714,
+   "end": 14.533,
    "words": [
-    10.729,
-    10.849,
-    11.209,
-    11.389,
-    11.609,
-    11.969,
-    12.429,
-    12.749
+    12.714,
+    12.854,
+    13.174,
+    13.574,
+    13.914,
+    14.174
    ]
   },
-  "flaw2": {
-   "text": "Flawless.",
-   "t": 13.873,
-   "end": 14.564,
+  "hers": {
+   "text": "They cross town for hers.",
+   "t": 15.583,
+   "end": 16.959,
    "words": [
-    13.873
+    15.583,
+    15.703,
+    15.923,
+    16.223,
+    16.463
    ]
   },
-  "forgot": {
-   "text": "And instantly forgotten.",
-   "t": 14.864,
-   "end": 16.234,
+  "strong": {
+   "text": "A little too strong.",
+   "t": 17.759,
+   "end": 18.911,
    "words": [
-    14.864,
-    15.004,
-    15.444
+    17.759,
+    17.879,
+    18.019,
+    18.259
    ]
   },
-  "but": {
-   "text": "But this one?",
-   "t": 17.234,
-   "end": 18.029,
+  "sweet": {
+   "text": "A little too sweet.",
+   "t": 19.311,
+   "end": 20.438,
    "words": [
-    17.234,
-    17.394,
-    17.614
+    19.311,
+    19.431,
+    19.591,
+    19.851
    ]
   },
-  "wob": {
-   "text": "It wobbles.",
-   "t": 18.779,
-   "end": 19.581,
+  "high": {
+   "text": "And poured from much too high.",
+   "t": 20.838,
+   "end": 22.305,
    "words": [
-    18.779,
-    18.919
+    20.838,
+    20.978,
+    21.198,
+    21.398,
+    21.598,
+    21.838
    ]
   },
-  "lean": {
-   "text": "It leans to one side.",
-   "t": 20.231,
-   "end": 21.483,
+  "eyes": {
+   "text": "You'd know it with your eyes closed.",
+   "t": 23.805,
+   "end": 25.433,
    "words": [
-    20.231,
-    20.351,
-    20.551,
-    20.771,
-    20.951
+    23.805,
+    23.985,
+    24.145,
+    24.285,
+    24.425,
+    24.525,
+    24.805
    ]
   },
-  "close": {
-   "text": "It never quite closes.",
-   "t": 22.133,
-   "end": 23.442,
+  "yours": {
+   "text": "Your business has something like that, too.",
+   "t": 26.233,
+   "end": 28.233,
    "words": [
-    22.133,
-    22.253,
-    22.513,
-    22.753
+    26.233,
+    26.393,
+    26.713,
+    27.033,
+    27.253,
+    27.513,
+    27.753
    ]
   },
-  "noone": {
-   "text": "And no one else alive could have drawn it.",
-   "t": 24.242,
-   "end": 26.278,
+  "wash": {
+   "text": "So let machines do the washing-up.",
+   "t": 29.183,
+   "end": 30.916,
    "words": [
-    24.242,
-    24.382,
-    24.582,
-    24.742,
-    24.922,
-    25.282,
-    25.562,
-    25.682,
-    25.942
-   ]
-  },
-  "thats": {
-   "text": "That's your business.",
-   "t": 26.928,
-   "end": 27.936,
-   "words": [
-    26.928,
-    27.208,
-    27.308
-   ]
-  },
-  "so": {
-   "text": "So let the machines draw the million.",
-   "t": 29.086,
-   "end": 30.837,
-   "words": [
-    29.086,
-    29.266,
-    29.426,
-    29.546,
-    29.906,
-    30.226,
-    30.346
+    29.183,
+    29.332,
+    29.53,
+    29.975,
+    30.124,
+    30.322
    ]
   },
   "inv": {
    "text": "The invoices.",
-   "t": 31.437,
-   "end": 32.378,
+   "t": 31.466,
+   "end": 32.407,
    "words": [
-    31.437,
-    31.577
+    31.466,
+    31.606
    ]
   },
   "stock": {
    "text": "The stock counts.",
-   "t": 32.828,
-   "end": 33.875,
+   "t": 32.807,
+   "end": 33.854,
    "words": [
-    32.828,
-    32.948,
-    33.248
+    32.807,
+    32.927,
+    33.227
    ]
   },
   "mid": {
-   "text": "The midnight messages.",
-   "t": 34.325,
-   "end": 35.584,
+   "text": "The messages at midnight.",
+   "t": 34.254,
+   "end": 35.663,
    "words": [
-    34.325,
-    34.425,
-    34.765
+    34.254,
+    34.374,
+    34.714,
+    35.114
    ]
   },
-  "and": {
-   "text": "And keep a human hand",
-   "t": 36.434,
-   "end": 37.656,
+  "pour": {
+   "text": "And you keep pouring the tea.",
+   "t": 36.463,
+   "end": 37.851,
    "words": [
-    36.434,
-    36.554,
-    36.734,
-    36.874,
-    37.074
+    36.463,
+    36.583,
+    36.723,
+    36.903,
+    37.203,
+    37.423
    ]
   },
-  "one": {
-   "text": "on the one people remember.",
-   "t": 37.776,
-   "end": 39.302,
-   "words": [
-    37.776,
-    37.916,
-    38.076,
-    38.296,
-    38.616
-   ]
-  },
-  "name": {
+  "brand": {
    "text": "Nawora Innovations.",
-   "t": 41.352,
-   "end": 42.619,
+   "t": 39.851,
+   "end": 41.118,
    "words": [
-    41.352,
-    41.752
+    39.851,
+    40.251
    ]
   },
   "slogan": {
    "text": "Behind every better business.",
-   "t": 43.069,
-   "end": 44.806,
+   "t": 41.568,
+   "end": 43.305,
    "words": [
-    43.069,
-    43.409,
-    43.909,
-    44.149
+    41.568,
+    41.908,
+    42.408,
+    42.648
    ]
   }
  }

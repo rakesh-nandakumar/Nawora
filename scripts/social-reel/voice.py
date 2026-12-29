@@ -25,5 +25,5 @@ for l in lines.values():
 	if len(got) != len(want):  # misheard: share the time out by length
 		c = np.cumsum([0] + [len(w) + 1 for w in want]); got = [l['t'] + (l['end'] - l['t']) * v / c[-1] for v in c[:-1]]; print('estimated:', l['text'])
 	got[0] = l['t']; l['words'] = [round(float(min(max(g, l['t']), l['end'] - .1)), 3) for g in got]
-T = dict(duration=round(t, 2), assemble=round(lines['one']['end'] + .42, 3), impact=round(lines['name']['t'] - .06, 3), lines=lines)
+T = dict(duration=round(t, 2), assemble=round(lines['pour']['end'] + .3, 3), impact=round(lines['brand']['t'] - .06, 3), lines=lines)
 json.dump(T, open(os.path.join(here, 'timeline.json'), 'w'), indent=1); print(T['duration'], {k: (v['t'], v['words']) for k, v in lines.items()})

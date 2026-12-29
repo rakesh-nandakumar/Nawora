@@ -57,103 +57,49 @@ export function paper(kind = 'light') {
 	});
 }
 
-/* ---------- the hand-drawn circle ---------- */
-// One person's circle: flat on its left, wobbly at the lower right, leaning, and open at the top right.
-export const START = -74, SWEEP = 322;
-const N = 260;
-/** Radius of the hand-drawn circle (1 = its nominal radius) at u, 0..1 along the stroke. */
-export function radiusAt(u) {
-	const a = (START - u * SWEEP) * Math.PI / 180;
-	let r = 1 + 0.022 * Math.sin(2 * a + 0.6) + 0.014 * Math.sin(3 * a + 1.2);
-	const flat = Math.exp(-(((u - 0.335) / 0.1) ** 2)); r -= 0.062 * flat; // flat on the left
-	const wob = smooth(seg(u, 0.56, 0.64)) * (1 - smooth(seg(u, 0.84, 0.93))); r += wob * (0.034 * Math.sin(u * 78) + 0.016 * Math.sin(u * 141 + 1));
-	r += 0.055 * smooth(seg(u, 0.86, 1)) - 0.03 * (1 - smooth(seg(u, 0, 0.12)));
-	return r;
+/* ---------- the print look ---------- */
+/** Specks where the ink did not take. Laid over the parts drawn in code, so they sit with the woodcuts. */
+export function tooth(g, a = 0.5, col = '245,242,237') {
+	const c = once(`tooth-${col}`, W, H, (q) => {
+		for (let k = 0; k < 15000; k++) { const z = 0.6 + hash2(k, 3) ** 5 * 4; q.fillStyle = `rgba(${col},${0.12 + hash2(k, 4) ** 2 * 0.5})`; q.fillRect(hash2(k, 1) * W, hash2(k, 2) * H, z, z * (0.5 + hash2(k, 5))); }
+	});
+	g.save(); g.globalAlpha *= a; g.drawImage(c, 0, 0); g.restore();
 }
-export const angleAt = (u) => (START - u * SWEEP) * Math.PI / 180;
-/** Points of the circle. close: 0..1 adds the last piece, which joins the ends. */
-export function circlePts(cx, cy, R, { rot = 0, close = 0, n = N } = {}) {
-	const p = [];
-	for (let i = 0; i <= n; i++) { const u = i / n, a = angleAt(u) + rot, r = R * radiusAt(u); p.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
-	if (close > 0) {
-		const m = 34, a0 = angleAt(1), a1 = angleAt(0) - 2 * Math.PI - 0.07, r0 = radiusAt(1), r1 = radiusAt(0);
-		for (let i = 1; i <= m * close; i++) { const k = i / m, a = lerp(a0, a1, k) + rot, r = R * (lerp(r0, r1, smooth(k)) + 0.012 * Math.sin(k * 9)); p.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
-	}
-	return p;
+/** A box with slightly hand-cut edges. */
+export function box(g, x, y, w, h, seed = 0, rough = 2.4) {
+	const st = 34, e = (i, s) => (hash2(i, seed * 9 + s) - 0.5) * 2 * rough; g.beginPath(); g.moveTo(x + e(0, 1), y + e(0, 2));
+	const nx = Math.max(1, Math.round(w / st)), ny = Math.max(1, Math.round(h / st));
+	for (let i = 1; i <= nx; i++) g.lineTo(x + w * i / nx, y + e(i, 1)); for (let i = 1; i <= ny; i++) g.lineTo(x + w + e(i, 2), y + h * i / ny);
+	for (let i = nx - 1; i >= 0; i--) g.lineTo(x + w * i / nx, y + h + e(i, 3)); for (let i = ny - 1; i > 0; i--) g.lineTo(x + e(i, 4), y + h * i / ny); g.closePath();
 }
-export function tracePts(g, pts) { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); }
-
-/**
- * A chalk stroke along pts: a rough-edged body, then grain that follows the stroke, then crumbs at the edge.
- * w: width · from/to: the part drawn, 0..1 · seed: which hand-drawn version · edge: colour of a rough outline (on black)
- */
-export function chalk(g, pts, { w = 40, from = 0, to = 1, seed = 0, col = C.red, dark = C.crimson, light = '#F0564A', gap = C.paper, edge = null, grain = 1, crumbs = 1 } = {}) {
-	const S = [0]; for (let i = 1; i < pts.length; i++) S.push(S[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-	const L = S[S.length - 1], a = L * from, b = L * to; if (b - a < 1) return null;
-	const step = Math.max(3, w * 0.09), q = []; let j = 1;
-	for (let s = a; ; s += step) {
-		if (s > b) s = b;
-		while (j < S.length - 1 && S[j] < s) j++;
-		const k = (s - S[j - 1]) / Math.max(1e-6, S[j] - S[j - 1]), p = pts[j - 1], n = pts[j];
-		q.push([lerp(p[0], n[0], k), lerp(p[1], n[1], k), s]);
-		if (s >= b) break;
-	}
-	const m = q.length; if (m < 2) return null;
-	const nx = [], ny = [];
-	for (let i = 0; i < m; i++) { const p = q[Math.max(0, i - 2)], n = q[Math.min(m - 1, i + 2)], d = Math.hypot(n[0] - p[0], n[1] - p[1]) || 1; nx.push(-(n[1] - p[1]) / d); ny.push((n[0] - p[0]) / d); }
-	const f = 1 / w, cap = w * 0.42;
-	const half = (i, side) => {
-		const s = q[i][2]; let h = w * 0.5 * (0.9 + 0.13 * noise(s * f * 0.7, seed * 7 + side) + 0.09 * noise(s * f * 3.1, seed * 7 + 2 + side) + 0.06 * noise(s * f * 9, seed * 7 + 4 + side));
-		const e = Math.min(s - a, b - s); if (e < cap) h *= Math.sqrt(clamp(1 - (1 - e / cap) ** 2, 0.05, 1));
-		return h;
-	};
-	const body = (grow) => {
-		g.beginPath();
-		for (let i = 0; i < m; i++) { const h = half(i, 0) + grow; g[i ? 'lineTo' : 'moveTo'](q[i][0] + nx[i] * h, q[i][1] + ny[i] * h); }
-		for (let i = m - 1; i >= 0; i--) { const h = half(i, 1) + grow; g.lineTo(q[i][0] - nx[i] * h, q[i][1] - ny[i] * h); }
-		g.closePath();
-	};
-	g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
-	if (edge) { body(w * 0.1); g.fillStyle = edge; g.fill(); body(w * 0.02); g.fillStyle = C.ink; g.fill(); body(-w * 0.03); g.fillStyle = col; g.fill(); } else { body(0); g.fillStyle = col; g.fill(); }
-	const bristles = Math.round(clamp(w * 0.62, 7, 46) * grain);
-	for (let k = 0; k < bristles; k++) {
-		const lane = (hash2(k, 21 + seed) * 2 - 1) * 0.9, kind = hash2(k, 31 + seed);
-		g.strokeStyle = kind < 0.5 ? dark : kind < 0.8 ? light : gap;
-		g.globalAlpha = kind < 0.5 ? 0.5 : kind < 0.8 ? 0.5 : 0.62;
-		g.lineWidth = Math.max(0.8, w * (kind < 0.8 ? 0.034 : 0.022) * (0.5 + hash2(k, 41)));
-		const cut = kind < 0.5 ? 0.02 : kind < 0.8 ? 0.2 : 0.48;
-		let pen = false; g.beginPath();
-		for (let i = 1; i < m - 1; i++) {
-			const s = q[i][2], on = noise(s * f * 1.1 + k * 9.7, 50 + k + seed * 100) > cut;
-			if (!on) { pen = false; continue; }
-			const h = half(i, lane > 0 ? 0 : 1) * (lane + 0.07 * noise(s * f * 1.6, 90 + k)), x = q[i][0] + nx[i] * h, y = q[i][1] + ny[i] * h;
-			if (pen) g.lineTo(x, y); else { g.moveTo(x, y); pen = true; }
+/** Gouge marks: short tapered cuts along a direction, inside a box. */
+export function gouges(g, x, y, w, h, n, { ang = 0, len = 90, col = C.paper, seed = 0, wid = 4, alpha = 1 } = {}) {
+	g.save(); g.fillStyle = col; g.globalAlpha *= alpha; const ca = Math.cos(ang), sa = Math.sin(ang);
+	for (let i = 0; i < n; i++) { const px = x + hash2(i, seed + 1) * w, py = y + hash2(i, seed + 2) * h, l = len * (0.3 + hash2(i, seed + 3)), b = wid * (0.4 + hash2(i, seed + 4) * 0.8);
+		g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo(px + ca * l * 0.4 - sa * b, py + sa * l * 0.4 + ca * b, px + ca * l, py + sa * l); g.quadraticCurveTo(px + ca * l * 0.4 + sa * b, py + sa * l * 0.4 - ca * b, px, py); g.fill(); }
+	g.restore();
+}
+/** Steam: carved ribbons that climb from (x, y) and curl as they go. */
+export function steam(g, t, x, y, { h = 520, w = 90, n = 5, col = C.paper, alpha = 0.8, thick = 13, seed = 0, lean = 0, speed = 1 } = {}) {
+	g.save(); g.fillStyle = col;
+	for (let i = 0; i < n; i++) {
+		const off = (i / Math.max(1, n - 1) - 0.5) * w, hh = h * (0.65 + 0.35 * hash2(i, seed)), m = 44, L = [], R = [];
+		for (let j = 0; j <= m; j++) {
+			const k = j / m, amp = (12 + 95 * k) * (0.5 + hash2(i, seed + 1) * 0.6), px = x + off * (1 + k * 1.3) + lean * k * k + Math.sin(k * 5.2 - t * 1.9 * speed + i * 1.7) * amp * k, py = y - hh * k;
+			const gate = clamp(0.5 + 0.9 * noise(k * 3.2 - t * 1.15 * speed, seed + 20 + i)); const b = thick * Math.sin(Math.PI * clamp(k * 0.94 + 0.05)) ** 0.8 * gate * (0.55 + hash2(i, seed + 2) * 0.6);
+			L.push([px - b, py]); R.push([px + b, py + b * 0.5]);
 		}
-		g.stroke();
-	}
-	// the tooth of the paper shows through as pits, more towards the edges
-	g.globalAlpha = 0.8; g.fillStyle = gap; const pits = Math.min(2600, (m * step * w) / 70 * grain);
-	for (let k = 0; k < pits; k++) { const i = Math.floor(hash2(k, 81 + seed) * m), v = hash2(k, 82 + seed) * 2 - 1, lane = Math.sign(v) * Math.abs(v) ** 0.6 * 0.94, h = half(i, lane > 0 ? 0 : 1) * lane, z = (0.5 + hash2(k, 83) ** 3 * 2.6) * clamp(w / 44, 0.5, 1.9); const j = (hash2(k, 85 + seed) - 0.5) * step * 2.4; g.fillRect(q[i][0] + nx[i] * h + ny[i] * j, q[i][1] + ny[i] * h - nx[i] * j, z, z * (0.6 + hash2(k, 84) * 0.8)); }
-	g.globalAlpha = 1; g.fillStyle = col;
-	if (crumbs) for (let i = 0; i < m; i += 2) if (hash2(i, 61 + seed) < 0.3 * crumbs) {
-		const side = hash2(i, 62 + seed) < 0.5 ? 1 : -1, h = side * (half(i, side > 0 ? 0 : 1) + w * 0.16 * hash2(i, 63 + seed)), r = w * 0.03 * (0.4 + hash2(i, 64 + seed));
-		g.beginPath(); g.arc(q[i][0] + nx[i] * h, q[i][1] + ny[i] * h, r, 0, 7); g.fill();
+		g.globalAlpha = alpha * (0.6 + 0.4 * hash2(i, seed + 5)); g.beginPath(); L.forEach((p, j) => g[j ? 'lineTo' : 'moveTo'](p[0], p[1])); R.reverse().forEach((p) => g.lineTo(p[0], p[1])); g.closePath(); g.fill();
 	}
 	g.restore();
-	return q[m - 1];
 }
-
-/** Scribbles a shape full with broad diagonal chalk strokes. k: 0..1 done. */
-export function scribble(g, pts, cx, cy, R, k, seed, { ang = -0.95, ...o } = {}) {
-	if (k <= 0) return;
-	g.save(); tracePts(g, pts); g.closePath(); g.clip();
-	const n = 17, w = R * 0.2, ca = Math.cos(ang), sa = Math.sin(ang), done = k * n;
-	for (let i = 0; i < n; i++) {
-		const p = clamp(done - i); if (p <= 0) break;
-		const off = lerp(-1.14, 1.14, i / (n - 1)) * R, half = R * 1.2, flip = i % 2 ? -1 : 1, line = [];
-		for (let j = 0; j <= 14; j++) { const s = lerp(-half, half, j / 14) * flip, d = off + noise(j * 0.5, i + seed * 31) * R * 0.022; line.push([cx + ca * s - sa * d, cy + sa * s + ca * d]); }
-		chalk(g, line, { w: w * (1 + 0.1 * noise(i, 9)), to: smooth(p), seed: seed + i * 5, grain: 0.8, crumbs: 0.6, ...o });
-	}
+/** The poured tea: a rope of liquid from y0 down to y1, with light running down it. */
+export function stream(g, t, x, y0, y1, { w = 20, x1 = x, wob = 5, col = '#8E120E', dark = '#48070D', light = '#D9532B', speed = 1500, seed = 0 } = {}) {
+	if (y1 - y0 < 4) return; const st = 14, n = Math.ceil((y1 - y0) / st), P = [];
+	for (let i = 0; i <= n; i++) { const y = Math.min(y1, y0 + i * st), k = (y - y0) / Math.max(1, y1 - y0), s = y - t * speed; P.push([lerp(x, x1, k) + noise(s / 260, seed) * wob * Math.min(1, (y - y0) / 200), y, w * 0.5 * (1 + 0.16 * noise(s / 90, seed + 1) + 0.1 * noise(s / 33, seed + 2))]); }
+	const rope = (a, b) => { g.beginPath(); P.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0] + p[2] * a, p[1])); for (let i = P.length - 1; i >= 0; i--) g.lineTo(P[i][0] + P[i][2] * b, P[i][1]); g.closePath(); g.fill(); };
+	g.save(); g.fillStyle = dark; rope(-1.22, 1.22); g.fillStyle = col; rope(-0.86, 0.86);
+	g.fillStyle = light; for (let i = 0; i < n; i++) { const s = (P[i][1] - t * speed) / 120; if (noise(s, seed + 5) > 0.05) { const b = P[i][2]; g.fillRect(P[i][0] - b * 0.45, P[i][1], b * 0.34, st + 1); } if (noise(s * 1.4 + 9, seed + 6) > 0.35) { g.fillStyle = '#FFD9A0'; g.fillRect(P[i][0] + P[i][2] * 0.3, P[i][1], P[i][2] * 0.2, st + 1); g.fillStyle = light; } }
 	g.restore();
 }
 
@@ -180,31 +126,28 @@ export function wipe(g, k, col, { ang = -0.72, seed = 0, n = 5 } = {}) {
 }
 
 /* ---------- type ---------- */
-const SANS = (s) => `700 ${s}px Archivo`, SERIF = (s) => `500 ${s}px "Source Serif 4 It"`;
+const SANS = (s) => `800 ${s}px Archivo`;
 export const mono = (s) => `500 ${s}px "Plex Mono"`;
 export function spaced(g, str, x, y, track, align = 'center') { g.letterSpacing = `${track}px`; g.textAlign = align; g.fillText(str, x + (align === 'center' ? track / 2 : 0), y); g.letterSpacing = '0px'; }
 /**
- * Captions, a word at a time. lines: [[ [word, time, isSerif?], … ], …]
- * The whole caption is laid out first, so nothing moves when the next word lands.
+ * Captions, a word at a time, from the left like a shop board. lines: [[ [word, time, isKey?], … ], …]
+ * Key words are printed on a strip of colour. The whole caption is laid out first, so nothing moves when the next word lands.
  */
-export function caption(g, t, lines, y, { end = 1e9, size = 86, lead = 1.2, col = C.ink, em = C.red, x = W / 2, halo = null } = {}) {
-	const gone = seg(t, end - 0.16, end); if (gone >= 1 || t < lines[0][0][1] - 0.05) return;
-	g.save(); g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+export function caption(g, t, lines, y, { end = 1e9, size = 112, lead = 1.14, col = C.paper, strip = C.red, key = C.paper, x = 76, shade = null } = {}) {
+	const gone = seg(t, end - 0.12, end); if (gone >= 1 || t < lines[0][0][1] - 0.05) return;
+	g.save(); g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.font = SANS(size); g.letterSpacing = `${-size * 0.03}px`; const sp = size * 0.23, pad = size * 0.13;
 	lines.forEach((words, li) => {
-		let cur = 0; const place = words.map(([w, at, s]) => {
-			g.font = s ? SERIF(size * 1.2) : SANS(size); g.letterSpacing = s ? '-1px' : `${-size * 0.022}px`;
-			const ww = g.measureText(w).width, o = { w, at, s, x: cur, ww }; cur += ww + size * 0.24; return o;
-		});
-		const x0 = x - (cur - size * 0.24) / 2, yy = y + li * size * lead;
+		const yy = y + li * size * lead; let cur = x; const runs = [];
+		const place = words.map(([w, at, k], i) => { const ww = g.measureText(w).width, prev = words[i - 1]?.[2], nxt = words[i + 1]?.[2]; if (k && !prev) { cur += i ? pad * 0.6 : pad * 0.2; runs.push([cur - pad, cur + ww + pad, at, at]); } else if (k) { const r = runs.at(-1); r[1] = cur + ww + pad; r[3] = at; r.push([cur - pad, at]); } const o = { w, at, k, x: cur, ww }; cur += ww + sp + (k && !nxt ? pad * 0.8 : 0); return o; });
+		for (const r of runs) { // the strip grows as each key word arrives
+			const stops = [[r[0], r[2]], ...r.slice(4)]; let right = r[0]; stops.forEach(([sx, at], i) => { const to = stops[i + 1]?.[0] ?? r[1], k = out(seg(t, at - 0.06, at + 0.13)); if (k > 0) right = lerp(right, to, k); });
+			if (right - r[0] > 2) { g.globalAlpha = 1 - gone; g.fillStyle = strip; box(g, r[0], yy - size * 0.84, right - r[0], size * 1.08, li + 3, 3.4); g.fill(); }
+		}
 		for (const o of place) {
-			const k = seg(t, o.at - 0.04, o.at + 0.2); if (k <= 0) continue;
-			const e = back(k, 1.5);
-			g.save(); g.globalAlpha = clamp(k * 2.4) * (1 - gone);
-			g.translate(x0 + o.x + o.ww / 2, yy + (1 - e) * 30 - gone * 14); g.scale(lerp(0.86, 1, e), lerp(0.86, 1, e)); if (o.s) g.rotate((1 - e) * -0.05);
-			g.font = o.s ? SERIF(size * 1.2) : SANS(size); g.letterSpacing = o.s ? '-1px' : `${-size * 0.022}px`;
-			if (halo) { g.shadowColor = halo; g.shadowBlur = 34; }
-			g.fillStyle = o.s ? em : col; g.fillText(o.w, -o.ww / 2, 0); if (halo) g.fillText(o.w, -o.ww / 2, 0);
-			g.restore();
+			const k = seg(t, o.at - 0.04, o.at + 0.13); if (k <= 0) continue; const e = out(k), s = lerp(1.22, 1, e);
+			g.save(); g.globalAlpha = clamp(k * 3) * (1 - gone); g.translate(o.x + o.ww / 2, yy - size * 0.35); g.scale(s, s);
+			if (shade && !o.k) { g.shadowColor = shade; g.shadowBlur = 30; }
+			g.fillStyle = o.k ? key : col; g.fillText(o.w, -o.ww / 2, size * 0.35); if (shade && !o.k) g.fillText(o.w, -o.ww / 2, size * 0.35); g.restore();
 		}
 	});
 	g.restore();
