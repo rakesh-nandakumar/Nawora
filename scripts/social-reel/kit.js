@@ -94,9 +94,9 @@ export function steam(g, t, x, y, { h = 520, w = 90, n = 5, col = C.paper, alpha
 	g.restore();
 }
 /** The poured tea: a rope of liquid from y0 down to y1, with light running down it. */
-export function stream(g, t, x, y0, y1, { w = 20, x1 = x, wob = 5, col = '#8E120E', dark = '#48070D', light = '#D9532B', speed = 1500, seed = 0 } = {}) {
+export function stream(g, t, x, y0, y1, { w = 20, x1 = x, path = null, wob = 5, col = '#8E120E', dark = '#48070D', light = '#D9532B', speed = 1500, seed = 0 } = {}) {
 	if (y1 - y0 < 4) return; const st = 14, n = Math.ceil((y1 - y0) / st), P = [];
-	for (let i = 0; i <= n; i++) { const y = Math.min(y1, y0 + i * st), k = (y - y0) / Math.max(1, y1 - y0), s = y - t * speed; P.push([lerp(x, x1, k) + noise(s / 260, seed) * wob * Math.min(1, (y - y0) / 200), y, w * 0.5 * (1 + 0.16 * noise(s / 90, seed + 1) + 0.1 * noise(s / 33, seed + 2))]); }
+	for (let i = 0; i <= n; i++) { const y = Math.min(y1, y0 + i * st), k = (y - y0) / Math.max(1, y1 - y0), s = y - t * speed; P.push([(path ? path(y) : lerp(x, x1, k)) + noise(s / 260, seed) * wob * Math.min(1, (y - y0) / 200), y, w * 0.5 * (1 + 0.16 * noise(s / 90, seed + 1) + 0.1 * noise(s / 33, seed + 2))]); }
 	const rope = (a, b) => { g.beginPath(); P.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0] + p[2] * a, p[1])); for (let i = P.length - 1; i >= 0; i--) g.lineTo(P[i][0] + P[i][2] * b, P[i][1]); g.closePath(); g.fill(); };
 	g.save(); g.fillStyle = dark; rope(-1.22, 1.22); g.fillStyle = col; rope(-0.86, 0.86);
 	g.fillStyle = light; for (let i = 0; i < n; i++) { const s = (P[i][1] - t * speed) / 120; if (noise(s, seed + 5) > 0.05) { const b = P[i][2]; g.fillRect(P[i][0] - b * 0.45, P[i][1], b * 0.34, st + 1); } if (noise(s * 1.4 + 9, seed + 6) > 0.35) { g.fillStyle = '#FFD9A0'; g.fillRect(P[i][0] + P[i][2] * 0.3, P[i][1], P[i][2] * 0.2, st + 1); g.fillStyle = light; } }
