@@ -1,0 +1,259 @@
+{
+ "duration": 47.51,
+ "assemble": 39.722,
+ "impact": 41.292,
+ "lines": {
+  "ask": {
+   "text": "Ask a person to draw a circle.",
+   "t": 0.35,
+   "end": 2.023,
+   "words": [
+    0.35,
+    0.57,
+    0.73,
+    0.93,
+    1.19,
+    1.39,
+    1.53
+   ]
+  },
+  "now": {
+   "text": "Now ask a machine.",
+   "t": 2.973,
+   "end": 4.115,
+   "words": [
+    2.973,
+    3.193,
+    3.453,
+    3.573
+   ]
+  },
+  "flaw": {
+   "text": "Flawless.",
+   "t": 5.015,
+   "end": 5.706,
+   "words": [
+    5.015
+   ]
+  },
+  "every": {
+   "text": "Every time.",
+   "t": 6.006,
+   "end": 6.798,
+   "words": [
+    6.006,
+    6.266
+   ]
+  },
+  "another": {
+   "text": "So it draws another.",
+   "t": 7.348,
+   "end": 8.497,
+   "words": [
+    7.348,
+    7.528,
+    7.628,
+    7.908
+   ]
+  },
+  "million": {
+   "text": "And a million more.",
+   "t": 8.847,
+   "end": 9.929,
+   "words": [
+    8.847,
+    8.967,
+    9.067,
+    9.267
+   ]
+  },
+  "websites": {
+   "text": "And that's how most business websites look today.",
+   "t": 10.729,
+   "end": 13.273,
+   "words": [
+    10.729,
+    10.849,
+    11.209,
+    11.389,
+    11.609,
+    11.969,
+    12.429,
+    12.749
+   ]
+  },
+  "flaw2": {
+   "text": "Flawless.",
+   "t": 13.873,
+   "end": 14.564,
+   "words": [
+    13.873
+   ]
+  },
+  "forgot": {
+   "text": "And instantly forgotten.",
+   "t": 14.864,
+   "end": 16.234,
+   "words": [
+    14.864,
+    15.004,
+    15.444
+   ]
+  },
+  "but": {
+   "text": "But this one?",
+   "t": 17.234,
+   "end": 18.029,
+   "words": [
+    17.234,
+    17.394,
+    17.614
+   ]
+  },
+  "wob": {
+   "text": "It wobbles.",
+   "t": 18.779,
+   "end": 19.581,
+   "words": [
+    18.779,
+    18.919
+   ]
+  },
+  "lean": {
+   "text": "It leans to one side.",
+   "t": 20.231,
+   "end": 21.483,
+   "words": [
+    20.231,
+    20.351,
+    20.551,
+    20.771,
+    20.951
+   ]
+  },
+  "close": {
+   "text": "It never quite closes.",
+   "t": 22.133,
+   "end": 23.442,
+   "words": [
+    22.133,
+    22.253,
+    22.513,
+    22.753
+   ]
+  },
+  "noone": {
+   "text": "And no one else alive could have drawn it.",
+   "t": 24.242,
+   "end": 26.278,
+   "words": [
+    24.242,
+    24.382,
+    24.582,
+    24.742,
+    24.922,
+    25.282,
+    25.562,
+    25.682,
+    25.942
+   ]
+  },
+  "thats": {
+   "text": "That's your business.",
+   "t": 26.928,
+   "end": 27.936,
+   "words": [
+    26.928,
+    27.208,
+    27.308
+   ]
+  },
+  "so": {
+   "text": "So let the machines draw the million.",
+   "t": 29.086,
+   "end": 30.837,
+   "words": [
+    29.086,
+    29.266,
+    29.426,
+    29.546,
+    29.906,
+    30.226,
+    30.346
+   ]
+  },
+  "inv": {
+   "text": "The invoices.",
+   "t": 31.437,
+   "end": 32.378,
+   "words": [
+    31.437,
+    31.577
+   ]
+  },
+  "stock": {
+   "text": "The stock counts.",
+   "t": 32.828,
+   "end": 33.875,
+   "words": [
+    32.828,
+    32.948,
+    33.248
+   ]
+  },
+  "mid": {
+   "text": "The midnight messages.",
+   "t": 34.325,
+   "end": 35.584,
+   "words": [
+    34.325,
+    34.425,
+    34.765
+   ]
+  },
+  "and": {
+   "text": "And keep a human hand",
+   "t": 36.434,
+   "end": 37.656,
+   "words": [
+    36.434,
+    36.554,
+    36.734,
+    36.874,
+    37.074
+   ]
+  },
+  "one": {
+   "text": "on the one people remember.",
+   "t": 37.776,
+   "end": 39.302,
+   "words": [
+    37.776,
+    37.916,
+    38.076,
+    38.296,
+    38.616
+   ]
+  },
+  "name": {
+   "text": "Nawora Innovations.",
+   "t": 41.352,
+   "end": 42.619,
+   "words": [
+    41.352,
+    41.752
+   ]
+  },
+  "slogan": {
+   "text": "Behind every better business.",
+   "t": 43.069,
+   "end": 44.806,
+   "words": [
+    43.069,
+    43.409,
+    43.909,
+    44.149
+   ]
+  }
+ }
+}

@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Nawora Innovations reel</title>
+<style>
+@font-face{font-family:Archivo;font-weight:100 900;src:url(/fonts/archivo-latin.woff2)}
+@font-face{font-family:"Source Serif 4 It";font-weight:200 900;src:url(fonts/SourceSerif4-Italic.ttf)}
+@font-face{font-family:"Plex Mono";font-weight:500;src:url(/fonts/plex-mono-latin.woff2)}
+body{margin:0;background:#222}canvas{display:block;height:100vh}
+</style><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import { load, draw, T } from './film.js';
+const c = document.getElementById('c'), g = c.getContext('2d', { alpha: false });
+window.ready = load('.').then(async () => { const m = await import('./film.js'); window.duration = m.T.duration; return m.T.duration; });
+window.frame = async (t, q = 0.96) => { draw(g, t); const b = await new Promise((r) => c.toBlob(r, 'image/jpeg', q)); const a = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode(...a.subarray(i, i + 32768)); return btoa(s); };
+if (location.hash === '#play') window.ready.then(() => { const s = performance.now(); (function f() { draw(g, ((performance.now() - s) / 1000) % window.duration); requestAnimationFrame(f); })(); });
+</script>

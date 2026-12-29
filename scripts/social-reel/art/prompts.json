@@ -1,0 +1,86 @@
+[
+ {
+  "name": "a_hand",
+  "w": 1024,
+  "h": 1024,
+  "seed": 11,
+  "prompt": "A woman's dark-skinned hand and forearm entering from the upper right corner, gripping a short stubby red chalk crayon between thumb and fingertips, the crayon tip pointing down to the lower left as if drawing on paper. Skin rendered mostly solid black with fine carved white hatching. Three thin crimson bangles on the wrist, the forearm bare and running off the right edge. Bold black linocut woodcut print, scratchboard engraving, thick confident shapes, carved white lines follow the form. Only solid black ink and one crimson red. Isolated on a plain flat off-white background, nothing else, no text, no border."
+ },
+ {
+  "name": "a_back",
+  "w": 768,
+  "h": 1152,
+  "seed": 5,
+  "prompt": "Full body of a Sri Lankan woman with one long thick black braid, wearing a flowing black saree with a crimson red border, standing still, seen from directly behind, arms relaxed at her sides, bare feet, the whole figure visible with margin around it. Skin solid black with carved white lines. Bold black linocut woodcut print, scratchboard engraving, thick confident shapes, carved white lines follow the form. Only solid black ink and one crimson red. Isolated on a plain flat off-white background, nothing else, no text, no border."
+ },
+ {
+  "name": "a_raise",
+  "w": 896,
+  "h": 1152,
+  "seed": 5,
+  "prompt": "Full body of a Sri Lankan woman with one long thick black braid, wearing a flowing black saree with a crimson red border, seen from directly behind, both arms raised high and wide in a V shape as if holding up something enormous above her head, open hands, the whole figure from fingertips to feet visible with margin. Skin solid black with carved white lines. Bold black linocut woodcut print, scratchboard engraving, thick confident shapes, carved white lines follow the form. Only solid black ink and one crimson red. Isolated on a plain flat off-white background, nothing else, no text, no border."
+ },
+ {
+  "name": "a_walk",
+  "w": 896,
+  "h": 1152,
+  "seed": 8,
+  "prompt": "Full body side profile of a Sri Lankan woman with one long thick black braid, wearing a flowing black saree with a crimson red border, walking to the right in mid stride, one foot forward, the loose end of the saree and the braid trailing behind her, the whole figure visible with margin. Skin solid black with carved white lines. Bold black linocut woodcut print, scratchboard engraving, thick confident shapes, carved white lines follow the form. Only solid black ink and one crimson red. Isolated on a plain flat off-white background, nothing else, no text, no border."
+ },
+ {
+  "name": "a_balance",
+  "w": 1152,
+  "h": 1152,
+  "seed": 8,
+  "prompt": "Full body of a Sri Lankan woman with one long thick black braid, wearing a flowing black saree with a crimson red border, balancing like a tightrope walker, both arms stretched out wide to the sides, one foot in front of the other, body leaning, the loose end of the saree blowing to the left, the whole figure visible with margin. Skin solid black with carved white lines. Bold black linocut woodcut print, scratchboard engraving, thick confident shapes, carved white lines follow the form. Only solid black ink and one crimson red. Isolated on a plain flat off-white background, nothing else, no text, no border."
+ },
+ {
+  "name": "a_sit",
+  "w": 1152,
+  "h": 1024,
+  "seed": 8,
+  "prompt": "Full body side view of a Sri Lankan woman with one long thick black braid, wearing a flowing black saree with a crimson red border, sitting relaxed on the ground facing right, leaning back on one hand, legs stretched out, looking up, the whole figure visible with margin. Skin solid black with carved white lines. Bold black linocut woodcut print, scratchboard engraving, thick confident shapes, carved white lines follow the form. Only solid black ink and one crimson red. Isolated on a plain flat off-white background, nothing else, no text, no border."
+ },
+ {
+  "name": "a_phone",
+  "w": 1024,
+  "h": 1344,
+  "seed": 4,
+  "prompt": "A woman's dark-skinned hand holding a modern smartphone upright, the phone screen facing the viewer is completely blank flat off-white and large, thick black phone frame, fingers wrapped around the left side and thumb on the right side, wrist with three thin crimson bangles running off the bottom edge. Skin rendered mostly solid black with fine carved white hatching. Bold black linocut woodcut print, scratchboard engraving, thick confident shapes, carved white lines follow the form. Only solid black ink and one crimson red. Isolated on a plain flat off-white background, nothing else, no text, no border."
+ },
+ {
+  "name": "a_night",
+  "w": 768,
+  "h": 1344,
+  "seed": 4,
+  "prompt": "Linocut woodcut print, night scene. A Sri Lankan woman with one long thick black braid, wearing a flowing black saree with a crimson red border, seen from behind in the distance, walking away home along a narrow Sri Lankan street of small shops with closed shutters and tiled roofs, coconut palms, toward a glowing warm golden doorway. On the right foreground, a small shop left open, a laptop glowing gold on the wooden counter. Large empty dark navy sky with carved scratch lines and a few stars fills the top third. Strictly limited palette of near-black navy, crimson red, warm gold and cream. Bold carved lines, dramatic light and long shadows, no text, no signs, no lettering."
+ },
+ {
+  "name": "a_sky",
+  "w": 768,
+  "h": 1344,
+  "seed": 4,
+  "prompt": "Linocut woodcut print of a vast swirling windy sky filling the entire frame, long flowing carved brush strokes sweeping diagonally from lower left to upper right, colours: cream, pale sand, warm gold and crimson red streaks, expressive, energetic, abstract, no sun, no clouds, no land, no text."
+ },
+ {
+  "name": "a_ground",
+  "w": 1344,
+  "h": 512,
+  "seed": 4,
+  "prompt": "Wide strip of low rolling hill ground, dry grass and earth rendered in carved horizontal strokes, black ink with sand coloured highlights, the upper part of the picture is plain flat off-white, the ground fills the lower half. Bold black linocut woodcut print, scratchboard engraving, thick confident shapes, carved white lines follow the form. Only solid black ink and one crimson red. Isolated on a plain flat off-white background, nothing else, no text, no border."
+ },
+ {
+  "name": "a_crows",
+  "w": 1152,
+  "h": 768,
+  "seed": 4,
+  "prompt": "Six separate black crows in flight, each with a different wing position, evenly spaced in two rows of three, simple bold silhouettes with a few carved white feather lines. Bold black linocut woodcut print, scratchboard engraving, thick confident shapes, carved white lines follow the form. Only solid black ink and one crimson red. Isolated on a plain flat off-white background, nothing else, no text, no border."
+ },
+ {
+  "name": "a_edge2",
+  "w": 896,
+  "h": 1152,
+  "seed": 21,
+  "prompt": "Full body side profile of a Sri Lankan woman facing right, standing upright on bare feet, gazing ahead, one arm stretched out in front of her to the right, her other arm hidden behind her body. A single long black braid and the loose end of her flowing black saree with a crimson red border blow far behind her to the left in strong wind. The whole figure visible with margin. Skin solid black with carved white lines. Bold black linocut woodcut print, scratchboard engraving, thick confident shapes, carved white lines follow the form. Only solid black ink and one crimson red. Isolated on a plain flat off-white background, nothing else, no text, no border."
+ }
+]

@@ -1,0 +1,84 @@
+{
+ "hand": [
+  "hand-0.webp",
+  "hand-1.webp",
+  "hand-2.webp"
+ ],
+ "back": [
+  "back-0.webp",
+  "back-1.webp",
+  "back-2.webp",
+  "back-3.webp",
+  "back-4.webp",
+  "back-5.webp"
+ ],
+ "raise": [
+  "raise-0.webp",
+  "raise-1.webp",
+  "raise-2.webp",
+  "raise-3.webp",
+  "raise-4.webp",
+  "raise-5.webp"
+ ],
+ "walk": [
+  "walk-0.webp",
+  "walk-1.webp",
+  "walk-2.webp",
+  "walk-3.webp",
+  "walk-4.webp",
+  "walk-5.webp"
+ ],
+ "balance": [
+  "balance-0.webp",
+  "balance-1.webp",
+  "balance-2.webp",
+  "balance-3.webp",
+  "balance-4.webp",
+  "balance-5.webp"
+ ],
+ "sit": [
+  "sit-0.webp",
+  "sit-1.webp",
+  "sit-2.webp",
+  "sit-3.webp",
+  "sit-4.webp",
+  "sit-5.webp"
+ ],
+ "phone": [
+  "phone-0.webp",
+  "phone-1.webp",
+  "phone-2.webp"
+ ],
+ "night": [
+  "night-0.webp",
+  "night-1.webp",
+  "night-2.webp"
+ ],
+ "sky": [
+  "sky-0.webp",
+  "sky-1.webp",
+  "sky-2.webp",
+  "sky-3.webp",
+  "sky-4.webp",
+  "sky-5.webp"
+ ],
+ "ground": [
+  "ground-0.webp"
+ ],
+ "crows": [
+  "crows-0.webp",
+  "crows-1.webp",
+  "crows-2.webp",
+  "crows-3.webp",
+  "crows-4.webp",
+  "crows-5.webp"
+ ],
+ "edge": [
+  "edge-0.webp",
+  "edge-1.webp",
+  "edge-2.webp",
+  "edge-3.webp",
+  "edge-4.webp",
+  "edge-5.webp"
+ ]
+}

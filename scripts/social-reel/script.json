@@ -1,0 +1,31 @@
+{
+ "voice": "af_heart",
+ "speed": 1.0,
+ "say": {"nˈæwɔːɹə": "nəwˈɔːɹə"},
+ "start": 0.35,
+ "lines": [
+  ["ask", "Ask a person to draw a circle.", 0.95],
+  ["now", "Now ask a machine.", 0.9],
+  ["flaw", "Flawless.", 0.3],
+  ["every", "Every time.", 0.55],
+  ["another", "So it draws another.", 0.35],
+  ["million", "And a million more.", 0.8],
+  ["websites", "And that's how most business websites look today.", 0.6],
+  ["flaw2", "Flawless.", 0.3],
+  ["forgot", "And instantly forgotten.", 1.0],
+  ["but", "But this one?", 0.75],
+  ["wob", "It wobbles.", 0.65],
+  ["lean", "It leans to one side.", 0.65],
+  ["close", "It never quite closes.", 0.8],
+  ["noone", "And no one else alive could have drawn it.", 0.65],
+  ["thats", "That's your business.", 1.15],
+  ["so", "So let the machines draw the million.", 0.6],
+  ["inv", "The invoices.", 0.45],
+  ["stock", "The stock counts.", 0.45],
+  ["mid", "The midnight messages.", 0.85],
+  ["and", "And keep a human hand", 0.12],
+  ["one", "on the one people remember.", 2.05],
+  ["name", "Nawora Innovations.", 0.45],
+  ["slogan", "Behind every better business.", 2.7]
+ ]
+}
