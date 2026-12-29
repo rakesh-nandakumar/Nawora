@@ -72,7 +72,7 @@ function line(g, t, y, dir, id, { halo = false } = {}) { // one production line:
 	const off = ((m * GAP * dir) % 93 + 93) % 93; for (let x = -4200 + off; x < 5300; x += 93) g.fillRect(x, y + 13, 30, 7);
 	for (let k = -11; k <= 11; k++) {
 		const i = Math.floor(m), x = 540 + dir * (k + (m - i)) * GAP, n = ((i - k) * 3 + id * 5) % 8; if (x < -4000 || x > 5000) continue;
-		const pouring = k + (m - i), full = pouring > 0.98 ? 1 : pouring < -0.02 ? 0 : 0; let tea = k >= 1 || (k === 0 && f > 0.44) ? (k === 0 ? smooth(seg(f, 0.46, 0.9)) : 1) : 0; if (k === 0 && f < 0.42) tea = 0; if (k + (m - i) > 0.001 && k === 0 && f < 0.42) tea = 0;
+		const tea = k > 0 ? 1 : k < 0 ? 0 : f < 0.42 ? 1 : smooth(seg(f, 0.46, 0.9)); // the glass in the middle leaves full; the next one is filled while the belt rests
 		tumbler(g, x, y, 1, { tea, name: NAMES[(n + 8) % 8] });
 	}
 }
@@ -86,16 +86,17 @@ function sMachine(g, t) {
 	g.fillStyle = PALE; g.fillRect(0, 0, W, H);
 	const near = inOut(seg(t, tn - 0.1, tn + 0.32)), far = inOut(seg(t, ts - 0.12, ts + 1.25)), z = lerp(lerp(1, 1.86, near), 0.25, far), cy = lerp(lerp(1160, 1405, near), base - 200, far), sy = lerp(lerp(1160, 1330, near), 1270, far);
 	g.save(); shake(g, t, tn + 0.3, 5); g.translate(540, sy); g.scale(z, z); g.translate(-540, -cy);
-	const stopT = near > 0 && t < ts ? Math.min(t, 0.58 + Math.ceil(beat(tn - 0.1)) * B - 0.001) : t; // the belt waits while the names are changed
+	// the belt waits, one full glass in the middle, while the names are changed; then it picks up where it left off
+	const rest = Math.ceil(beat(tn - 0.1)), go = Math.ceil(beat(ts)), stopT = t < 0.58 + rest * B ? t : t < 0.58 + go * B ? 0.58 + rest * B - 0.001 : t - (go - rest) * B;
 	const lift = near * (1 - far) * 500;
 	if (far < 1) { g.save(); g.globalAlpha = 1 - far; g.fillStyle = NAVY; g.fillRect(-900, base + 40, 2900, 520); gouges(g, -200, base + 110, 1500, 190, 90, { len: 150, col: '#2A3A6B', wid: 4, seed: 71 }); g.fillStyle = C.gold; for (let i = -6; i < 12; i++) g.fillRect(60 + i * 186, base + 74, 16, 16); g.restore(); }
 	// pipe and nozzle
 	const f = beat(stopT) - Math.floor(beat(stopT)), rows = far > 0 ? [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4] : [0];
 	for (const j of rows) { const y = base + j * PITCH, py = y - 640 - (j ? 0 : lift); g.fillStyle = NAVY; if (far > 0) g.fillRect(-4200, py - 40, 9500, 40); g.fillRect(480, py - 300 * (j ? 0 : 1 - far), 120, 90 + 300 * (j ? 0 : 1 - far)); g.fillRect(512, py + 88, 56, 42); g.fillStyle = C.red; g.fillRect(480, py + 60, 120, 12);
 		if (f > 0.44 && f < 0.92 && !lift) { const top = py + 130, a = seg(f, 0.44, 0.5), e = seg(f, 0.88, 0.92), by = y - 40; g.fillStyle = '#A3180F'; g.fillRect(527, lerp(top, by, e), 26, (by - top) * (a - e)); g.fillStyle = '#E1451F'; g.fillRect(532, lerp(top, by, e), 6, (by - top) * (a - e)); } }
-	if (far > 0) for (let j = -5; j <= 4; j++) if (j) line(g, t, base + j * PITCH, j % 2 ? -1 : 1, Math.abs(j));
+	if (far > 0) for (let j = -5; j <= 4; j++) if (j) line(g, stopT, base + j * PITCH, j % 2 ? -1 : 1, Math.abs(j));
 	line(g, stopT, base, 1, 0);
-	if (near > 0 && far < 0.4) { // the name on the front, changed again and again
+	if (near > 0 && t < ts) { // the name on the front, changed again and again
 		const n0 = tn + 0.25, step = 0.17, i = Math.max(0, Math.floor((t - n0) / step)), k = seg(t, n0 + i * step, n0 + i * step + 0.12), nm = NAMES[(i + 3) % 8], x = 540 - 88, y = base - 286; g.save(); g.globalAlpha = 1 - far * 2.5; g.translate(x, y); g.scale(0.88, 0.88); page(g, t < n0 ? 'Hotel' : nm, t < n0 ? 1 : Math.max(0.04, Math.abs(1 - 2 * (1 - k)) ** 0.7)); g.restore();
 		const r = seg(t, word('name', 1), word('name', 1) + 0.18) * (1 - far); if (r > 0) { g.strokeStyle = C.red; g.lineWidth = 6; g.globalAlpha = r * (1 - far * 2) > 0 ? r * (1 - far * 2) : 0; g.strokeRect(x + 2, y + 96, 172, 38); g.globalAlpha = 1; }
 	}
