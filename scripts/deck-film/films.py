@@ -343,8 +343,8 @@ def stationery(kit, colors, bg):
     """Boxes, cards, letterhead and a cover, laid out like a print sample table."""
     cf, cb, lt, br, bx = kit
     set_light(bg, (2.4, 0, 0.5), 1000, 0.66, 40)
-    carton(bx, '#FFFFFF' if colors[2] else colors[0], 1.75, 2.35, 0.9, None, (4.1, 1.7, 0), -18)
-    carton(cb if colors[2] else cf, colors[0], 1.5, 0.92, 1.5, None, (2.35, 1.55, 0), 14)
+    carton(bx, '#FFFFFF' if colors[2] else colors[0], 1.75, 2.35, 0.9, None, (4.38, 1.7, 0), -18)
+    carton(cb if colors[2] else cf, colors[0], 1.5, 0.92, 1.5, None, (2.0, 1.6, 0), 14)
     for i in range(9):
         slab(1.98, 2.8, 0.012, 0.004, 0.003, mat('#FFFFFF', 0.6), None, (0.35 + 0.012 * math.sin(i * 2), 0.7, 0.007 + i * 0.013), (0, 0, math.radians(17 + 0.6 * math.sin(i))), 2, 1)
     card(1.98, 2.8, 0, print_mat(lt, 0.6), None, (0.35, 0.7, 0.13), (0, 0, math.radians(17)))
@@ -354,7 +354,7 @@ def stationery(kit, colors, bg):
     for i in range(14):
         slab(0.9, 0.55, 0.018, 0.004, 0.003, mat(colors[1] if i % 2 else colors[0], 0.5), None, (1.5 + 0.02 * math.sin(i * 3), -1.55, 0.01 + i * 0.0205), (0, 0, math.radians(24 + 2 * math.sin(i * 1.7))), 2, 1)
     fly = []
-    for k, (n, x, y, z, r) in enumerate(((cf, 1.5, -1.5, 0.75, 20), (cb, 2.35, -0.75, 1.35, -14), (cf, 0.95, -0.55, 1.75, 34))):
+    for k, (n, x, y, z, r) in enumerate(((cf, 1.5, -1.5, 0.75, 20), (cb, 1.75, -2.8, 0.4, -10), (cf, 0.3, -0.35, 0.95, 30))):
         g = empty('c')
         slab(0.9, 0.55, 0.018, 0.004, 0.003, mat('#FFFFFF', 0.5), g, seg=2, bseg=1)
         card(0.898, 0.548, 0, print_mat(n, 0.4, coat=0.4), g, (0, 0, 0.0095))

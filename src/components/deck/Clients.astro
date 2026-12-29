@@ -16,7 +16,7 @@ const rows = ready ? (DECK_CLIENTS.length > 7 ? [DECK_CLIENTS.slice(0, half), DE
 		<p class="lead" data-in>More than 100 clients in over 20 industries, in Sri Lanka and abroad.</p>
 	</div>
 	{ready ? (
-		<div class="walls" data-in>
+		<div class="walls">
 			{rows.map((row, r) => {
 				const line = fill(row, 8);
 				return (
@@ -35,7 +35,7 @@ const rows = ready ? (DECK_CLIENTS.length > 7 ? [DECK_CLIENTS.slice(0, half), DE
 			})}
 		</div>
 	) : (
-		<div class="walls" data-in>
+		<div class="walls">
 			<div class="wall wall--photos" style={`--n:${DECK_SECTORS.length}`}>
 				{[0, 1].map((copy) => (
 					<ul role="list" aria-hidden={copy ? 'true' : undefined}>

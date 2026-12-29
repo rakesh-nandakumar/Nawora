@@ -43,7 +43,7 @@ async function encode(name) {
 	const tmp = (x) => join(work, `${name}.${x}`);
 	await Promise.all([
 		run(FFMPEG, [...input, ...join2('yuv420p10le'), '-c:v', 'libsvtav1', '-crf', '24', '-preset', '5', '-g', '180', '-movflags', '+faststart', tmp('av1.mp4')]),
-		run(FFMPEG, [...input, ...join2('yuv420p'), '-c:v', 'libx264', '-crf', '18', '-preset', 'slow', '-profile:v', 'high', '-g', '90', '-movflags', '+faststart', tmp('h264.mp4')]),
+		run(FFMPEG, [...input, ...join2('yuv420p'), '-c:v', 'libx264', '-crf', '21', '-preset', 'slow', '-profile:v', 'high', '-g', '90', '-movflags', '+faststart', tmp('h264.mp4')]),
 		run(FFMPEG, ['-y', '-loglevel', 'error', '-i', src.replace('%04d', String(START).padStart(4, '0')), '-c:v', 'libwebp', '-quality', '84', tmp('webp')]),
 	]);
 	const entry = {};

@@ -218,6 +218,7 @@ Two full-screen proposals for client meetings. They are not linked from the site
 - **For a client:** add `?for=Client+Name` and the first and last slides are addressed to them.
 - **Straight to a slide:** add its id, e.g. `/slide/innovations/#printing`.
 - **Keys:** arrows, space or a clicker to move; `F` full screen; `I` all slides. On a phone, swipe; held upright, it asks to be turned.
+- **Before a meeting:** open the presentation once on the computer you will use. The first viewing loads the films; after that it runs without a pause.
 - **As a PDF:** print the page (Ctrl+P, save as PDF). Each slide becomes one page.
 - **Client logos:** one list for both, `src/data/deck-clients.ts`. While it is empty, the slide shows the sectors served instead.
 - **Words and slides:** `src/pages/slide/`; slide layouts in `src/components/deck/`; colours and type in `src/styles/deck.css`.

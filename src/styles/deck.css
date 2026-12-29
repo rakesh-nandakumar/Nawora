@@ -37,6 +37,7 @@
 .js .deck { position: fixed; left: 0; top: 0; width: var(--sw); height: var(--sh); overflow: hidden; touch-action: none; user-select: none; }
 .js .slide { position: absolute; inset: 0; visibility: hidden; contain: strict; }
 .js .slide__in { position: absolute; inset: 0; min-height: 0; }
+.js .slide.is-near { visibility: visible; z-index: 0; }
 .js .slide.is-leaving { visibility: visible; z-index: 1; }
 .js .slide.is-on { visibility: visible; z-index: 2; }
 
@@ -131,9 +132,9 @@
 .slide:not(.is-on, .is-leaving) .wall, .slide:not(.is-on, .is-leaving) .photo img { animation-play-state: paused; }
 .wall ul { display: flex; gap: 2.4rem; padding-right: 2.4rem !important; }
 @keyframes walk { to { transform: translate3d(-50%, 0, 0); } }
-.sector { position: relative; width: 48rem; height: 44rem; border-radius: 1.6rem; overflow: hidden; }
-.sector img { width: 100%; height: 100%; object-fit: cover; }
-.sector span { position: absolute; inset: auto 0 0; padding: 9rem 2.8rem 2.4rem; background: linear-gradient(#08112000, #081120d9); color: #fff; font-weight: 600; font-size: 2.6rem; }
+.sector { width: 48rem; }
+.sector img { display: block; width: 100%; height: 38rem; object-fit: cover; border-radius: 1.6rem; }
+.sector span { display: block; margin-top: 1.8rem; font-weight: 600; font-size: 2.6rem; line-height: 1.3; }
 .logo { width: 34rem; height: 20rem; border-radius: 1.6rem; background: #EEF4FC; display: grid; place-items: center; padding: 3rem; text-align: center; font-weight: 600; font-size: 2.6rem; line-height: 1.2; }
 [data-company='media'] .logo { background: #FDEEF1; }
 .logo img { max-height: 13rem; width: auto; object-fit: contain; mix-blend-mode: multiply; }
@@ -270,8 +271,9 @@
 .is-compact :is(.clients__top, .packs__top, .reel__top) { left: 6.5rem; right: 6.5rem; top: 4rem; }
 .is-compact .clients__top .lead { margin-top: .8rem; }
 .is-compact .walls { bottom: 9.4rem; gap: 1.4rem; }
-.is-compact .sector { width: 34rem; height: 27rem; }
-.is-compact .sector span { font-size: 2.1rem; padding: 6rem 1.8rem 1.4rem; }
+.is-compact .sector { width: 34rem; }
+.is-compact .sector img { height: 23rem; }
+.is-compact .sector span { font-size: 2.1rem; margin-top: 1.2rem; }
 .is-compact .logo { width: 24rem; height: 12.5rem; padding: 1.8rem; font-size: 2rem; }
 .is-compact .logo img { max-height: 8.9rem; }
 .is-compact .steps h2 { left: 6.5rem; top: 4.4rem; }

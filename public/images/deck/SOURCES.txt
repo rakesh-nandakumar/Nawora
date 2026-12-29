@@ -10,3 +10,14 @@ dish-black-plate  https://www.pexels.com/photo/14702296/
 dish-fries        https://www.pexels.com/photo/1640772/
 dishes-table      https://www.pexels.com/photo/6605903/
 product-set       https://www.pexels.com/photo/40897051/
+
+sectors/ holds smaller copies of photos already on this site:
+retail-grocery          /images/insights/how-to-choose-a-pos-system-sri-lanka.webp
+manufacturing           /images/uploads/2026/10/lean-consultation-factory-floor.webp
+restaurants-cafes       /images/deck/dishes-table.webp
+distribution            /images/uploads/2026/10/erp-warehouse-stock-review.webp
+logistics-courier       /images/insights/courier-integration-ecommerce-sri-lanka.webp
+associations-clubs      /images/uploads/2026/10/membership-event-registration-desk.webp
+online-stores           /images/uploads/2026/10/online-store-order-packing.webp
+education-training      /images/uploads/2026/10/corporate-training-workshop.webp
+professional-services   /images/uploads/2026/10/client-project-planning-meeting.webp

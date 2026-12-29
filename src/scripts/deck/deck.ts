@@ -45,6 +45,13 @@ if (stage) {
 		v.querySelectorAll('source').forEach((q) => q.removeAttribute('src'));
 		v.load();
 	};
+	/** Loads a neighbour, then draws it behind the open slide, so nothing is left to draw when it slides in. */
+	const prepare = async (s: HTMLElement) => {
+		load(s);
+		// Only once its pictures are here: drawn too early, it would all be drawn again as it opens.
+		await Promise.all([...s.querySelectorAll('img')].map((i) => i.decode().catch(() => {})));
+		if (Math.abs(slides.indexOf(s) - at) === 1) s.classList.add('is-near');
+	};
 	slides.forEach((s) => filmOf(s)?.addEventListener('playing', (e) => (e.target as HTMLElement).classList.add('is-playing')));
 	const play = (s?: HTMLElement) => {
 		const v = filmOf(s);
@@ -101,9 +108,12 @@ if (stage) {
 		// Have the neighbours ready, so their films open without waiting.
 		setTimeout(() => {
 			if (at !== i) return;
-			load(slides[i + 1]);
-			load(slides[i - 1]);
-			slides.forEach((s, k) => { if (Math.abs(k - i) > 2) unload(s); });
+			slides.forEach((s, k) => {
+				const away = Math.abs(k - i);
+				if (away === 1) prepare(s);
+				else s.classList.remove('is-near');
+				if (away > 2) unload(s);
+			});
 		}, LONG + 100);
 	};
 	const next = () => go(at + 1);

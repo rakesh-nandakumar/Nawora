@@ -1,147 +1,127 @@
 {
 	"ai": {
-		"preview": 1,
-		"av1": "",
-		"h264": "",
-		"still": "/video/deck/ai.preview.webp"
+		"av1": "/video/deck/ai.1aeb47a2.av1.mp4",
+		"h264": "/video/deck/ai.5f4835ea.h264.mp4",
+		"still": "/video/deck/ai.b06d4786.webp"
 	},
 	"apps": {
-		"preview": 1,
-		"av1": "",
-		"h264": "",
-		"still": "/video/deck/apps.preview.webp"
+		"av1": "/video/deck/apps.9f812cd9.av1.mp4",
+		"h264": "/video/deck/apps.ad68a270.h264.mp4",
+		"still": "/video/deck/apps.240969fa.webp"
 	},
 	"closing": {
-		"preview": 1,
-		"av1": "",
-		"h264": "",
-		"still": "/video/deck/closing.preview.webp"
+		"av1": "/video/deck/closing.98701c13.av1.mp4",
+		"h264": "/video/deck/closing.73719c15.h264.mp4",
+		"still": "/video/deck/closing.9743ff42.webp"
 	},
 	"cover": {
-		"av1": "/video/deck/cover.f39c449d.av1.mp4",
+		"av1": "/video/deck/cover.7f2b6c35.av1.mp4",
 		"h264": "/video/deck/cover.a228cf26.h264.mp4",
 		"still": "/video/deck/cover.f5b8937e.webp"
 	},
 	"crm": {
-		"preview": 1,
-		"av1": "",
-		"h264": "",
-		"still": "/video/deck/crm.preview.webp"
+		"av1": "/video/deck/crm.ddc97a46.av1.mp4",
+		"h264": "/video/deck/crm.24dde8de.h264.mp4",
+		"still": "/video/deck/crm.a779344a.webp"
 	},
 	"erp": {
-		"av1": "/video/deck/erp.f68f8f4f.av1.mp4",
+		"av1": "/video/deck/erp.9d443021.av1.mp4",
 		"h264": "/video/deck/erp.151247d8.h264.mp4",
 		"still": "/video/deck/erp.b32ddfd6.webp"
 	},
 	"globe": {
-		"preview": 1,
-		"av1": "",
-		"h264": "",
-		"still": "/video/deck/globe.preview.webp"
+		"av1": "/video/deck/globe.ce4f2de8.av1.mp4",
+		"h264": "/video/deck/globe.c45a3900.h264.mp4",
+		"still": "/video/deck/globe.f8d4ebc1.webp"
 	},
 	"mads": {
-		"preview": 1,
-		"av1": "",
-		"h264": "",
-		"still": "/video/deck/mads.preview.webp"
+		"av1": "/video/deck/mads.7bd2baaa.av1.mp4",
+		"h264": "/video/deck/mads.714147e2.h264.mp4",
+		"still": "/video/deck/mads.2bf33f3b.webp"
 	},
 	"mbrand": {
-		"preview": 1,
-		"av1": "",
-		"h264": "",
-		"still": "/video/deck/mbrand.preview.webp"
+		"av1": "/video/deck/mbrand.d43c4935.av1.mp4",
+		"h264": "/video/deck/mbrand.77830985.h264.mp4",
+		"still": "/video/deck/mbrand.b666c594.webp"
 	},
 	"mclosing": {
-		"preview": 1,
-		"av1": "",
-		"h264": "",
-		"still": "/video/deck/mclosing.preview.webp"
+		"av1": "/video/deck/mclosing.62e50884.av1.mp4",
+		"h264": "/video/deck/mclosing.4273df1f.h264.mp4",
+		"still": "/video/deck/mclosing.6cda41d0.webp"
 	},
 	"mcover": {
-		"preview": 1,
-		"av1": "",
-		"h264": "",
-		"still": "/video/deck/mcover.preview.webp"
+		"av1": "/video/deck/mcover.753ce157.av1.mp4",
+		"h264": "/video/deck/mcover.372e1e07.h264.mp4",
+		"still": "/video/deck/mcover.30fc1e1f.webp"
 	},
 	"mglobe": {
-		"preview": 1,
-		"av1": "",
-		"h264": "",
-		"still": "/video/deck/mglobe.preview.webp"
+		"av1": "/video/deck/mglobe.4803a923.av1.mp4",
+		"h264": "/video/deck/mglobe.cf886b7d.h264.mp4",
+		"still": "/video/deck/mglobe.6de5e06e.webp"
 	},
 	"mleads": {
-		"preview": 1,
-		"av1": "",
-		"h264": "",
-		"still": "/video/deck/mleads.preview.webp"
+		"av1": "/video/deck/mleads.ba087b6e.av1.mp4",
+		"h264": "/video/deck/mleads.c7a359e3.h264.mp4",
+		"still": "/video/deck/mleads.e5b619a7.webp"
 	},
 	"mproblem": {
-		"preview": 1,
-		"av1": "",
-		"h264": "",
-		"still": "/video/deck/mproblem.preview.webp"
+		"av1": "/video/deck/mproblem.80999144.av1.mp4",
+		"h264": "/video/deck/mproblem.8cb4bff9.h264.mp4",
+		"still": "/video/deck/mproblem.a104335f.webp"
 	},
 	"mring": {
-		"preview": 1,
-		"av1": "",
-		"h264": "",
-		"still": "/video/deck/mring.preview.webp"
+		"av1": "/video/deck/mring.03d8cdb6.av1.mp4",
+		"h264": "/video/deck/mring.a4e24a8b.h264.mp4",
+		"still": "/video/deck/mring.25a8bd15.webp"
 	},
 	"msearch": {
-		"preview": 1,
-		"av1": "",
-		"h264": "",
-		"still": "/video/deck/msearch.preview.webp"
+		"av1": "/video/deck/msearch.dda254e5.av1.mp4",
+		"h264": "/video/deck/msearch.389dd75c.h264.mp4",
+		"still": "/video/deck/msearch.05ff73b4.webp"
 	},
 	"msocial": {
-		"preview": 1,
-		"av1": "",
-		"h264": "",
-		"still": "/video/deck/msocial.preview.webp"
+		"av1": "/video/deck/msocial.7867c9c5.av1.mp4",
+		"h264": "/video/deck/msocial.8955a783.h264.mp4",
+		"still": "/video/deck/msocial.dd82864d.webp"
 	},
 	"pos": {
-		"av1": "/video/deck/pos.bd04b5b9.av1.mp4",
+		"av1": "/video/deck/pos.57a1e4ac.av1.mp4",
 		"h264": "/video/deck/pos.301eb4f6.h264.mp4",
 		"still": "/video/deck/pos.a2849433.webp"
 	},
 	"printing": {
-		"preview": 1,
-		"av1": "",
-		"h264": "",
-		"still": "/video/deck/printing.preview.webp"
+		"av1": "/video/deck/printing.c89d70db.av1.mp4",
+		"h264": "/video/deck/printing.664c726b.h264.mp4",
+		"still": "/video/deck/printing.8d65a818.webp"
 	},
 	"problem": {
-		"av1": "/video/deck/problem.24f650b3.av1.mp4",
+		"av1": "/video/deck/problem.2c1241b8.av1.mp4",
 		"h264": "/video/deck/problem.c0fa3773.h264.mp4",
 		"still": "/video/deck/problem.2deae715.webp"
 	},
 	"shield": {
-		"preview": 1,
-		"av1": "",
-		"h264": "",
-		"still": "/video/deck/shield.preview.webp"
+		"av1": "/video/deck/shield.1e0d56ac.av1.mp4",
+		"h264": "/video/deck/shield.e78332d2.h264.mp4",
+		"still": "/video/deck/shield.2bc53ebe.webp"
 	},
 	"solution": {
-		"av1": "/video/deck/solution.495189e9.av1.mp4",
+		"av1": "/video/deck/solution.4f5cfb37.av1.mp4",
 		"h264": "/video/deck/solution.1fbe6d86.h264.mp4",
 		"still": "/video/deck/solution.fab53dcc.webp"
 	},
 	"web": {
-		"preview": 1,
-		"av1": "",
-		"h264": "",
-		"still": "/video/deck/web.preview.webp"
+		"av1": "/video/deck/web.3e4b839e.av1.mp4",
+		"h264": "/video/deck/web.8fc5d6ba.h264.mp4",
+		"still": "/video/deck/web.fae532e8.webp"
 	},
 	"msteps": {
-		"preview": 1,
-		"av1": "",
-		"h264": "",
-		"still": "/video/deck/msteps.preview.webp"
+		"av1": "/video/deck/msteps.3decd4d6.av1.mp4",
+		"h264": "/video/deck/msteps.75472146.h264.mp4",
+		"still": "/video/deck/msteps.5fe7c320.webp"
 	},
 	"steps": {
-		"preview": 1,
-		"av1": "",
-		"h264": "",
-		"still": "/video/deck/steps.preview.webp"
+		"av1": "/video/deck/steps.ab7a8e03.av1.mp4",
+		"h264": "/video/deck/steps.29220508.h264.mp4",
+		"still": "/video/deck/steps.d98842c5.webp"
 	}
 }

@@ -17,15 +17,16 @@ export interface DeckClient {
 
 export const DECK_CLIENTS: DeckClient[] = [];
 
-/** Shown until there are clients in the list. Sectors from the Industries page, with the site's own photos. */
+/** Shown until there are clients in the list. Sectors from the Industries page, with the site's own photos,
+    cut to the size they are shown at (864 x 684): larger files make the slide stutter as it opens. */
 export const DECK_SECTORS = [
-	{ name: 'Retail and grocery', photo: '/images/insights/how-to-choose-a-pos-system-sri-lanka.webp' },
-	{ name: 'Manufacturing', photo: '/images/uploads/2026/10/lean-consultation-factory-floor.webp' },
-	{ name: 'Restaurants and cafés', photo: '/images/deck/dishes-table.webp' },
-	{ name: 'Distribution', photo: '/images/uploads/2026/10/erp-warehouse-stock-review.webp' },
-	{ name: 'Logistics and courier', photo: '/images/insights/courier-integration-ecommerce-sri-lanka.webp' },
-	{ name: 'Associations and clubs', photo: '/images/uploads/2026/10/membership-event-registration-desk.webp' },
-	{ name: 'Online stores', photo: '/images/uploads/2026/10/online-store-order-packing.webp' },
-	{ name: 'Education and training', photo: '/images/uploads/2026/10/corporate-training-workshop.webp' },
-	{ name: 'Professional services', photo: '/images/uploads/2026/10/client-project-planning-meeting.webp' },
+	{ name: 'Retail and grocery', photo: '/images/deck/sectors/retail-grocery.webp' },
+	{ name: 'Manufacturing', photo: '/images/deck/sectors/manufacturing.webp' },
+	{ name: 'Restaurants and cafés', photo: '/images/deck/sectors/restaurants-cafes.webp' },
+	{ name: 'Distribution', photo: '/images/deck/sectors/distribution.webp' },
+	{ name: 'Logistics and courier', photo: '/images/deck/sectors/logistics-courier.webp' },
+	{ name: 'Associations and clubs', photo: '/images/deck/sectors/associations-clubs.webp' },
+	{ name: 'Online stores', photo: '/images/deck/sectors/online-stores.webp' },
+	{ name: 'Education and training', photo: '/images/deck/sectors/education-training.webp' },
+	{ name: 'Professional services', photo: '/images/deck/sectors/professional-services.webp' },
 ];
