@@ -4,6 +4,7 @@ import { SITE } from '../config/site';
 import { COMPANY_LIST, NETWORK_NAMES, type Network } from '../config/companies';
 import { brand } from '../lib/brand';
 import { absolute, isDuplicate } from '../lib/urls';
+import { TOOLS, toolPath } from '../lib/tools';
 import { CAREERS_PATH, VACANCIES_PATH, openVacancies, vacancyPath } from '../lib/careers';
 
 const sections = [
@@ -43,6 +44,17 @@ export const GET: APIRoute = async () => {
     }
     lines.push('');
   }
+
+  lines.push(
+    '## Free tools',
+    '',
+    ...TOOLS.map((t) => `- [${t.name}](${absolute(toolPath(t))}): ${t.description}`),
+    '',
+    '## Press',
+    '',
+    `- [Press and brand assets](${absolute('/press/')}): Facts, descriptions and logo files.`,
+    ''
+  );
 
   lines.push(
     '## Careers',

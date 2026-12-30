@@ -1,0 +1,102 @@
+---
+/** Facts, logos and link code for journalists, partners, clients and directories. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ShareCode from '../components/tools/ShareCode.astro';
+import { COMPANIES, COMPANY_LIST, GROUP, NETWORK_NAMES, type Network } from '../config/companies';
+import { SITE } from '../config/site';
+import { linkCode } from '../lib/tools';
+import '../styles/tools.css';
+
+const path = '/press/';
+const { innovations, media, printing } = COMPANIES;
+const social = Object.entries(innovations.socials).filter(([, href]) => href) as Array<[Network, string]>;
+const short = `${GROUP.fullName} is a Sri Lankan group of three companies: ${innovations.name} (software, websites and IT services), ${media.name} (marketing and branding) and ${printing.name} (print and signage).`;
+const long = `${short} ${innovations.name} builds websites, online stores, mobile apps and custom software, along with its own ${SITE.productName} ERP, CRM, HRM and POS systems for Sri Lankan businesses. ${media.name} handles brand identity, social media and digital advertising. ${printing.name} produces stationery, signage, packaging and wedding cards, delivered island-wide.`;
+---
+
+<BaseLayout
+	title={`Press & Brand Assets | ${GROUP.name}`}
+	description={`Facts, company descriptions and logo files for ${GROUP.name}, Sri Lanka: for journalists, partners, event organisers and business directories.`}
+	path={path}
+	breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Press', path }]}
+	bodyClass="page page-press"
+>
+	<div class="wp-block-group alignfull nw-dark nw-pagehead">
+		<div class="nw-container nw-pagehead__grid">
+			<div class="nw-pagehead__copy">
+				<nav class="nw-breadcrumbs" aria-label="Breadcrumb">
+					<ol><li><a href="/">Home</a></li><li><span aria-current="page">Press</span></li></ol>
+				</nav>
+				<h1 class="nw-pagehead__title">Press and brand assets</h1>
+				<p class="nw-lead nw-pagehead__lead">Facts, descriptions and logos for articles, partner pages and directory listings.</p>
+				<div class="nw-btns nw-pagehead__actions">
+					<a class="nw-btn nw-btn--primary" href={`mailto:${SITE.email}?subject=Press%20enquiry`}>Email a press enquiry</a>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="entry-content wp-block-post-content is-layout-flow wp-block-post-content-is-layout-flow">
+		<div class="wp-block-group alignfull nw-band is-layout-flow">
+			<div class="nw-container nw-split">
+				<div><h2>Facts</h2></div>
+				<dl class="nw-facts">
+					<div><dt>Group</dt><dd>{GROUP.fullName}</dd></div>
+					<div><dt>Companies</dt><dd>{COMPANY_LIST.map((c) => c.name).join(', ')}</dd></div>
+					<div><dt>Registered company</dt><dd>{innovations.legalName}</dd></div>
+					<div><dt>Founded</dt><dd>{SITE.foundingDate}</dd></div>
+					<div><dt>Country</dt><dd>Sri Lanka</dd></div>
+					<div><dt>Website</dt><dd><a href="/">{SITE.url}</a></dd></div>
+					<div><dt>Email</dt><dd><a href={`mailto:${SITE.email}`}>{SITE.email}</a></dd></div>
+					<div><dt>{innovations.name} online</dt><dd>{social.map(([n, href], i) => <>{i > 0 && ', '}<a href={href} rel="noopener">{NETWORK_NAMES[n]}</a></>)}</dd></div>
+				</dl>
+			</div>
+		</div>
+
+		<div class="wp-block-group alignfull nw-tinted nw-band is-layout-flow">
+			<div class="nw-container nw-split">
+				<div><h2>Descriptions</h2><p>Copy these as they are.</p></div>
+				<div class="nw-codes">
+					<ShareCode id="about-short" label="Short" code={short} rows={4} />
+					<ShareCode id="about-long" label="Long" code={long} rows={9} />
+				</div>
+			</div>
+		</div>
+
+		<div class="wp-block-group alignfull nw-band is-layout-flow">
+			<div class="nw-container">
+				<div class="nw-sechead">
+					<div class="nw-sechead__main"><h2>Logos</h2></div>
+					<p class="nw-sechead__aside">Use them to refer to us. Please keep the colours and proportions, and leave clear space around them.</p>
+				</div>
+				<ul class="nw-assets">
+					{COMPANY_LIST.map((c) => (
+						<li>
+							<div class="nw-assets__pic"><img src={c.logo.onLight} alt={`${c.name} logo`} width="543" height="102" loading="lazy" decoding="async" /></div>
+							<h3>{c.name}</h3>
+							<p>
+								<a href={c.logo.onLight} download>SVG, light background</a>
+								<a href={c.logo.onDark} download>SVG, dark background</a>
+								<a href={c.logo.schema} download>PNG</a>
+							</p>
+						</li>
+					))}
+				</ul>
+			</div>
+		</div>
+
+		<div class="wp-block-group alignfull nw-tinted nw-band is-layout-flow">
+			<div class="nw-container nw-split">
+				<div><h2>Linking to us</h2><p>For client, partner and supplier pages. You can also <a href="/tools/">add our free tools to your website</a>.</p></div>
+				<div class="nw-codes">
+					<ShareCode id="link-innovations" label={innovations.name} code={linkCode('/', innovations.name)} />
+					<ShareCode id="link-media" label={media.name} code={linkCode(media.href, media.name)} />
+					<ShareCode id="link-printing" label={printing.name} code={linkCode(printing.href, printing.name)} />
+				</div>
+			</div>
+		</div>
+	</div>
+	<script>
+		import '../scripts/tools.ts';
+	</script>
+</BaseLayout>

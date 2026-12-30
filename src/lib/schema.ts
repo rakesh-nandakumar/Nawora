@@ -16,7 +16,6 @@ export type PageSchemaInput = {
 const ORG = `${SITE.url}/#organization`;
 const WEBSITE = `${SITE.url}/#website`;
 const LOGO = `${SITE.url}/#logo`;
-export const FOUNDER = `${SITE.url}/#founder`;
 /** @id of a company's node; the group keeps /#organization. */
 export const companyId = (key: CompanyKey) => `${SITE.url}/#${key}`;
 
@@ -64,18 +63,6 @@ function organization() {
     areaServed: SITE.areaServed.map((name) => ({ '@type': 'Country', name })),
     knowsLanguage: [...SITE.knowsLanguage],
     address: { '@type': 'PostalAddress', addressCountry: SITE.region },
-    founder: { '@id': FOUNDER },
-  };
-}
-
-function founder() {
-  return {
-    '@type': 'Person',
-    '@id': FOUNDER,
-    name: 'Rakesh Nandakumar',
-    jobTitle: 'Founder, Managing Director & CEO',
-    url: `${SITE.url}/about/`,
-    worksFor: { '@id': ORG },
   };
 }
 
@@ -176,7 +163,6 @@ export function buildGraph(input: PageSchemaInput): { '@context': string; '@grap
     '@context': 'https://schema.org',
     '@graph': [
       organization(),
-      founder(),
       ...COMPANY_LIST.map(company),
       website(),
       webPage(input),

@@ -111,7 +111,6 @@
 .group li { display: grid; grid-template-columns: 34rem 1fr; gap: 3rem; align-items: center; padding: 2rem 0; border-bottom: .16rem solid var(--line); line-height: 1.32; }
 .group img { width: 24rem; }
 .group li:first-child img { width: 34rem; }
-.group__lead { margin-top: 3rem !important; }
 
 /* record ---------------------------------------------------------------------- */
 .record__big { font-size: 19rem; line-height: .8; font-weight: 600; letter-spacing: -.07em; margin-left: -1rem !important; }
@@ -159,6 +158,7 @@
 .pack h3 { font-size: 2.6rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; }
 .pack__price { font-size: 5.2rem; line-height: 1; font-weight: 600; letter-spacing: -.05em; margin: 2.2rem 0 2.4rem !important; color: var(--red); }
 .pack__price small { display: block; font-size: 1.9rem; font-weight: 420; letter-spacing: 0; color: var(--mute); margin-top: .9rem; }
+.pack__price small.pack__from { margin-top: 0; margin-bottom: .55rem; font-size: 1.55rem; line-height: 1.2; }
 .pack li { padding: 1rem 0; border-top: .16rem solid #E3E8F0; }
 
 /* photographs, always passing --------------------------------------------------- */
@@ -259,7 +259,6 @@
 .is-compact .group li { grid-template-columns: 23rem 1fr; gap: 2rem; padding: 1rem 0; }
 .is-compact .group img { width: 17rem; }
 .is-compact .group li:first-child img { width: 23rem; }
-.is-compact .group__lead { margin-top: 1.4rem !important; }
 .is-compact .record__big { font-size: 13.5rem; }
 .is-compact .record.copy h2 { font-size: 3.2rem; margin-top: 1.7rem; }
 .is-compact .record__stats { margin-top: 1.8rem !important; gap: 1rem 2rem; }

@@ -1,0 +1,197 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ShareCode from '../../components/tools/ShareCode.astro';
+import ToolWidget from '../../components/tools/ToolWidget.astro';
+import { SITE } from '../../config/site';
+import { APIT, CHECKED, EPF, ETF, rupees, salary } from '../../lib/rates';
+import { companyId } from '../../lib/schema';
+import { TOOLS, TOOLS_PATH, embedCode, linkCode, toolPath, type Tool } from '../../lib/tools';
+import { formatDate, pageId } from '../../lib/urls';
+import '../../styles/tools.css';
+
+export function getStaticPaths() {
+	return TOOLS.map((tool) => ({ params: { slug: tool.slug }, props: { tool } }));
+}
+const { tool } = Astro.props as { tool: Tool };
+const path = toolPath(tool);
+const breadcrumbs = [
+	{ name: 'Home', path: '/' },
+	{ name: 'Free tools', path: TOOLS_PATH },
+	{ name: tool.name, path },
+];
+const extraLd = [
+	{
+		'@type': 'WebApplication',
+		'@id': pageId(path, 'app'),
+		name: tool.name,
+		description: tool.description,
+		url: pageId(path, 'tool'),
+		applicationCategory: tool.category,
+		operatingSystem: 'Any',
+		browserRequirements: 'Requires JavaScript',
+		isAccessibleForFree: true,
+		offers: { '@type': 'Offer', price: '0', priceCurrency: SITE.currency },
+		provider: { '@id': companyId('innovations') },
+	},
+	{
+		'@type': 'FAQPage',
+		'@id': pageId(path, 'faq'),
+		mainEntity: tool.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+	},
+];
+const examples = [100_000, 150_000, 200_000, 250_000, 300_000, 400_000, 500_000, 750_000, 1_000_000].map((pay) => ({ pay, ...salary(pay) }));
+const whole = (n: number) => Math.round(n).toLocaleString('en-US');
+const vatPage = 'https://www.ird.gov.lk/en/type%20of%20taxes/sitepages/value%20added%20tax%20(vat).aspx';
+const half = Math.ceil(tool.faqs.length / 2);
+---
+
+<BaseLayout
+	title={tool.title}
+	description={tool.description}
+	path={path}
+	modified={CHECKED}
+	breadcrumbs={breadcrumbs}
+	extraLd={extraLd}
+	bodyClass="page page-tool"
+>
+	<div class="wp-block-group alignfull nw-dark nw-pagehead">
+		<div class="nw-container nw-pagehead__grid">
+			<div class="nw-pagehead__copy">
+				<nav class="nw-breadcrumbs" aria-label="Breadcrumb">
+					<ol>
+						<li><a href="/">Home</a></li>
+						<li><a href={TOOLS_PATH}>Free tools</a></li>
+						<li><span aria-current="page">{tool.name}</span></li>
+					</ol>
+				</nav>
+				<h1 class="nw-pagehead__title">{tool.h1}</h1>
+				<p class="nw-lead nw-pagehead__lead">{tool.lead}</p>
+			</div>
+		</div>
+	</div>
+
+	<div class="entry-content wp-block-post-content is-layout-flow wp-block-post-content-is-layout-flow">
+		<div class="wp-block-group alignfull nw-tinted nw-band-sm is-layout-flow" id="tool">
+			<div class="nw-container"><div class="nw-toolpage"><ToolWidget tool={tool.key} /></div></div>
+		</div>
+
+		<div class="wp-block-group alignfull nw-band is-layout-flow">
+			<div class="nw-container">
+				<div class="nw-toolpage nw-stack">
+					{tool.key === 'salary' && (
+						<>
+							<h2>Take-home pay by salary, 2026/27</h2>
+							<p>Monthly figures in rupees, when the whole salary counts for EPF.</p>
+							<figure class="wp-block-table">
+								<table>
+									<thead><tr><th>Salary</th><th>EPF 8%</th><th>APIT</th><th>Take-home</th><th>Employer cost</th></tr></thead>
+									<tbody>
+										{examples.map((e) => (
+											<tr><td>{whole(e.pay)}</td><td>{whole(e.epf)}</td><td>{whole(e.tax)}</td><td>{whole(e.net)}</td><td>{whole(e.cost)}</td></tr>
+										))}
+									</tbody>
+								</table>
+							</figure>
+							<h2>APIT tax bands</h2>
+							<figure class="wp-block-table">
+								<table>
+									<thead><tr><th>Monthly pay</th><th>Rate on this part</th><th>Quick sum for the month</th></tr></thead>
+									<tbody>
+										{APIT.bands.map((b, i) => (
+											<tr>
+												<td>{i === 0 ? `Up to ${whole(b.upTo)}` : b.upTo === Infinity ? `Above ${whole(APIT.bands[i - 1].upTo)}` : `${whole(APIT.bands[i - 1].upTo)} to ${whole(b.upTo)}`}</td>
+												<td>{Math.round(b.rate * 100)}%</td>
+												<td>{b.rate ? `${Math.round(b.rate * 100)}% of the pay, less ${whole(b.less)}` : 'No tax'}</td>
+											</tr>
+										))}
+									</tbody>
+								</table>
+							</figure>
+							<p>
+								Sources: the Inland Revenue Department’s <a href={APIT.source} rel="noopener">APIT Tax Table No. 01</a>, the
+								<a href={EPF.source} rel="noopener">EPF Act</a> and the <a href={ETF.source} rel="noopener">ETF Act</a>. The tax table was issued
+								for 2025/26 and is the latest one published. Checked on {formatDate(CHECKED)}.
+							</p>
+							<p>Budget 2027 proposes a higher tax-free limit and new bands from 1 April 2027. We will update the calculator when the new tables are issued.</p>
+						</>
+					)}
+					{tool.key === 'vat' && (
+						<>
+							<h2>How VAT is worked out</h2>
+							<figure class="wp-block-table">
+								<table>
+									<thead><tr><th>You have</th><th>Formula</th><th>Example</th></tr></thead>
+									<tbody>
+										<tr><td>A price before VAT</td><td>VAT = price × 0.18</td><td>{rupees(10_000)} has {rupees(1_800)} of VAT, so the total is {rupees(11_800)}</td></tr>
+										<tr><td>A total with VAT</td><td>Price = total ÷ 1.18</td><td>{rupees(11_800)} is {rupees(10_000)} before VAT and {rupees(1_800)} of VAT</td></tr>
+									</tbody>
+								</table>
+							</figure>
+							<p>Source: the Inland Revenue Department’s <a href={vatPage} rel="noopener">VAT page</a>. Checked on {formatDate(CHECKED)}.</p>
+						</>
+					)}
+					{tool.key === 'whatsapp' && (
+						<>
+							<h2>Where to use it</h2>
+							<ul>
+								<li><strong>Website:</strong> put the link on a “WhatsApp us” button.</li>
+								<li><strong>Social media:</strong> add the link to your Facebook page or Instagram bio.</li>
+								<li><strong>Shop counter, menu or packaging:</strong> print the QR code with a line such as “Scan to order on WhatsApp”.</li>
+								<li><strong>Business card:</strong> a QR code saves people from typing the number.</li>
+							</ul>
+							<p>A ready-made message tells you where the chat came from. Make one link for each place, such as “Hello, I saw your shop sign”.</p>
+						</>
+					)}
+				</div>
+			</div>
+		</div>
+
+		<div class="wp-block-group alignfull nw-tinted nw-band is-layout-flow">
+			<div class="nw-container">
+				<div class="nw-sechead"><div class="nw-sechead__main"><h2>Questions</h2></div></div>
+				<div class="nw-faqlist">
+					{[tool.faqs.slice(0, half), tool.faqs.slice(half)].map((col, c) => (
+						<div class="nw-faqlist__col">
+							{col.map((f, i) => (
+								<details class="nw-faq" open={c === 0 && i === 0}>
+									<summary><h3 class="nw-faq__q">{f.q}</h3><span class="nw-faq__sign" aria-hidden="true"></span></summary>
+									<div class="nw-faq__a"><p>{f.a}</p></div>
+								</details>
+							))}
+						</div>
+					))}
+				</div>
+			</div>
+		</div>
+
+		<div class="wp-block-group alignfull nw-band is-layout-flow" id="share">
+			<div class="nw-container">
+				<div class="nw-toolpage">
+					<h2>Use this tool on your website</h2>
+					<p>It is free for any website, blog or intranet. Link to this page, or paste the tool into yours.</p>
+					<div class="nw-codes">
+						<ShareCode id="code-link" label="Link to this page" code={linkCode(path, tool.name)} />
+						<ShareCode id="code-embed" label="Show the tool on your page" code={embedCode(tool)} rows={5} />
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="wp-block-group alignfull nw-tinted nw-band is-layout-flow">
+			<div class="nw-container">
+				<div class="nw-sechead"><div class="nw-sechead__main"><h2>Related</h2></div></div>
+				<div class="nw-hairgrid nw-hairgrid--3">
+					{[...tool.related, ...TOOLS.filter((t) => t !== tool).map((t) => ({ href: toolPath(t), title: t.name, text: t.card }))].map((r) => (
+						<a class="nw-card nw-card--link" href={r.href}>
+							<h3 class="nw-row__title">{r.title}</h3>
+							<p class="nw-card__body">{r.text}</p>
+						</a>
+					))}
+				</div>
+			</div>
+		</div>
+	</div>
+	<script>
+		import '../../scripts/tools.ts';
+	</script>
+</BaseLayout>

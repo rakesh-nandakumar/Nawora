@@ -28,3 +28,6 @@ scripts/pitch/.build/
 
 # hero video render cache (scripts/hero-video)
 scripts/hero-video/.build/
+
+# outreach plan and contacts: private, and this repository is public
+backlinks/

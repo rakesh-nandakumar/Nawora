@@ -231,6 +231,21 @@ BLENDER=/path/to/blender FFMPEG=/path/to/ffmpeg node scripts/deck-film/render.mj
 
 Leave out the names to make all of them. Finished frames in the work folder are reused, so empty that film's frames after changing its scene.
 
+## Free tools and press page
+
+Pages made for other websites to link to.
+
+| Address | What it is |
+| --- | --- |
+| `/tools/` | The list of tools: salary (APIT, EPF, ETF), VAT, and WhatsApp link with QR code |
+| `/embed/<tool>/` | The bare tool, for an iframe on another website. `noindex`, and the only path `vercel.json` lets others frame |
+| `/press/` | Facts, descriptions, logo files and link code |
+
+- **When tax or VAT rates change:** edit `src/lib/rates.ts`, including `CHECKED` and `period`, change the year and any figures in `src/lib/tools.ts` and `src/pages/tools/[slug].astro`, then run `npm run test:rates`. Budget 2027 proposes new income tax bands from 1 April 2027.
+- **To add a tool:** add it to `src/lib/tools.ts` and draw it in `src/components/tools/ToolWidget.astro`.
+- **Old addresses:** `vercel.json` sends every page in the ants.lk sitemap to its new page. It takes effect when `ants.lk` and `www.ants.lk` are added to the Vercel project.
+- **Outreach plan and tracker:** `backlinks/`, on this computer only (not in git).
+
 ## Editing content
 
 Each page is one file in `src/content/`: `pages/about.html` is `/about/`. A few settings sit at the top, and the body is HTML with short tags such as `<nw-card>` and `<nw-faq>`. The guide is [src/content/README.md](src/content/README.md).
@@ -253,6 +268,6 @@ Each page is one file in `src/content/`: `pages/about.html` is `/about/`. A few 
 
 To do once `nawora.lk` is connected in Vercel:
 
-1. Add `nawora.lk` and `www.nawora.lk`, make `nawora.lk` the primary domain, and set `nawora.rakeshn.com` to redirect (301) to it.
+1. Add `nawora.lk` and `www.nawora.lk`, make `nawora.lk` the primary domain, and set the current preview domain to redirect (301) to it.
 2. Fill `verification.google`, `verification.bing` and `analytics.ga4` in `src/config/site.ts`, then submit `https://nawora.lk/sitemap-index.xml` in Search Console and Bing Webmaster Tools.
 3. Run `npm run build && npm run indexnow` to tell Bing about every page.

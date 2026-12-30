@@ -8,6 +8,7 @@ import { SITE } from '../../config/site';
 import { companyForPath } from '../../config/companies';
 import { brand } from '../../lib/brand';
 import { ogSlug } from '../../lib/urls';
+import { TOOLS, TOOLS_PATH, toolPath } from '../../lib/tools';
 import { APPLY_PATH, CAREERS_PATH, VACANCIES_PATH, openVacancies, vacancyPath } from '../../lib/careers';
 
 export async function getStaticPaths() {
@@ -23,12 +24,17 @@ export async function getStaticPaths() {
     { path: APPLY_PATH, title: `Apply for a role at ${SITE.name}` },
     ...roles.map((v) => ({ path: vacancyPath(v), title: `We're hiring: ${v.data.title}` })),
   ];
+  const extras = [
+    { path: '/press/', title: `Press and brand assets: ${SITE.name}` },
+    { path: TOOLS_PATH, title: 'Free business tools for Sri Lanka' },
+    ...TOOLS.map((t) => ({ path: toolPath(t), title: t.h1 })),
+  ];
   return [
     ...[...pages, ...posts, ...solutions].map((entry) => ({
       params: { slug: ogSlug(entry.data.path) },
       props: { title: brand(entry.data.title, entry.data.path), pagePath: entry.data.path },
     })),
-    ...careers.map((c) => ({
+    ...[...careers, ...extras].map((c) => ({
       params: { slug: ogSlug(c.path) },
       props: { title: c.title, pagePath: c.path },
     })),

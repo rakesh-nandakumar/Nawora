@@ -1,0 +1,32 @@
+---
+/** A tool on its own, for an <iframe> on another website. vercel.json lets only /embed/ be framed. */
+import '../../styles/fonts.css';
+import '../../styles/theme.css';
+import '../../styles/design.css';
+import '../../styles/tools.css';
+import ToolWidget from '../../components/tools/ToolWidget.astro';
+import { TOOLS, toolPath, type Tool } from '../../lib/tools';
+import { absolute } from '../../lib/urls';
+
+export function getStaticPaths() {
+	return TOOLS.map((tool) => ({ params: { slug: tool.slug }, props: { tool } }));
+}
+const { tool } = Astro.props as { tool: Tool };
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{tool.name}</title>
+		<meta name="robots" content="noindex, follow" />
+		<link rel="canonical" href={absolute(toolPath(tool))} />
+	</head>
+	<body class="nw-embed">
+		<ToolWidget tool={tool.key} />
+		<script>
+			import '../../scripts/tools.ts';
+		</script>
+	</body>
+</html>

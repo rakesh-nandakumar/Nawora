@@ -1,0 +1,16 @@
+---
+/** A piece of HTML with a copy button. */
+export interface Props {
+	id: string;
+	label: string;
+	code: string;
+	rows?: number;
+}
+const { id, label, code, rows = 2 } = Astro.props;
+---
+
+<div class="nw-code">
+	<label for={id}>{label}</label>
+	<textarea class="nw-textarea" id={id} rows={rows} readonly spellcheck="false">{code}</textarea>
+	<button class="nw-btn nw-btn--ink" type="button" data-copy={`#${id}`}>Copy code</button>
+</div>

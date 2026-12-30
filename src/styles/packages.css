@@ -42,6 +42,7 @@
 .nw-pkg__name { margin: 8px 0 0; font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.02em; }
 .nw-pkg__summary { margin: 8px 0 0; font-size: var(--nw-sm); line-height: 1.55; color: var(--nw-text-body); }
 .nw-pkg__price { margin: 20px 0 0; line-height: 1.2; color: var(--nw-text); }
+.nw-pkg__from { font-size: var(--nw-sm); color: var(--nw-text-mute); }
 .nw-pkg__price strong { font-size: 2.125rem; font-weight: 700; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
 .nw-pkg__cur,
 .nw-pkg__per { font-size: var(--nw-sm); color: var(--nw-text-mute); }

@@ -82,8 +82,8 @@ export const COMPANIES: Record<CompanyKey, Company> = {
     socials: {
       linkedin: 'https://www.linkedin.com/company/nawora-innovations/',
       facebook: 'https://www.facebook.com/share/1Hsy37zMb4/',
-      instagram: 'https://www.instagram.com/nawora.innovations?dmpr=dmVmMXdieXNub3A3',
-      tiktok: 'https://www.tiktok.com/@nawora.innovation?_r=1&_t=ZS-9CTFhv7p2bH',
+      instagram: 'https://www.instagram.com/nawora.innovations/',
+      tiktok: 'https://www.tiktok.com/@nawora.innovation',
     },
     logo: logo('nawora'),
   },
@@ -143,7 +143,7 @@ const MEDIA_PATHS = [
 const PRINTING_PATHS = ['/services/printing/', '/digital-offset-printing/', '/digital-printing/', '/wedding-invitation/', '/printing-services/'];
 /** Pages about the whole business. A trailing * covers everything below that path. */
 const GROUP_PATHS = [
-  '/', '/about/', '/contacts/', '/services/', '/industries/', '/company-profile/', '/quality-policy/', '/404/',
+  '/', '/about/', '/contacts/', '/services/', '/industries/', '/company-profile/', '/press/', '/quality-policy/', '/404/',
   '/privacy-policy/', '/terms/', '/cookie-policy/', '/careers/*', '/blog/*', '/category/*',
 ];
 

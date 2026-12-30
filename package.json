@@ -15,6 +15,7 @@
     "prepare:assets": "node scripts/prepare-assets.mjs",
     "fetch:missing": "node scripts/fetch-missing.mjs",
     "fetch:images": "node scripts/fetch-images.mjs",
+    "test:rates": "node scripts/test-rates.mjs",
     "audit:seo": "node scripts/seo-audit.mjs",
     "diff:visual": "node scripts/visual-diff.mjs",
     "test:interactions": "node scripts/interactions.mjs",
@@ -29,6 +30,7 @@
     "@astrojs/sitemap": "^3.7.8",
     "@astrojs/vercel": "^12.0.2",
     "astro": "^7.5.2",
+    "qrcode-generator": "^2.0.4",
     "satori": "^0.67.1",
     "yaml": "^2.9.1"
   },

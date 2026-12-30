@@ -3,8 +3,18 @@
   "trailingSlash": true,
   "redirects": [
     { "source": "/:path*", "has": [{ "type": "host", "value": "www.nawora.lk" }], "destination": "https://nawora.lk/:path*", "statusCode": 301},
+    { "source": "/:path*", "has": [{ "type": "host", "value": "ants.lk" }], "destination": "https://nawora.lk/:path*", "statusCode": 301},
+    { "source": "/:path*", "has": [{ "type": "host", "value": "www.ants.lk" }], "destination": "https://nawora.lk/:path*", "statusCode": 301},
     { "source": "/case-studies/", "destination": "/services/web-design-sri-lanka/", "statusCode": 301},
     { "source": "/portfolio/", "destination": "/services/web-design-sri-lanka/", "statusCode": 301},
+    { "source": "/portfolio/logistics-management-system-sri-lanka-logibubble-case-study/", "destination": "/solutions/logistics-management/", "statusCode": 301},
+    { "source": "/portfolio/membership-operations-with-comprehensive-digital-management-and-automated-payment-processing/", "destination": "/solutions/membership-management/", "statusCode": 301},
+    { "source": "/portfolio/multi-channel-customer-management-with-comprehensive-crm-integration-and-automated-communication/", "destination": "/solutions/nawora-crm/", "statusCode": 301},
+    { "source": "/portfolio/salon-erp-system-sri-lanka-case-study-salon-liyo/", "destination": "/salon-spa-billing-system-sri-lanka/", "statusCode": 301},
+    { "source": "/portfolio/colombo-international-book-fair-ticketing-system/", "destination": "/services/software-development/", "statusCode": 301},
+    { "source": "/portfolio/:slug/", "destination": "/services/web-design-sri-lanka/", "statusCode": 301},
+    { "source": "/company-website-cost-in-sri-lanka/", "destination": "/company-website-cost-in-sri-lanka-2026/", "statusCode": 301},
+    { "source": "/ecommerce-website-cost-in-sri-lanka/", "destination": "/ecommerce-website-cost-in-sri-lanka-2026-nawora-answer-hub/", "statusCode": 301},
     { "source": "/awards-and-recognition/", "destination": "/about/", "statusCode": 301},
     { "source": "/services/pay-per-click/", "destination": "/services/digital-marketing/", "statusCode": 301},
     { "source": "/services/shopify-development/", "destination": "/services/ecommerce-development/", "statusCode": 301},
@@ -43,16 +53,30 @@
           "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
         },
         {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        }
+      ]
+    },
+    {
+      "source": "/((?!embed/).*)",
+      "headers": [
+        {
           "key": "X-Frame-Options",
           "value": "SAMEORIGIN"
         },
         {
-          "key": "Strict-Transport-Security",
-          "value": "max-age=63072000; includeSubDomains; preload"
-        },
-        {
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com https://*.google.com https://*.googleapis.com https://*.gstatic.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+        }
+      ]
+    },
+    {
+      "source": "/embed/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com https://*.google.com https://*.googleapis.com https://*.gstatic.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors *"
         }
       ]
     },

@@ -1,0 +1,92 @@
+---
+/** The tool itself, used on its page and in its embed. Results are drawn at build time, then kept up to date by scripts/tools.ts. */
+import { APIT, VAT, rupees, salary, vat } from '../../lib/rates';
+import type { ToolKey } from '../../lib/tools';
+
+export interface Props {
+	tool: ToolKey;
+}
+const { tool } = Astro.props;
+const s = salary(200_000);
+const v = vat(10_000, 'add');
+---
+
+{tool === 'salary' && (
+	<form class="nw-tool" data-tool="salary" novalidate>
+		<div class="nw-tool__fields">
+			<div class="nw-field">
+				<label for="t_pay">Monthly salary that counts for EPF (Rs.)</label>
+				<input class="nw-input" id="t_pay" name="pay" inputmode="decimal" autocomplete="off" value="200,000" />
+			</div>
+			<div class="nw-field">
+				<label for="t_other">Other monthly pay, without EPF (Rs.)</label>
+				<input class="nw-input" id="t_other" name="other" inputmode="decimal" autocomplete="off" value="0" />
+			</div>
+		</div>
+		<div class="nw-tool__result" aria-live="polite">
+			<p class="nw-tool__main"><span>Take-home pay a month</span><strong data-out="net">{rupees(s.net)}</strong></p>
+			<dl>
+				<div><dt>Gross pay</dt><dd data-out="gross">{rupees(s.gross)}</dd></div>
+				<div><dt>EPF, employee (8%)</dt><dd data-out="epf">{rupees(s.epf)}</dd></div>
+				<div><dt>APIT tax</dt><dd data-out="tax">{rupees(s.tax)}</dd></div>
+				<div><dt>EPF, employer (12%)</dt><dd data-out="employerEpf">{rupees(s.employerEpf)}</dd></div>
+				<div><dt>ETF, employer (3%)</dt><dd data-out="etf">{rupees(s.etf)}</dd></div>
+				<div><dt>Total cost to the employer</dt><dd data-out="cost">{rupees(s.cost)}</dd></div>
+			</dl>
+		</div>
+		<p class="nw-tool__note">{APIT.period}. For regular monthly pay from one main job. A guide, not tax advice.</p>
+	</form>
+)}
+
+{tool === 'vat' && (
+	<form class="nw-tool" data-tool="vat" novalidate>
+		<div class="nw-tool__fields">
+			<div class="nw-field">
+				<label for="t_amount">Amount (Rs.)</label>
+				<input class="nw-input" id="t_amount" name="amount" inputmode="decimal" autocomplete="off" value="10,000" />
+			</div>
+			<fieldset class="nw-tool__choice">
+				<legend>This amount is</legend>
+				<label><input type="radio" name="mode" value="add" checked /> <span>before VAT</span></label>
+				<label><input type="radio" name="mode" value="remove" /> <span>with VAT</span></label>
+			</fieldset>
+		</div>
+		<div class="nw-tool__result" aria-live="polite">
+			<p class="nw-tool__main"><span>VAT ({VAT.rate * 100}%)</span><strong data-out="vat">{rupees(v.vat)}</strong></p>
+			<dl>
+				<div><dt>Before VAT</dt><dd data-out="before">{rupees(v.before)}</dd></div>
+				<div><dt>Total with VAT</dt><dd data-out="total">{rupees(v.total)}</dd></div>
+			</dl>
+		</div>
+		<p class="nw-tool__note">Standard rate of {VAT.rate * 100}%. Some goods and services are exempt or zero-rated.</p>
+	</form>
+)}
+
+{tool === 'whatsapp' && (
+	<form class="nw-tool" data-tool="whatsapp" novalidate>
+		<div class="nw-tool__fields">
+			<div class="nw-field">
+				<label for="t_phone">WhatsApp number</label>
+				<input class="nw-input" id="t_phone" name="phone" type="tel" autocomplete="off" placeholder="077 123 4567" aria-describedby="t_phone_help" />
+				<small id="t_phone_help" data-help>Outside Sri Lanka, start with + and the country code.</small>
+			</div>
+			<div class="nw-field">
+				<label for="t_message">Message people send you (optional)</label>
+				<textarea class="nw-textarea" id="t_message" name="message" rows="3" maxlength="300" placeholder="Hello, I would like to know more about…"></textarea>
+			</div>
+		</div>
+		<div class="nw-tool__result nw-tool__result--qr">
+			<div class="nw-tool__qr" data-qr><span>Your QR code appears here</span></div>
+			<div class="nw-tool__link">
+				<label for="t_link">Your link</label>
+				<input class="nw-input" id="t_link" readonly placeholder="https://wa.me/…" />
+				<div class="nw-tool__buttons">
+					<button class="nw-btn nw-btn--primary" type="button" data-copy="#t_link" disabled>Copy link</button>
+					<button class="nw-btn nw-btn--outline" type="button" data-save="svg" disabled>QR as SVG</button>
+					<button class="nw-btn nw-btn--outline" type="button" data-save="png" disabled>QR as PNG</button>
+				</div>
+			</div>
+		</div>
+		<p class="nw-tool__note">Made in your browser. The number and message are not sent to us.</p>
+	</form>
+)}

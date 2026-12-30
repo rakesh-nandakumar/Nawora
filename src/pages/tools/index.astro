@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { TOOLS, TOOLS_PATH, toolPath } from '../../lib/tools';
+import { absolute, pageId } from '../../lib/urls';
+
+const extraLd = [
+	{
+		'@type': 'ItemList',
+		'@id': pageId(TOOLS_PATH, 'list'),
+		itemListElement: TOOLS.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: absolute(toolPath(t)) })),
+	},
+];
+---
+
+<BaseLayout
+	title="Free Business Tools for Sri Lanka | Nawora"
+	description="Free online tools for Sri Lankan businesses: a salary, APIT and EPF calculator, a VAT calculator, and a WhatsApp link and QR code generator. No sign-up."
+	path={TOOLS_PATH}
+	breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Free tools', path: TOOLS_PATH }]}
+	extraLd={extraLd}
+	bodyClass="page page-tools"
+>
+	<div class="wp-block-group alignfull nw-dark nw-pagehead">
+		<div class="nw-container nw-pagehead__grid">
+			<div class="nw-pagehead__copy">
+				<nav class="nw-breadcrumbs" aria-label="Breadcrumb">
+					<ol><li><a href="/">Home</a></li><li><span aria-current="page">Free tools</span></li></ol>
+				</nav>
+				<h1 class="nw-pagehead__title">Free business tools for Sri Lanka</h1>
+				<p class="nw-lead nw-pagehead__lead">Quick answers for payroll, pricing and customer contact. No sign-up, and free to use on your own website.</p>
+			</div>
+		</div>
+	</div>
+	<div class="entry-content wp-block-post-content is-layout-flow wp-block-post-content-is-layout-flow">
+		<div class="wp-block-group alignfull nw-tinted nw-band is-layout-flow">
+			<div class="nw-container">
+				<div class="nw-hairgrid nw-hairgrid--3">
+					{TOOLS.map((t) => (
+						<a class="nw-card nw-card--link" href={toolPath(t)}>
+							<h2 class="nw-row__title" style="font-size:var(--nw-h3)">{t.name}</h2>
+							<p class="nw-card__body">{t.card}</p>
+							<span class="nw-card__cta">Open the tool →</span>
+						</a>
+					))}
+				</div>
+			</div>
+		</div>
+	</div>
+</BaseLayout>

@@ -19,6 +19,7 @@ export const primaryNav: Array<NavGroup | NavLink> = [
       { label: 'Group structure', href: '/about/#structure' },
       { label: 'Quality', href: '/quality-policy/' },
       { label: 'Company profile', href: '/company-profile/' },
+      { label: 'Press & brand assets', href: '/press/' },
       { label: 'Industries we serve', href: '/industries/' },
       { label: 'Careers', href: '/careers/' },
       { label: 'Open vacancies', href: '/careers/vacancies/' },
@@ -37,6 +38,7 @@ export const primaryNav: Array<NavGroup | NavLink> = [
       { label: 'Nawora Logistics Management', href: '/solutions/logistics-management/' },
       { label: 'Nawora Membership Management', href: '/solutions/membership-management/' },
       { label: 'Custom enterprise platforms', href: '/services/software-development/' },
+      { label: 'Free business tools', href: '/tools/' },
     ],
   },
   {
@@ -95,6 +97,7 @@ export const footerNav: Array<{ title: string; links: NavLink[] }> = [
       { label: 'Group structure', href: '/about/#structure' },
       { label: 'Quality', href: '/quality-policy/' },
       { label: 'Company profile', href: '/company-profile/' },
+      { label: 'Press & brand assets', href: '/press/' },
       { label: 'Industries we serve', href: '/industries/' },
       { label: 'Careers', href: '/careers/' },
       { label: 'Blogs', href: '/blog/' },
@@ -116,6 +119,7 @@ export const footerNav: Array<{ title: string; links: NavLink[] }> = [
       { label: 'Nawora Logistics Management', href: '/solutions/logistics-management/' },
       { label: 'Nawora Membership Management', href: '/solutions/membership-management/' },
       { label: 'Training & consultancy', href: '/services/corporate-training/' },
+      { label: 'Free business tools', href: '/tools/' },
     ],
   },
   {

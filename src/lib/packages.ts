@@ -14,7 +14,7 @@ const waIcon =
   '<svg class="nw-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
 const list = (items: string[]) => `<ul class="nw-pkg__list" role="list">${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
 const price = (n: number) =>
-  `<span class="nw-pkg__cur">${SITE.currency}</span> <strong>${n.toLocaleString('en-US')}</strong> <span class="nw-pkg__per">per month</span>`;
+  `<span class="nw-pkg__from">Starting from</span> <span class="nw-pkg__cur">${SITE.currency}</span> <strong>${n.toLocaleString('en-US')}</strong> <span class="nw-pkg__per">per month</span>`;
 
 /** The package cards and the custom panel, for {{MARKETING_PACKAGES}}. */
 function cards(): string {

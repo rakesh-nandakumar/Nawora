@@ -125,7 +125,7 @@ const reel = [
 			{MARKETING_PACKAGES.map((p) => (
 				<li class="pack" data-in>
 					<h3>{p.name}</h3>
-					<p class="pack__price">{p.monthly.toLocaleString('en-US')}<small>LKR a month</small></p>
+					<p class="pack__price"><small class="pack__from">Starting from</small>{p.monthly.toLocaleString('en-US')}<small>LKR a month</small></p>
 					<ul role="list">
 						{p.includes.slice(0, 5).map((x) => <li>{x}</li>)}
 					</ul>
