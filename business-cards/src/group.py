@@ -1,6 +1,6 @@
 """Skyline, group edition: the marks of the three companies built as three districts of one city.
 
-Front: the original dark side of Skyline, in black.   Back: light, with the three companies, their services, their buildings and the contact QR.
+Front: the original dark side of Skyline, in black, with a small contact QR.   Back: light, one column for each company with its logo, services and building.
 """
 import functools, math, re
 import qrcode
@@ -11,12 +11,9 @@ NAME, TITLE, TEL, MAIL, WEB = (ME[k] for k in ('name', 'title', 'phone', 'email'
 FIRST, LAST = NAME.split(' ', 1)
 GROUP = 'Nawora Group of Companies'
 COMPANIES = [
-    ('nawora-logo', 'red',
-     ['Websites & online stores', 'Custom software & apps', 'ERP, CRM, HRM & POS', 'AI & data analytics', 'Cybersecurity', 'IT support & training']),
-    ('nawora-media-logo', 'mred',
-     ['Social media & ads', 'Digital marketing', 'Search optimisation (SEO)', 'Branding & design', 'Video & podcasts', 'Monthly packages']),
-    ('nawora-printing-logo', 'red',
-     ['Business cards & stationery', 'Signage, flex & stickers', 'Packaging & boxes', 'Brochures & flyers', 'Wedding cards', 'Business documents']),
+    ('nawora-logo', 'red', ['Websites & online stores', 'Custom software & apps', 'ERP, CRM, HRM & POS', 'AI & data analytics', 'Cybersecurity', 'IT support', 'Corporate training']),
+    ('nawora-media-logo', 'mred', ['Social media & ads', 'Digital marketing', 'Search engines (SEO)', 'AI optimisation', 'Branding & design', 'Video & podcasts', 'Monthly packages']),
+    ('nawora-printing-logo', 'red', ['Business cards', 'Stationery & documents', 'Signage & flex', 'Stickers & labels', 'Packaging & boxes', 'Brochures & flyers', 'Wedding cards']),
 ]
 
 
@@ -172,7 +169,8 @@ def solid(H):
 
 # ------------------------------------------------------------------ the QR: a contact card, so it works with no internet
 def vcard():
-    return '\n'.join(['BEGIN:VCARD', 'VERSION:3.0', f'N:{LAST};{FIRST}', f'FN:{NAME}', f'ORG:{GROUP}', f'TITLE:{TITLE}', f"TEL:{TEL.replace(' ', '')}", f'EMAIL:{MAIL}', 'END:VCARD'])
+    """Kept short on purpose: fewer, larger squares, so the small code still scans."""
+    return '\n'.join(['BEGIN:VCARD', 'VERSION:3.0', f'N:{LAST};{FIRST}', f'FN:{NAME}', 'ORG:Nawora Group', f"TEL:{TEL.replace(' ', '')}", f'EMAIL:{MAIL}', 'END:VCARD'])
 
 
 def qr(f, x0, y0, S, dark='jet', light='paper', red='red'):
@@ -200,22 +198,25 @@ def front():
     F.text(FIRST, 7, 14, 16.5, **k); F.text(LAST, 7, 20.6, 16.5, **k)
     F.text(TITLE, 7, 26.4, 7.6, col='stone', wght=500)
     F.text(GROUP, 7, 37.2, 7, col='paper', wght=680); stack(F, [TEL, MAIL, WEB], 7, 40.9, 3.7, pt=7, col='stone', wght=480)
+    t, m = 14.6, 1.05; x, y = 85 - t, 50 - t                       # small white code in the empty corner
+    for i in range(-12, 24):                                        # grid dots the code would cut in half
+        for j in range(-12, 24):
+            u, v = 68.4 + (i - j) * .866 * 3.5, 12.5 + (i + j) * .5 * 3.5
+            if x - 1 < u < x + t + 1 and y - .7 < v < y + t + .7: F.path(tf(circ(0, 0, 1), .85, u, v, 0, .55), 'jet')
+    F.path(rr(x + t / 2, y + t / 2, t / 2, 1.0), 'white'); qr(F, x + m, y + m, t - 2 * m, dark='jet', light='white')
     return F
 
 
 def back():
-    B = Face('stone', .8); H = 3.4
-    c = City(B, 1.48, 15.0, 35.4, sun=(.44, .14), **DAY); q = 7.25
+    B = Face('stone', .8); H = 3.9; pitch, s_ = 27.2, 1.68
+    c = City(B, s_, 6 + 6.062 * s_, 40.5, sun=(.44, .14), **DAY); q = pitch / (2 * .866 * s_)
     for i, (n_, h) in enumerate((('nawora-symbol', rise(H)), ('nawora-media-symbol', rise(H)), ('nawora-printing-symbol', solid(H)))): c.add(n_, i * q, -i * q, h)
     c.shadows(mix('stone', 'graphite', .20))
-    c.ground(-50, 70, -50, 70, mix('stone', 'graphite', .38), .085, size=lambda X, Y: max(0, min(1, (Y - 30) / 6)), clear=[(64, 28, 87, 53), (4.5, 49, 38, 53)]); c.build(gloss=True)
-    for k, (logo, acc, services) in enumerate(COMPANIES):
-        x = 6 + k * 26.9
-        B.brand(logo, x, 6, 23.6, 'jet', sub='jet', acc=acc)
-        for i, t in enumerate(services): B.text(t, x, 14.9 + i * 2.64, 6.2, col='jet', wght=520, wdth=91)
-    B.text('Behind every better business.', 6, 51.7, 6.2, col='jet', wght=520)
-    qr(B, 84 - 17.6, 31.6, 17.6, light='stone')
-    B.text('Scan to save my contact', 75.2, 51.7, 5.3, col='jet', wght=560, a='c')
+    c.ground(-50, 70, -50, 70, mix('stone', 'graphite', .38), .085, size=lambda X, Y: max(0, min(1, (Y - 37.5) / 5))); c.build(gloss=True)
+    for k, (logo, acc, services) in enumerate(COMPANIES):            # each company: its logo, its services, its building
+        x = 6 + k * pitch
+        B.brand(logo, x, 5.4, 23.6, 'jet', sub='jet', acc=acc)
+        for i, t in enumerate(services): B.text(t, x, 15.2 + i * 3.38, 7.2, col='jet', wght=600, wdth=82)
     return B
 
 
