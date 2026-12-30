@@ -37,19 +37,21 @@ if '--prompts' in sys.argv: sys.exit()
 from diffusers import AutoencoderKLWan, WanTransformer3DModel
 vae = AutoencoderKLWan.from_pretrained(model, subfolder='vae', torch_dtype=BF).to(dev).eval()
 mean = torch.tensor(vae.config.latents_mean).view(1, -1, 1, 1, 1); std = torch.tensor(vae.config.latents_std).view(1, -1, 1, 1, 1)
+for m in vae.modules():   # more than twice as quick on a CPU
+    if isinstance(m, torch.nn.Conv3d): m.weight.data = m.weight.data.contiguous(memory_format=torch.channels_last_3d)
+    if isinstance(m, torch.nn.Conv2d): m.weight.data = m.weight.data.contiguous(memory_format=torch.channels_last)
 net = WanTransformer3DModel.from_pretrained(model, subfolder='transformer', torch_dtype=BF).to(dev).eval()
-tiny = None
-if os.environ.get('TAEHV'):   # optional small decoder (madebyollin/taehv, MIT): much quicker, slightly softer
-    sys.path.insert(0, os.path.dirname(os.environ['TAEHV'])); from taehv import TAEHV
-    tiny = TAEHV(os.environ['TAEHV']).to(BF).eval()
 STEPS = [1000, 757, 522]
+log = lambda *a: print(time.strftime('%H:%M:%S'), *a, flush=True)
+log('models loaded')
 
-@torch.no_grad()
+@torch.inference_mode()
 def make(n):
     t0 = time.time()
     img = Image.open(f'{stills}/{n}.png').convert('RGB').resize((W, H), Image.LANCZOS)
     x = torch.from_numpy(np.array(img)).float().permute(2, 0, 1)[None, :, None] / 127.5 - 1
     cond = (vae.encode(x.to(dev, BF)).latent_dist.mode().float().cpu() - mean) / std
+    log(n, 'first frame encoded')
     g = torch.Generator().manual_seed(seed + zlib.crc32(n.encode()) % 1000)
     shape = (1, vae.config.z_dim, (F - 1) // 4 + 1, H // 16, W // 16)
     mask = torch.ones(1, 1, *shape[2:]); mask[:, :, 0] = 0
@@ -58,16 +60,13 @@ def make(n):
         inp = (1 - mask) * cond + mask * lat
         ts = (mask[0, 0, :, ::2, ::2] * t).flatten()[None]
         v = net(hidden_states=inp.to(dev, BF), timestep=ts.to(dev), encoder_hidden_states=emb, return_dict=False)[0].float().cpu()
-        x0 = inp - t / 1000 * v
+        x0 = inp - t / 1000 * v; log(n, 'step', i + 1)
         if i + 1 < len(STEPS):
             s = STEPS[i + 1] / 1000
             lat = (1 - s) * x0 + s * torch.randn(shape, generator=g)
     x0 = (1 - mask) * cond + mask * x0
     t1 = time.time()
-    if tiny is not None:
-        vid = tiny.decode_video(x0.transpose(1, 2).to(BF), parallel=False, show_progress_bar=False)[0].float()
-    else:
-        vid = (vae.decode((x0 * std + mean).to(dev, BF), return_dict=False)[0][0].float().cpu().transpose(0, 1) / 2 + .5)
+    vid = vae.decode((x0 * std + mean).to(dev, BF), return_dict=False)[0][0].float().cpu().transpose(0, 1) / 2 + .5
     fr = (vid.clamp(0, 1) * 255).round().byte().permute(0, 2, 3, 1).contiguous().numpy()
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', '24', '-i', '-',
                           '-c:v', 'libx264', '-crf', '8', '-preset', 'fast', '-pix_fmt', 'yuv420p', f'{out}/{n}.mp4'], stdin=subprocess.PIPE)
