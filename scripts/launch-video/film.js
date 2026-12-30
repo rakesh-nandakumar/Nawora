@@ -4,12 +4,12 @@ import { lin, model, add, mul, sub, norm, cross, len } from './engine.js';
 import { word, halftone, draw, measure, letters } from './type.js';
 export const SLOW = 7 / 6, BEAT = 0.4, BAR = 1.6;
 // where each scene starts, in bars
-const AT = { screen: 0, dot: 1, fall: 3, splash: 4, name: 6, island: 9, launch: 11, wall: 14, phone: 16, tunnel: 19, media: 23, ink: 26, plates: 27, jobs: 28, trio: 30, gallery: 32, finale: 35, end: 40 };
+const AT = { screen: 0, dot: 1, fall: 3, splash: 4, name: 6, island: 9, launch: 11, wall: 14, phone: 16, tunnel: 19, media: 23, ink: 26, plates: 27, jobs: 28, trio: 30, gallery: 32, finale: 35, wish: 40, end: 44 };
 const END0 = AT.end * BAR; export const END = END0 * SLOW;
 const B = (bar, beat = 0) => bar * BAR + beat * BEAT;
 
 const RED = lin('#E1251B'), PAPER = lin('#F5F2ED'), WHITE = [0.86, 0.85, 0.83], INK = [0.011, 0.011, 0.013], DEEP = lin('#8B0D1A');
-const CY = lin('#00A6E0'), MG = lin('#E4127C'), YE = lin('#FFD500'), K0 = [0.02, 0.02, 0.022];
+const CY = lin('#00A6E0'), MG = lin('#E4127C'), YE = lin('#FFD500'), K0 = [0.02, 0.02, 0.022], GOLD = lin('#FF9A2E');
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, mixv = (a, b, k) => a.map((v, i) => mix(v, b[i], k));
 const seg = (t, a, b) => clamp((t - a) / (b - a)), sm = (t, a = 0, b = 1) => { const k = seg(t, a, b); return k * k * (3 - 2 * k); };
 const outExpo = (k) => (k >= 1 ? 1 : 1 - 2 ** (-10 * k)), inExpo = (k) => (k <= 0 ? 0 : 2 ** (10 * k - 10)), outCubic = (k) => 1 - (1 - k) ** 3, inCubic = (k) => k ** 3, io = (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
@@ -379,26 +379,68 @@ function finale(t, e) {
 	const W = viewW(18, 40), cap = V(2.6, .98), ww = measure('Nawora', cap / .686, WM), mk = 10 * S * V(mix(1, .6, side), mix(1, .66, side)), gapp = V(.85, 0), tot = mk + gapp + ww;
 	const mx = V(mix(0, -tot / 2 + mk / 2, side), 0), my = V(mix(0, .85, side), mix(0, 3.25, side)), sc = mk / 10, rot = (1 - outExpo(seg(u, 0, 1.3))) * 1.5 + .12 * Math.sin(u * .9) * (1 - side * .6), c = Math.cos(rot), s = Math.sin(rot);
 	let dp = [mx, my, 0];
-	for (let i = 0; i < 49; i++) { const gx = (i % 7) * 1.4286 - 4.286, gy = 4.286 - Math.floor(i / 7) * 1.4286, r = LOGO[i], red = i === 6; const h = hash(i + 3), v = u - (red ? 0 : .02 + h * .2), a = red ? 1 : spring(v, 1.35, 6), an = hash(i + 40) * 6.283, far = 1 - a; const x = (gx + Math.cos(an) * 26 * far) * sc, y = (gy + Math.sin(an) * 17 * far) * sc, z = 16 * far * (h > .5 ? 1 : -1.4) * sc; const X = mx + x * c + z * s, Y = my + y, Z = -x * s + z * c; if (red) { const k = outExpo(seg(u, 0, .5)); dp = [mix(0, X, k), mix(0, Y, k), mix(0, Z, k)]; e.ball(...dp, .68 * sc * (1 + .5 * Math.exp(-u * 6) + .1 * pulse), RED, 0, 1.45 + .8 * pulse + 5 * Math.exp(-u * 7)); } else if (v > 0) e.ball(X, Y, Z, (r ? .679 * r : .143) * sc * Math.min(1, v * 9), r ? WHITE : [.2, .2, .2]); }
+	// at the end the red dot crouches, then leaves the mark as a rocket, and the camera goes with it
+	const go = u - B(4), up = go > 0 ? 62 * inCubic(seg(go, BEAT * 1.4, B(1))) - .3 * Math.sin(Math.PI * seg(go, 0, BEAT * 1.5)) : 0, follow = sm(go, BEAT * 1.2, B(1)), charge = sm(go, 0, BEAT * 1.4);
+	for (let i = 0; i < 49; i++) { const gx = (i % 7) * 1.4286 - 4.286, gy = 4.286 - Math.floor(i / 7) * 1.4286, r = LOGO[i], red = i === 6; const h = hash(i + 3), v = u - (red ? 0 : .02 + h * .2), a = red ? 1 : spring(v, 1.35, 6), an = hash(i + 40) * 6.283, far = 1 - a; const x = (gx + Math.cos(an) * 26 * far) * sc, y = (gy + Math.sin(an) * 17 * far) * sc, z = 16 * far * (h > .5 ? 1 : -1.4) * sc; const X = mx + x * c + z * s, Y = my + y, Z = -x * s + z * c; if (red) { const k = outExpo(seg(u, 0, .5)); dp = [mix(0, X, k) + .05 * charge * Math.sin(go * 95) * (1 - follow), mix(0, Y, k) + up, mix(0, Z, k)]; e.ball(...dp, .68 * sc * (1 + .5 * Math.exp(-u * 6) + .1 * pulse), RED, 0, 1.45 + .8 * pulse + 5 * Math.exp(-u * 7) + 2.5 * charge); } else if (v > 0) e.ball(X, Y, Z, (r ? .679 * r : .143) * sc * Math.min(1, v * 9), r ? WHITE : [.2, .2, .2]); }
+	if (up > .5) {
+		for (let i = 0; i < 500; i++) { const a = hash(i) * 6.283, q = 2.5 + 12 * hash(i + .5), y = 9 + 70 * hash(i + 9.1); if (Math.abs(y - dp[1]) < 26) e.ball(dp[0] + Math.cos(a) * q, y, Math.sin(a) * q - 3, .03 + .1 * hash(i + 3.3) ** 3, WHITE, .1); }
+		for (let i = 0; i < 420; i++) { const q = hash(i + .3) ** 1.4, l = q * Math.min(up, 7); e.ball(dp[0] + (hash(i) - .5) * (.45 + q * 1.3), dp[1] - .35 - l, dp[2] + (hash(i + 7) - .5) * (.45 + q), .062 * (1 - q) + .014, mixv(GOLD, RED, q), 0, 2.4 * (1 - q) + .4); }
+	}
 	// the floor of dots, still moving from the hit
-	for (let j = 0; j < 60; j++) for (let i = 0; i < V(130, 70); i++) { const x = (i - V(65, 35)) * .8, z = 9 - j * .9, d = Math.hypot(x - dp[0] * .5, z); const q = d - u * 17; e.ball(x, V(-6.4, -11) + 2.4 * Math.exp(-d * .03) * Math.exp(-u * .8) * Math.exp(-q * q / 12) * Math.cos(q * .8) + .22 * Math.sin(d * .5 - t * 2.4) + .5 * pulse * Math.exp(-(((d - 4) / 3) ** 2)), z, .3, [.032, .032, .036]); }
+	for (let j = 0; j < 60; j++) for (let i = 0; i < V(130, 70); i++) { const x = (i - V(65, 35)) * .8, z = 9 - j * .9, d = Math.hypot(x - dp[0] * .5, z); const q = d - u * 17; e.ball(x, V(-6.4, -11) + 2.4 * Math.exp(-d * .03) * Math.exp(-u * .8) * Math.exp(-q * q / 12) * Math.cos(q * .8) + .22 * Math.sin(d * .5 - u * 2.4 - 1.41) + .5 * pulse * Math.exp(-(((d - 4) / 3) ** 2)), z, .3, [.032, .032, .036]); }
 	const wk = outExpo(seg(u, P1 + .05, P1 + .75));
 	if (wk > 0) { const y = V(1.25, .3), x1 = V(-tot / 2 + mk + gapp + ww / 2, 0); // solid letters, one after another
 		stand('Nawora', cap, WM, (i, x) => { const g = outExpo(seg(u, P1 + .05 + i * .07, P1 + .95 + i * .07)); return { p: [x1 + x, y - cap / 2 - (1 - g) * 2.4, (1 - g) * -5], s: g, rx: (1 - g) * -1.2, ry: .1 * Math.sin(u * .9 - .6) }; });
 		const g = outExpo(seg(u, P1 + .8, P1 + 1.6)), h = V(.62, .37); if (g > 0) say('GROUP OF COMPANIES', [x1, y - cap / 2 - V(.75, .52), 0], Math.min(h, sized('GROUP OF COMPANIES', ww * .98, { wdth: 112, wght: 700, track: .08 })), { wdth: 112, wght: 700, track: .08, col: mul(PAPER, .85 * g) }); }
 	const l1 = u - B(2), l2 = u - B(3);
-	const ov = l1 > 0 ? (x, w, h) => {
+	const cx = follow * dp[0], cy = up > 0 ? up + follow * (dp[1] - up - 1.2) : 0;
+	const ov = l1 > 0 && cy < 14 ? (x, w, h) => {
+		x.save(); x.translate(0, h * cy / 12.6);
 		const gk = sm(l1, 0, .5), gr = x.createLinearGradient(0, h * .55, 0, h); gr.addColorStop(0, 'rgba(5,4,5,0)'); gr.addColorStop(.6, `rgba(5,4,5,${.72 * gk})`); gr.addColorStop(1, `rgba(5,4,5,${.86 * gk})`); x.fillStyle = gr; x.fillRect(0, h * .55, w, h * .45);
 		const s1 = V(h * .088, w * .102), y1 = V(h * .755, h * .737), txt = 'nawora.lk', n = clamp(Math.floor((l1 - .22) / .055) + 1, 0, txt.length), o = { wdth: 112, wght: 700, track: 0 }; // typed, then underlined by the dot's red
 		const tw = measure(txt, s1, o), px = s1 * .55, py = s1 * .42, bx = w / 2 - tw / 2 - px, bw = tw + px * 2, bh = s1 * .75 + py * 2, k = outExpo(seg(l1, 0, .45)); x.fillStyle = '#E1251B'; const cw = bh + (bw - bh) * k; x.beginPath(); x.roundRect(w / 2 - cw / 2, y1 - s1 * .62 - py + s1 * .03, cw, bh, bh / 2); x.fill();
 		x.fillStyle = '#FFFFFF'; draw(x, txt.slice(0, n), w / 2 - tw / 2, y1, s1, o);
 		{ const k4 = outExpo(seg(l1, 0, .6)), o4 = { wdth: 112, wght: 700, track: .08, align: .5 }; x.globalAlpha = k4; x.fillStyle = '#F5F2ED'; draw(x, 'OUR WEBSITE IS LIVE', w / 2, y1 - s1 * V(1.5, 1.45) + (1 - k4) * s1 * .3, V(h * .036, w * .046), o4); x.globalAlpha = 1; }
 		if (l2 > 0) { const o3 = { wdth: 108, wght: 500, track: .005 }, s3 = V(h * .046, w * .052), k3 = outExpo(seg(l2, 0, .6)); x.globalAlpha = k3; x.fillStyle = '#F5F2ED'; draw(x, 'Behind every better business.', w / 2, V(h * .9, h * .815) + (1 - k3) * s3, s3, { ...o3, align: .5 }); x.globalAlpha = 1; }
+		x.restore();
 	} : null;
 	const push = seg(u, 0, 8);
-	return { ...seaLook, spec: 2.2, bgA: [.003, .002, .003], bgB: [.008, .004, .005], key: [2.5, 2.45, 2.4], envHi: [.16, .16, .175], keyI: .85, fog: .011, cam: { eye: [mix(3.5, 0, outCubic(seg(u, 0, 2.2))) + .5 * Math.sin(u * .6), mix(-1.5, .5, outCubic(seg(u, 0, 2))), mix(13, 18, outExpo(seg(u, 0, 1.4))) - push * .8], at: [0, V(-.4, 0), 0], fov: 40, aperture: .05, focus: 17.6 }, dot: [...dp, .68 * sc], dotC: mul(RED, 2.6 + 1.2 * pulse), glow: .5 + .35 * pulse + 5 * Math.exp(-u * 6), shadow: { at: [0, 0, 0], r: 15 }, overlay: ov, post: { bloom: .8, ca: .012 + .08 * Math.exp(-u * 5), vig: .45, flash: .95 * Math.exp(-u * 11), flashC: [1, .95, .93], shake: shakeAt(t, B(AT.finale), .022, 4.5), zoom: .2 * Math.exp(-u * 6), exp: 1.3 - 1.3 * inCubic(seg(t, END0 - .6, END0 - .04)) } };
+	return { ...seaLook, spec: 2.2, bgA: [.003, .002, .003], bgB: [.008, .004, .005], key: [2.5, 2.45, 2.4], envHi: [.16, .16, .175], keyI: .85, fog: .011, cam: { eye: [mix(3.5, 0, outCubic(seg(u, 0, 2.2))) + .5 * Math.sin(u * .6) + cx, mix(-1.5, .5, outCubic(seg(u, 0, 2))) + cy, mix(13, 18, outExpo(seg(u, 0, 1.4))) - push * .8], at: [cx, V(-.4, 0) + cy, 0], fov: 40, aperture: .05, focus: 17.6 }, dot: [...dp, .68 * sc], dotC: mul(RED, 2.6 + 1.2 * pulse), glow: .5 + .35 * pulse + 5 * Math.exp(-u * 6) + .8 * charge, shadow: { at: [0, 0, 0], r: 15 }, overlay: ov, post: { bloom: .8, ca: .012 + .08 * Math.exp(-u * 5), vig: .45, flash: .95 * Math.exp(-u * 11), flashC: [1, .95, .93], shake: shakeAt(t, B(AT.finale), .022, 4.5), zoom: .2 * Math.exp(-u * 6) + .1 * follow, exp: 1.3 } };
+}
+
+// ---------------------------------------------------------------- 16. the wish: the rocket bursts, and it is a new year
+const YEAR = '2027';
+// beat, x, y, z, reach, sparks, colour, second colour
+const SHELLS = [[0, 0, 5, -9, 9.5, 620, RED, GOLD], [2, 0, 9, -15, 12, 560, GOLD, WHITE], [4, -5, 8.6, -13, 6.5, 330, WHITE, RED], [5, 5, 7.4, -14, 6.5, 330, RED, RED], [7, -3.2, 7.2, -14, 6, 300, GOLD, GOLD], [8, 3.2, 9.2, -13, 7.5, 380, WHITE, GOLD], [10, -5, 8.4, -14, 6.5, 330, RED, GOLD], [11, 1, 9.4, -14, 6.5, 330, GOLD, WHITE], [12, 5, 7.6, -14, 6.5, 330, WHITE, RED], [13.5, -2.6, 8.8, -13, 7, 340, RED, GOLD]];
+function wish(t, e) {
+	const u = t - B(AT.wish), W = viewW(18, 40), spread = V(1.7, 1); let lit = [0, 5, -9], glow = 0, tint = RED;
+	SHELLS.forEach(([bt, sx, sy, sz, reach, n, c1, c2], q) => {
+		const v = u - bt * BEAT, X = sx * spread;
+		if (v < 0) { const k = 1 + v / (BEAT * 1.6); if (q > 1 && k > 0) for (let i = 0; i < 16; i++) { const y = mix(-9, sy, outCubic(k)) - i * .22 * (1.15 - k); e.ball(X + Math.sin(k * 9 + q) * .12 * (1 - k), y, sz, .1 * (1 - i / 17), GOLD, 0, 3 * (1 - i / 16)); } return; } // the rocket on its way up
+		if (v > 2.5) return;
+		const g = Math.exp(-v * 3.2) * reach / 9; if (g > glow) { glow = g; lit = [X, sy, sz]; tint = c1; }
+		for (let i = 0; i < n; i++) { const id = i + q * 1000, cz = 1 - 2 * (i + .5) / n, a = i * 2.39996 + q, rr = Math.sqrt(1 - cz * cz), far = reach * (i % 3 ? 1 : .55) * (.88 + .24 * hash(id)), life = 1.25 + .95 * hash(id + .7);
+			for (let j = 0; j < 5; j++) { const w = v - j * .05; if (w <= 0 || w > life) break; const d = far * (1 - Math.exp(-3.1 * w)), l = 1 - w / life, tw = w > .8 ? .45 + .9 * hash(id + Math.floor(t * 22)) : 1;
+				const y = sy + cz * d - 1.25 * w * w, z = sz + Math.sin(a) * rr * d * .8, hush = mix(1, mix(.22, 1, sm(y * 18.6 / (18.6 - z), 2.6, 4.6)), sm(u, BEAT * .6, BEAT * 1.4)); // sparks dim as they fall behind the words
+				e.ball(X + Math.cos(a) * rr * d, y, z, .1 * Math.sqrt(l) * (1 - .17 * j), i % 3 ? c1 : c2, 0, (2.8 * l * tw * (1 - .75 * Math.exp(-w * 9)) + .1) * (1 - .17 * j) * hush); } }
+	});
+	for (let i = 0; i < 150; i++) { const v = u - .5 - hash(i) * 1.5; if (v <= 0) continue; const z = -6 + 5 * hash(i + .2), y = 8.5 - ((v * (1.1 + .9 * hash(i + .4))) % 18); e.ball((hash(i + .6) - .5) * V(26, 13) + .5 * Math.sin(v * 1.7 + i), y, z, .035 + .045 * hash(i + .8), [WHITE, GOLD, RED][i % 3], .2, i % 3 ? .5 : 0); } // confetti, of dots
+	floor(e, t, V(-6.4, -11), .3 + .5 * glow);
+	const o = { wdth: V(104, 100), wght: 900, track: -.01 }, slamIn = (at) => outExpo(seg(u, at, at + .55));
+	const L = P ? [['HAPPY', 2.75, BEAT], ['NEW YEAR', 1.52, BEAT * 1.5]] : [['HAPPY NEW YEAR', 2.4, BEAT]], th = sized(P ? 'NEW YEAR' : L[0][0], W * V(.56, .84), o);
+	for (const [s, y, at] of L) { const k = slamIn(at); if (k > 0) for (const q of [{ line: true, col: INK }, { col: PAPER }]) say(s, [0, y, mix(5, 0, k) + (q.line ? 0 : .04)], th * 1.1, { ...o, halo: .06, ...q }); }
+	const so = { wdth: 104, wght: 900, track: .01 }, cap = W * V(.5, .84) / measure(YEAR, 1 / .686, so), y0 = V(-.3, -.65);
+	stand(YEAR, cap, so, (i, x) => { const at = BEAT * 2 + i * .06, g = outBack(seg(u, at, at + .5), 1.3); return { p: [x, y0 - cap / 2 - (1 - g) * 2.5, (1 - g) * -4], s: u > at ? Math.max(0, g) : 0, rx: (1 - clamp(g)) * -1.3, ry: .13 * Math.sin(u * .9 - .5) }; });
+	const l1 = u - B(1), l2 = u - B(1, 2);
+	const ov = l1 > 0 ? (x, w, h) => {
+		const k = outExpo(seg(l1, 0, .6)), s = V(h * .044, w * .053), y = V(h * .735, h * .69); x.globalAlpha = k; x.fillStyle = '#F5F2ED'; draw(x, 'From all of us at Nawora', w / 2, y + (1 - k) * s, s, { wdth: 108, wght: 600, track: .005, align: .5 }); x.globalAlpha = 1;
+		if (l2 <= 0) return; const s1 = V(h * .07, w * .088), y1 = V(h * .855, h * .772), q = { wdth: 112, wght: 700, track: 0 }, tw = measure('nawora.lk', s1, q), p = outBack(seg(l2, 0, .45), 1.3), bw = (tw + s1 * 1.1) * p, bh = s1 * 1.59 * p, cy = y1 - s1 * .245; // the address, once more
+		x.fillStyle = '#E1251B'; x.beginPath(); x.roundRect(w / 2 - bw / 2, cy - bh / 2, bw, bh, bh / 2); x.fill(); x.save(); x.translate(w / 2, cy); x.scale(p, p); x.fillStyle = '#FFFFFF'; draw(x, 'nawora.lk', -tw / 2, s1 * .245, s1, q); x.restore();
+	} : null;
+	const rise = 7 * (1 - outExpo(seg(u, 0, 1.3))), dim = 1 - inCubic(seg(t, END0 - .7, END0 - .04));
+	return { ...seaLook, spec: 2.2, bgA: [.003, .002, .004], bgB: [.012, .004, .006], key: [2.5, 2.45, 2.4], envHi: [.16, .16, .175], keyI: .85, fog: .006, cam: { eye: [.6 * Math.sin(u * .5), .4 - rise, 18.6 - u * .12], at: [0, -rise, 0], fov: 40, aperture: .02, focus: 18 }, dot: [...lit, .7], dotC: mul(tint, 5 * glow), glow: 1.6 * glow, shadow: { at: [0, 0, 0], r: 15 }, overlay: ov, post: { bloom: 1, ca: .012 + .05 * Math.exp(-u * 5), vig: .45, flash: .95 * Math.exp(-u * 10) + .16 * Math.exp(-Math.max(0, u - 2 * BEAT) * 9) * (u >= 2 * BEAT), flashC: [1, .93, .86], shake: shakeAt(t, u < 2 * BEAT ? B(AT.wish) : B(AT.wish, 2), .02, 5), zoom: .2 * Math.exp(-u * 6), exp: 1.25 * dim } };
 }
 
 // ---------------------------------------------------------------- the cut
-export const CUT = [['screen', screen, 8], ['dot', oneDot, 10], ['fall', fall, 14], ['splash', splash, 12], ['name', name, 10], ['island', island, 10], ['launch', launch, 10], ['wall', wall, 8], ['phone', phone, 10], ['tunnel', tunnel, 14], ['media', media, 9], ['ink', inkRoom, 14], ['plates', plates, 4], ['jobs', jobs, 4], ['trio', trio, 10], ['gallery', gallery, 12], ['finale', finale, 10]].map(([k, f, n]) => [B(AT[k]), f, n]);
+export const CUT = [['screen', screen, 8], ['dot', oneDot, 10], ['fall', fall, 14], ['splash', splash, 12], ['name', name, 10], ['island', island, 10], ['launch', launch, 10], ['wall', wall, 8], ['phone', phone, 10], ['tunnel', tunnel, 14], ['media', media, 9], ['ink', inkRoom, 14], ['plates', plates, 4], ['jobs', jobs, 4], ['trio', trio, 10], ['gallery', gallery, 12], ['finale', finale, 10], ['wish', wish, 10]].map(([k, f, n]) => [B(AT[k]), f, n]);
 export function shot(t) { let c = CUT[0]; for (const x of CUT) if (t >= x[0] - 1e-6) c = x; return c; }

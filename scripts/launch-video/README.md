@@ -1,6 +1,6 @@
 # The launch film: “It started with one dot”
 
-A 75-second film for the launch of nawora.lk, in 9:16 and 16:9, 1080p at 60 frames a second. `encode.sh` writes the finished files to `launch/`, which git ignores because of their size.
+An 82-second film for the launch of nawora.lk, in 9:16 and 16:9, 1080p at 60 frames a second. `encode.sh` writes the finished files to `launch/`, which git ignores because of their size.
 
 It says three things, in this order: Nawora is an established group of companies, it now has a website, and
 this is everything it does. The look comes from the logo, an N made of dots with one in red: nearly
@@ -18,6 +18,9 @@ everything in the film is made of dots, and the red one leads. Words that must b
 | 0:49 | Nawora Printing: ink, plates and overprint |
 | 0:56 | Three marks become one dot; the site's pages; nawora.lk |
 | 1:05 | The mark, the name, OUR WEBSITE IS LIVE, the address, the slogan |
+| 1:13 | The red dot lifts off as a rocket and bursts: HAPPY NEW YEAR 2027, to Auld Lang Syne |
+
+The New Year wish is the `wish` scene (`YEAR` in `film.js`). The version without it, for the rest of the year, is the commit “Drop the year and the track record from the launch film”.
 
 | File | What it does |
 | --- | --- |

@@ -6,7 +6,7 @@ import numpy as np, soundfile as sf, pyloudnorm
 from scipy import signal
 from pedalboard import Pedalboard, Reverb, Compressor, HighpassFilter, LowpassFilter, Limiter, Delay, Distortion, Chorus, HighShelfFilter
 here = os.path.dirname(os.path.abspath(__file__)); os.makedirs(os.path.join(here, '.build'), exist_ok=True)
-S = 7 / 6; SR, BEAT, BAR, END = 48000, .4 * S, 1.6 * S, 40 * 1.6 * S # S turns the film's seconds into real ones
+S = 7 / 6; SR, BEAT, BAR, END = 48000, .4 * S, 1.6 * S, 44 * 1.6 * S # S turns the film's seconds into real ones
 N = int((END + 2) * SR); rng = np.random.default_rng(3)
 B = lambda bar, beat=0: bar * BAR + beat * BEAT
 T = lambda d: np.arange(int(d * SR)) / SR
@@ -175,7 +175,7 @@ hit(B(32), .9); groove(32, 2, 'anthem'); hit(B(33), .6); put('fx', B(32, 2), who
 # --- 34: everything falls back into the dot
 d = 3 * BEAT; x = rev(saws([53, 56, 60, 63, 68], d, 7000, .02, .3, .01)); t = T(d); put('synth', B(34), x * (t / d) ** 1.5, 1.); put('fx', B(34), whoosh(d, True, 120, 10000), 1.1); put('fx', B(34), rev(boom(d, 36)), .5)
 put('lead', B(34, 3), bell(77, .6), .3); put('sub', B(34, 3), b808(29, .14), .4)
-# --- 35–end: the mark, with the theme in full
+# --- 35–38: the mark, with the theme in full
 hit(B(35), 1.25); theme(35, 4, 1.1)
 for b in range(4): c = [root(b) + 12] + chord(b); put('synth', B(35 + b), strings(c + [chord(b)[2] + 12], BAR * 1.15, 2300 + 500 * b, .02 if b == 0 else .15, .3), 1.05); put('synth', B(35 + b), saws(c, BAR, 1800 + 500 * b, .014, .02, .2), .4); put('bass', B(35 + b), b808(root(b) + 12, 1.7), .55)
 for b in range(4): k(B(35 + b), .9); put('drum', B(35 + b, 2), C, .55); b % 2 and k(B(35 + b, 2.75), .5)
@@ -183,7 +183,25 @@ for b in range(4): [put('lead', B(35 + b, x), saws([q, q + 12], 1.1, 5000, .008,
 for i in range(6): put('fx', B(36) + (.05 + i * .07) * S, slam(), .28, -.6 + i * .24)
 for i in range(9): put('fx', B(37) + (.22 + i * .055) * S, tick(1900 + 140 * (i % 3), .03), .5, .1)
 put('fx', B(37), slam(), .45); put('lead', B(38), bell(89, 2.4), .3)
-t0 = B(39); hit(t0, .5); put('synth', t0, strings([41, 53, 60, 65, 68, 72], BAR, 2600, .02, .9), 1.); put('keys', t0, piano(77, 3), .9); put('keys', t0, piano(65, 3), .7); put('lead', t0, bell(84, 2), .3)
+# --- 39: the dot lifts off
+put('synth', B(39), strings(chord(0), BAR, 1400, .05, .1), .6); put('keys', B(39), piano(77, 3), .8); put('keys', B(39), piano(65, 3), .6); put('sub', B(39), boom(1.2, 40), .5)
+for i in range(3): put('sub', B(39, i / 2), b808(29 + i, .16), .4)
+d = 2.6 * BEAT; t = T(d); put('fx', B(39, 1.4), fade(np.sin(2 * np.pi * np.cumsum(hz(65 + 31 * (t / d) ** .8) * (1 + .006 * np.sin(2 * np.pi * 17 * t))) / SR) * (.9 - .5 * t / d), .06, .03), .16) # the whistle
+put('fx', B(39, 1.4), whoosh(d, True, 300, 12000), 1.); put('synth', B(39, 1.4), riser(d, 44, 80), .5)
+# --- 40–end: a new year. Fireworks, and Auld Lang Syne (traditional) in A flat
+def burst(t, g, pan):
+	put('sub', t, boom(1.5, 44), .55 * g); n = filt(noise(1.4), [500, 6000], 'band') * np.exp(-T(1.4) * 5); put('fx', t, fade(n, .001), .75 * g, pan)
+	for i in range(int(46 * g)): put('fx', t + (.25 + 1.1 * rng.random() ** .8) * S, tick(rng.uniform(2200, 6500), .025), .3 * g * rng.uniform(.3, 1), float(np.clip(pan + rng.uniform(-.5, .5), -1, 1))) # crackle
+hit(B(40), 1.1)
+for x, g, pan in ((0, 1.1, 0), (2, .9, 0), (4, .55, -.6), (5, .5, .6), (7, .5, -.4), (8, .65, .4), (10, .5, -.6), (11, .5, .1), (12, .55, .6), (13.5, .45, -.3)): burst(B(40, x), g, pan)
+for x, pan in ((3, -.6), (4, .6), (6, -.4), (7, .4), (9, -.6), (10, .1), (11, .6)): t = T(BEAT * .95); put('fx', B(40, x), fade(np.sin(2 * np.pi * np.cumsum(hz(82 + 14 * t / t[-1])) / SR) * np.exp(-t * 2), .03, .03), .035, pan)
+AULD = [(-1, 75, 1), (0, 80, 1.5), (1.5, 80, .5), (2, 80, 1), (3, 84, 1), (4, 82, 1.5), (5.5, 80, .5), (6, 82, 1), (7, 84, 1), (8, 80, 1.5), (9.5, 80, .5), (10, 84, 1), (11, 87, 1), (12, 89, 2), (14, 87, 2)]
+for x, m, l in AULD: t = B(40, x); put('keys', t, piano(m, 3), 1.05); put('keys', t, piano(m - 12, 2.6), .6); put('lead', t, bell(m, 2.2), .34, .3 * np.sin(x)); put('lead', t, saws([m, m - 12], l * BEAT, 4200, .008, .03, .25), .28)
+for x, l, c in ((0, 4, [44, 56, 60, 63, 68]), (4, 4, [39, 55, 58, 63, 67]), (8, 4, [44, 56, 60, 63, 68]), (12, 2, [37, 56, 61, 65, 68]), (14, 2, [44, 56, 60, 63, 68])):
+	put('synth', B(40, x), strings(c, l * BEAT * 1.12, 2900, .04, .3), 1.05); put('synth', B(40, x), saws(c[1:], l * BEAT, 2400, .014, .02, .2), .35); put('bass', B(40, x), b808(c[0], l * BEAT * .9), .55)
+	for i, q in enumerate(c[1:] + c[3:1:-1]): i < l * 2 and put('keys', B(40, x + i / 2), piano(q, 2, .5), .28, -.35)
+for b in range(3): k(B(40 + b), .9); k(B(40 + b, 2.5), .55); put('drum', B(40 + b, 2), C, .55); [put('drum', B(40 + b, i / 2), H, .14, .3) for i in range(8)]
+k(B(43), .8); put('lead', B(43, 2), bell(92, 2), .25)
 
 # --- mix ---
 duck = np.ones(N)
@@ -198,11 +216,11 @@ for n, x in bus.items():
 low = signal.sosfiltfilt(signal.butter(2, 120 / (SR / 2), output='sos'), mix); mix = mix - low + low.mean(0) # the low end is mono
 end = int(END * SR); mix = mix[:, :end]
 # the shape of the whole: quiet before each drop, full after it (bars, dB)
-SHAPE = [(B(x), g) for x, g in ((0, -2), (1, -3), (3, -6), (3.95, -2), (4, 1.5), (4.6, -3), (5, -4), (5.97, -2), (6, -.5), (9, -1), (9.1, -4), (9.8, -1), (10.9, -1.5), (11, -.5), (11.05, -5), (13, -4), (13.95, -1.5), (14, 1.5), (19, 1.5), (26, 1.5), (26.05, -2), (27, -1), (30, -.5), (30.05, -2.5), (31, -5), (31.95, -1.5), (32, 1.5), (34, 1), (34.05, -4), (34.7, -2), (34.8, -8), (34.97, -8), (35, 2), (36, 0), (39, -.5), (40, -2))]
+SHAPE = [(B(x), g) for x, g in ((0, -2), (1, -3), (3, -6), (3.95, -2), (4, 1.5), (4.6, -3), (5, -4), (5.97, -2), (6, -.5), (9, -1), (9.1, -4), (9.8, -1), (10.9, -1.5), (11, -.5), (11.05, -5), (13, -4), (13.95, -1.5), (14, 1.5), (19, 1.5), (26, 1.5), (26.05, -2), (27, -1), (30, -.5), (30.05, -2.5), (31, -5), (31.95, -1.5), (32, 1.5), (34, 1), (34.05, -4), (34.7, -2), (34.8, -8), (34.97, -8), (35, 2), (36, 0), (39, -1), (39.1, -4), (39.85, -1), (39.95, -5), (40, 2), (41, .5), (43, 0), (44, -1))]
 mix = mix * 10 ** (np.interp(np.arange(end) / SR, *zip(*SHAPE)) / 20)
 mix = Pedalboard([HighpassFilter(28), Compressor(-10, 1.6, 20, 200)])(mix.astype(np.float32), SR).astype(np.float64)
-for a, b in ((B(4) - .045, B(4)), (B(14) - .06, B(14)), (B(35) - .18, B(35))): mix[:, int(a * SR):int(b * SR)] *= np.linspace(1, 0, int(b * SR) - int(a * SR)) ** .5 # a breath before the biggest hits
-mix[:, -int(1.2 * SR):] *= np.linspace(1, 0, int(1.2 * SR)) ** 1.4
+for a, b in ((B(4) - .045, B(4)), (B(14) - .06, B(14)), (B(35) - .18, B(35)), (B(40) - .07, B(40))): mix[:, int(a * SR):int(b * SR)] *= np.linspace(1, 0, int(b * SR) - int(a * SR)) ** .5 # a breath before the biggest hits
+mix[:, -int(1.4 * SR):] *= np.linspace(1, 0, int(1.4 * SR)) ** 1.4
 from scipy.ndimage import minimum_filter1d, uniform_filter1d
 def limit(x, ceil): # look-ahead limiter on 4x oversampled peaks
 	pk = np.abs(signal.resample_poly(x, 4, 1, axis=1)).max(0)[:x.shape[1] * 4].reshape(-1, 4).max(1); g = np.minimum(1, ceil / np.maximum(pk, 1e-9)); w = int(.006 * SR); return x * uniform_filter1d(minimum_filter1d(g, 2 * w), w)
@@ -213,4 +231,4 @@ print('loudness', round(l, 1), 'LUFS, peak', round(float(np.abs(mix).max()), 2))
 sf.write(os.path.join(here, '.build', 'score.wav'), mix.T, SR, subtype='PCM_24')
 P = lambda a, b: 10 * np.log10((signal.sosfilt(signal.butter(4, [a / (SR / 2), b / (SR / 2)], 'band', output='sos'), mix.mean(0)) ** 2).mean())
 print('bands dB:', {f'{a}-{b}': round(P(a, b), 1) for a, b in ((28, 60), (60, 120), (120, 250), (250, 1000), (1000, 4000), (4000, 9000), (9000, 18000))})
-print('bars:', ' '.join(f'{b}:{20 * np.log10(np.sqrt((mix[:, int(B(b) * SR):int(B(b + 1) * SR)] ** 2).mean()) + 1e-9):.0f}' for b in range(40)))
+print('bars:', ' '.join(f'{b}:{20 * np.log10(np.sqrt((mix[:, int(B(b) * SR):int(B(b + 1) * SR)] ** 2).mean()) + 1e-9):.0f}' for b in range(44)))
