@@ -1,5 +1,22 @@
 # Nawora business cards
 
+## The chosen card: Skyline for the Nawora Group of Companies
+
+Everything is in `skyline-group/`.
+
+| File | What it is |
+| --- | --- |
+| `nawora-group-card-PRINT.pdf` | For the printer. Page 1 front, page 2 back, page 3 the spot gloss plate for the city on the front |
+| `nawora-group-card-A4-proof.pdf` | Eight cards at real size for an office printer (100%, both sides, flip on the long edge) |
+| `front.png`, `back.png` | Pictures of each side |
+
+- Stock: 450 gsm matt art card, matt laminate, raised spot gloss on the city (optional).
+- The QR code holds a contact card (name, title, group, phone, email), so it works with no internet.
+- Before printing: correct the phone number in `contact.json` (it has eight digits after +94, and Sri Lankan numbers have nine), and register nawora.lk, which did not exist on 30 December 2026.
+- To rebuild after a change: `cd src && python3 build_group.py`. The services are listed at the top of `src/group.py`.
+
+The rest of this file is about the twenty earlier designs.
+
 Twenty double-sided cards for Rakesh Nandakumar, Managing Director & CEO.
 
 > **Before printing, check the phone number.** `+94 78 885 833` (copied from `src/config/site.ts`) has eight digits after +94; Sri Lankan numbers have nine. It is on every card and inside the QR code of card 19.

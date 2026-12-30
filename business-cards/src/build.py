@@ -13,9 +13,9 @@ from look import png
 OUT = HERE.parent
 
 
-def proof(faces):
+def proof(faces, path=OUT / 'proof-A4.pdf', what=None):
     pw, ph, gap, cols, rows = 210, 297, 6, 2, 4; x0, y0 = (pw - 2 * W - gap) / 2, (ph - 4 * H - 3 * gap) / 2
-    cv = canvas.Canvas(str(OUT / 'proof-A4.pdf'), pagesize=(pw * mm, ph * mm), pageCompression=1); cv.setTitle('Nawora business cards, A4 proof'); cv._preamble = '1 0 0 1 0 0 cm'
+    cv = canvas.Canvas(str(path), pagesize=(pw * mm, ph * mm), pageCompression=1); cv.setTitle('Nawora business cards, A4 proof'); cv._preamble = '1 0 0 1 0 0 cm'
     for s in range(0, len(faces), 8):
         for side in (0, 1):
             cv.translate(0, ph * mm); cv.scale(mm, -mm); batch = faces[s:s + 8]
@@ -28,10 +28,10 @@ def proof(faces):
                 for x in (x0 + c * (W + gap), x0 + c * (W + gap) + W): cv.line(x, y0 - 4, x, y0 - 9); cv.line(x, yb + 4, x, yb + 9)
             for r in range(nr):
                 for y in (y0 + r * (H + gap), y0 + r * (H + gap) + H): cv.line(x0 - 4, y, x0 - 9, y); cv.line(pw - x0 + 4, y, pw - x0 + 9, y)
-            label(cv, f'Nawora business cards {s + 1} to {s + len(batch)}, {"backs" if side else "fronts"}', x0, 13, 9)
+            label(cv, f'{what or f"Nawora business cards {s + 1} to {s + len(batch)}"}, {"backs" if side else "fronts"}', x0, 13, 9)
             label(cv, 'Print at 100% (actual size) on both sides, flip on the long edge, cut on the marks. Foil, varnish and emboss are only simulated here.', x0, ph - 9, 6.5)
             cv.showPage()
-    cv.save(); drop_fonts(OUT / 'proof-A4.pdf')
+    cv.save(); drop_fonts(path)
 
 
 def one(i):

@@ -26,6 +26,7 @@ INKS = {
     'green': ('#0C2A23', (88, 48, 70, 68)), 'oxblood': ('#3E0A14', (38, 100, 72, 66)), 'granite': ('#24272B', (68, 56, 50, 62)),
     'cobalt': ('#123C9C', (100, 84, 0, 4)), 'stone': ('#E4DED3', (8, 8, 14, 3)), 'cream': ('#F4EDDF', (2, 5, 13, 0)),
     'mist': ('#DCE3E8', (12, 6, 5, 0)), 'coral': ('#FF7A59', (0, 64, 62, 0)), 'slate': ('#5B6678', (62, 48, 32, 18)),
+    'mred': ('#D81836', (6, 98, 72, 0)), 'mgrey': ('#C9CBCE', (18, 12, 12, 0)),
     'cyan': ('#00A5E3', (100, 0, 0, 0)), 'magenta': ('#E6007E', (0, 100, 0, 0)), 'yellow': ('#FFE600', (0, 0, 100, 0)),
 }
 FOILS = {'gold': ('#CDA655', (18, 32, 78, 4), 'FOIL GOLD'), 'copper': ('#CF8660', (14, 52, 64, 2), 'FOIL COPPER'),
@@ -148,13 +149,20 @@ def arc(x, y, r, a0, a1):
 
 
 def svgpath(d):
-    """Absolute M L C Q Z path data (the brand SVGs use nothing else)."""
+    """Absolute M L C Q H V A Z path data (the brand SVGs use nothing else)."""
     out, cur = [], (0, 0)
-    for cmd, args in re.findall(r'([MLCQHVZ])([^MLCQHVZ]*)', d):
+    for cmd, args in re.findall(r'([MLCQHVAZ])([^MLCQHVAZ]*)', d):
         n = [float(v) for v in re.findall(r'-?\d*\.?\d+', args)]
         if cmd == 'Z': out.append(['Z']); continue
         if cmd == 'H': out.append(['L', n[0], cur[1]]); cur = (n[0], cur[1]); continue
         if cmd == 'V': out.append(['L', cur[0], n[0]]); cur = (cur[0], n[0]); continue
+        if cmd == 'A':  # small round corners only: radius, end point, sweep
+            r, sw, end = n[0], n[4], (n[5], n[6]); dx, dy = end[0] - cur[0], end[1] - cur[1]; q = math.hypot(dx, dy)
+            h = math.sqrt(max(0, r * r - q * q / 4)); g = (1 if sw != n[3] else -1); cx, cy = (cur[0] + end[0]) / 2 - g * h * dy / q, (cur[1] + end[1]) / 2 + g * h * dx / q
+            a0, a1 = math.degrees(math.atan2(cur[1] - cy, cur[0] - cx)), math.degrees(math.atan2(end[1] - cy, end[0] - cx))
+            if sw and a1 < a0: a1 += 360
+            if not sw and a1 > a0: a1 -= 360
+            out += arc(cx, cy, r, a0, a1)[1:]; cur = end; continue
         step = {'M': 2, 'L': 2, 'C': 6, 'Q': 4}[cmd]
         for i in range(0, len(n), step):
             a = n[i:i + step]
@@ -168,20 +176,20 @@ def brand(name):
     """Shapes of an official logo file with the part each plays: fg, sub, acc or ghost."""
     t = (REPO / f'public/brand/{name}-on-dark.svg').read_text()
     vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', t)[1].split()]
-    out, st = [], [(1, 0, 0)]
+    out, st, inh = [], [(1, 0, 0)], []
     for tag, attrs in re.findall(r'<(/?\w+)([^>]*)>', t):
         a = dict(re.findall(r'([\w-]+)="([^"]*)"', attrs))
         if tag == 'g':
             k, x, y = st[-1]
             m = re.search(r'translate\(([-\d.]+) ([-\d.]+)\)', a.get('transform', '')); s = re.search(r'scale\(([-\d.]+)\)', a.get('transform', ''))
             if m: x, y = x + k * float(m[1]), y + k * float(m[2])
-            st.append((k * (float(s[1]) if s else 1), x, y))
-        elif tag == '/g': st.pop()
+            st.append((k * (float(s[1]) if s else 1), x, y)); inh.append(a.get('fill') or (inh[-1] if inh else None))
+        elif tag == '/g': st.pop(); inh.pop()
         elif tag in ('circle', 'path'):
-            o = float(a.get('fill-opacity', 1)); role = 'acc' if a['fill'].upper() == '#E1251B' else 'fg' if o == 1 else 'sub' if o > .5 else 'ghost'
+            o = float(a.get('fill-opacity', 1)); fl = (a.get('fill') or inh[-1]).upper(); role = 'acc' if fl in ('#E1251B', '#D81836') else 'sub' if fl == '#A9A9A9' else 'fg' if o == 1 else 'sub' if o > .5 else 'ghost'
             k, x, y = st[-1]
             segs = circ(float(a['cx']), float(a['cy']), float(a['r'])) if tag == 'circle' else svgpath(a['d'])
-            out.append((role, tf(segs, k, x - vb[0], y - vb[1])))
+            out.append((role, tf(segs, k, x - vb[0], y - vb[1]), a.get('fill-rule') == 'evenodd'))
     return vb[2], vb[3], out
 
 
@@ -208,8 +216,8 @@ class Face:
         s.bg, s.ops, s.rough = C(bg), [], rough
         s.path(poly([(-9, -9), (W + 9, -9), (W + 9, H + 9), (-9, H + 9)], True), s.bg)
 
-    def add(s, segs, fill=None, stroke=None, w=0, layer='art', mult=False, clip=None, cap=1):
-        s.ops.append(dict(d=segs, fill=C(fill) if fill else None, stroke=C(stroke) if stroke else None, w=w, layer=layer, mult=mult, clip=clip, cap=cap))
+    def add(s, segs, fill=None, stroke=None, w=0, layer='art', mult=False, clip=None, cap=1, eo=False):
+        s.ops.append(dict(d=segs, fill=C(fill) if fill else None, stroke=C(stroke) if stroke else None, w=w, layer=layer, mult=mult, clip=clip, cap=cap, eo=eo))
 
     def path(s, segs, fill, **k): s.add(segs, fill=fill, **k)
     def line(s, segs, col, w, **k): s.add(segs, stroke=col, w=w, **k)
@@ -235,8 +243,8 @@ class Face:
     def brand(s, name, x, y, w, fg='paper', sub=None, acc='red', ghost=None, a='l', layer='art'):
         vw, vh, parts = brand(name); q = w / vw; x -= {'l': 0, 'c': w / 2, 'r': w}[a]
         cols = {'fg': fg, 'sub': sub or fg, 'acc': acc, 'ghost': ghost}
-        for role, segs in parts:
-            if cols[role]: s.path(tf(segs, q, x, y), cols[role], layer=layer)
+        for role, segs, eo in parts:
+            if cols[role]: s.path(tf(segs, q, x, y), cols[role], layer=layer, eo=eo)
         return vh * q
 
     def symbol(s, x, y, size, fg='paper', acc='red', ghost=None): s.brand('nawora-symbol', x, y, size, fg, acc=acc, ghost=ghost)
@@ -273,6 +281,7 @@ def svg(face, mode='flat', bleed=0):
             if L != mode: continue
             hexv = '#fff'
         a = f'fill="{hexv}"' if o['fill'] else f'fill="none" stroke="{hexv}" stroke-width="{n(o["w"])}" stroke-linejoin="round" stroke-linecap="{("butt", "round")[o["cap"]]}"'
+        if o['eo']: a += ' fill-rule="evenodd"'
         if o['mult'] and mode in ('flat', 'albedo'): a += ' style="mix-blend-mode:multiply"'
         if o['clip']: clips += 1; out.append(f'<clipPath id="c{clips}"><path d="{dstr(o["clip"])}"/></clipPath>'); a += f' clip-path="url(#c{clips})"'
         out.append(f'<path d="{dstr(o["d"])}" {a}/>')
@@ -305,18 +314,18 @@ def draw(cv, face, mode='art', bleed=BLEED):
         if o['mult'] and mode in ('art', 'proof'): cv.setBlendMode('Multiply')
         if o['clip']: _p(cv, o['clip'], clip=True)
         if want == 'die': cv.setStrokeColor(c); cv.setLineWidth(.1); _p(cv, o['d'], 0, 1)
-        elif o['fill']: cv.setFillColor(c); _p(cv, o['d'], 1, 0)
+        elif o['fill']: cv.setFillColor(c); _p(cv, o['d'], 1, 0, eo=o['eo'])
         else: cv.setStrokeColor(c); cv.setLineWidth(o['w']); cv.setLineCap(o['cap']); cv.setLineJoin(1); _p(cv, o['d'], 0, 1)
         cv.restoreState()
     cv.restoreState()
 
 
-def _p(cv, segs, fill=0, stroke=0, clip=False):
+def _p(cv, segs, fill=0, stroke=0, clip=False, eo=False):
     p = cv.beginPath()
     for g in segs:
         v = [round(x, 4) for x in g[1:]]
         {'M': p.moveTo, 'L': p.lineTo, 'C': p.curveTo, 'Z': p.close}[g[0]](*v)
-    cv.clipPath(p, stroke=0, fill=0) if clip else cv.drawPath(p, fill=fill, stroke=stroke)
+    cv.clipPath(p, stroke=0, fill=0) if clip else cv.drawPath(p, fill=fill, stroke=stroke, fillMode=0 if eo else 1)
 
 
 def marks(cv, x0, y0, x1, y1, off=BLEED + .6, ln=4):
