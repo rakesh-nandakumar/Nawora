@@ -1,0 +1,9 @@
+brotli
+contourpy
+numpy
+pillow
+pypdf
+qrcode
+reportlab
+resvg-py
+uharfbuzz
