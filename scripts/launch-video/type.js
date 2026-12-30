@@ -23,7 +23,7 @@ const cache = new Map();
 /** A word as a texture for a panel. Returns { tex, aspect } cropped to cap height (plus room for descenders when asked). */
 export function word(eng, text, o = {}) {
 	const key = text + JSON.stringify(o); if (cache.has(key)) return cache.get(key);
-	const h = o.px || 420, size = h / 0.72, halo = (o.halo || 0) * h, pad = 0.03 * h + halo, w = Math.ceil(measure(text, size, o) + pad * 2), H = Math.ceil(h * (o.desc ? 1.3 : 1.04) + pad + halo);
+	const h = Math.min(o.px || 420, 420 * 6000 / measure(text, 420 / .72, o)), size = h / 0.72, halo = (o.halo || 0) * h, pad = 0.03 * h + halo, w = Math.ceil(measure(text, size, o) + pad * 2), H = Math.ceil(h * (o.desc ? 1.3 : 1.04) + pad + halo);
 	const c = new OffscreenCanvas(w, H), x = c.getContext('2d'); x.fillStyle = '#fff'; draw(x, text, pad, h * 1.0 - pad * 0.2 + halo, size, o);
 	if (o.line) { x.strokeStyle = '#fff'; x.lineJoin = 'round'; x.lineWidth = halo * 2; x.stroke(); } // the same letters, fattened: a backing outline
 	const r = { tex: eng.image(c), aspect: w / H, w, h: H }; cache.set(key, r); return r;
@@ -34,4 +34,17 @@ export function halftone(w, h, paint, ss = 8) {
 	const d = x.getImageData(0, 0, w * ss, h * ss).data, o = new Float32Array(w * h);
 	for (let j = 0; j < h * ss; j++) for (let i = 0; i < w * ss; i++) o[((j / ss) | 0) * w + ((i / ss) | 0)] += d[(j * w * ss + i) * 4 + 3] / 255 / ss / ss;
 	return o;
+}
+/** The letters as outlines for Engine.solid, `cap` high with the baseline at 0: [{ x, w, shapes }] from left to right, centred on 0. */
+export function letters(text, cap, o = {}) {
+	const { wght = 900, wdth = 100, track = 0 } = o, size = cap / .686, s = size / 1000; let px = -measure(text, size, o) / 2; const out = [];
+	for (const c of text) { const g = glyph(c, wght, wdth), rings = []; let cur, at;
+		const to = (n, f) => { for (let i = 1; i <= n; i++) cur.push(f(i / n)); };
+		for (const [k, ...v] of g.p) { const q = v.map((n) => n * s); if (k === 'M') { cur = [[q[0], q[1]]]; rings.push(cur); } else if (k === 'L') cur.push([q[0], q[1]]); else if (k === 'Q') { const [x, y] = at; to(6, (u) => [0, 1].map((i) => (1 - u) ** 2 * [x, y][i] + 2 * u * (1 - u) * q[i] + u * u * q[2 + i])); } else if (k === 'C') { const [x, y] = at; to(8, (u) => [0, 1].map((i) => (1 - u) ** 3 * [x, y][i] + 3 * u * (1 - u) ** 2 * q[i] + 3 * u * u * (1 - u) * q[2 + i] + u ** 3 * q[4 + i])); } if (k !== 'Z') at = q.slice(-2); }
+		const w = g.a * s, area = (l) => l.reduce((a, [x, y], i) => { const [p, q] = l[(i + 1) % l.length]; return a + x * q - p * y; }, 0);
+		const clean = rings.map((l) => l.filter(([x, y], i) => { const [p, q] = l[(i + 1) % l.length]; return Math.hypot(p - x, q - y) > cap * .002; }).map(([x, y]) => [x - w / 2, y])).sort((a, b) => Math.abs(area(b)) - Math.abs(area(a)));
+		const turn = (l, ccw) => (area(l) > 0 === ccw ? l : l.reverse()), inside = ([x, y], l) => { let c = false; l.forEach(([p, q], i) => { const [m, n] = l[(i + 1) % l.length]; if (q > y !== n > y && x < (m - p) * (y - q) / (n - q) + p) c = !c; }); return c; }, shapes = [];
+		for (const l of clean) { const b = shapes.find((b) => inside(l[0], b)); if (b) b.holes.push(turn(l, false)); else { turn(l, true).holes = []; shapes.push(l); } }
+		out.push({ x: px + w / 2, w, shapes }); px += w + track * size; }
+	return out;
 }

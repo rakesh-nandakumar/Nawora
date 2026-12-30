@@ -1,26 +1,31 @@
-# The launch film: “It starts with one dot”
+# The launch film: “It started with one dot”
 
-A 50-second film for the launch of nawora.lk, in 16:9 and 9:16, 1080p at 60 frames a second. `encode.sh` writes the finished files to `launch/`, which git ignores because of their size.
+An 80-second film for the launch of nawora.lk, in 9:16 and 16:9, 1080p at 60 frames a second. `encode.sh` writes the finished files to `launch/`, which git ignores because of their size.
 
-The idea comes from the logo. Every screen is made of dots, every page is printed with dots, and the
-mark is an N made of dots with one in red. So everything in the film is made of dots, and the red one leads.
+It says three things, in this order: Nawora is an established group of companies, it now has a website, and
+this is everything it does. The look comes from the logo, an N made of dots with one in red: nearly
+everything in the film is made of dots, and the red one leads. Words that must be read are solid type.
 
 | Time | Scene |
 | --- | --- |
-| 0:00 | EVERY SCREEN (an LED wall), EVERY PAGE (real CMYK halftone), STARTS WITH ONE DOT |
-| 0:05 | The dot falls into a sea of balls; the splash; it bounces along and raises the name |
-| 0:13 | The balls wind up and land as Sri Lanka |
-| 0:16 | Nawora Innovations: the tunnel, with real pages of the site on its walls |
-| 0:21 | Nawora Media: the red room |
-| 0:26 | Nawora Printing: ink, plates and overprint |
-| 0:30 | The three marks become one dot |
-| 0:34 | The site as a wall of balls, one per pixel, then the real pages: nawora.lk |
-| 0:42 | The mark, the name, the address, the slogan |
+| 0:00 | SRI LANKA 2023 on an LED wall. IT STARTED WITH ONE DOT |
+| 0:06 | The dot falls into a sea of balls; the name rises: Nawora, Group of Companies |
+| 0:17 | The balls land as Sri Lanka |
+| 0:21 | The record, a ball for each: 200+ projects, 100+ clients, 90%+ of clients come back |
+| 0:26 | INTRODUCING OUR WEBSITE: the address is typed, the red dot presses Go |
+| 0:32 | The site as a wall of balls, one per pixel, then the real page on a phone: everything we do, in one place |
+| 0:41 | Nawora Innovations: the tunnel |
+| 0:49 | Nawora Media: the red room |
+| 0:54 | Nawora Printing: ink, plates and overprint |
+| 1:02 | Three marks become one dot; the site's pages; nawora.lk |
+| 1:11 | The mark, the name, OUR WEBSITE IS LIVE, the address, the slogan |
+
+The year and the figures come from the site's own About page (`src/content/pages/about.json`). If they change there, change `PROOF` in `film.js`.
 
 | File | What it does |
 | --- | --- |
-| `film.js` | The film: every scene, its words, camera and timing. 150 beats a minute, every cut on a beat. |
-| `engine.js` | The renderer (WebGL2): ray-cast balls, panels, full-screen shaders. Each frame averages 4 to 14 sub-frames for motion blur, depth of field, soft shadows and anti-aliasing. |
+| `film.js` | The film: every scene, its words, camera and timing. `AT` says where each scene starts, `SLOW` sets the pace of the whole film. |
+| `engine.js` | The renderer (WebGL2): ray-cast balls, solids cut from outlines (letters, the Printing mark, the phone), panels, full-screen shaders. Each frame averages 4 to 14 sub-frames for motion blur, depth of field, soft shadows and anti-aliasing. |
 | `type.js` | Archivo from baked outlines, at any weight and width. |
 | `score.py` | The music and sound design, all synthesised, on the same timeline. No samples, nothing to license. |
 | `bake-assets.mjs`, `assets/` | Font outlines, the island (Natural Earth, public domain), captures of the site, print photos from `public/images`. |
@@ -32,7 +37,7 @@ mark is an N made of dots with one in red. So everything in the film is made of 
 npm install
 pip install numpy scipy soundfile pedalboard pyloudnorm
 node scripts/launch-video/render.mjs stills landscape 7.6,15.2,48 0.5 4   # quick look at single moments
-node scripts/launch-video/render.mjs film landscape 60 3                  # about 50 min on 4 CPU cores, no GPU; resumes
+node scripts/launch-video/render.mjs film landscape 60 3                  # about 80 min on 4 CPU cores, no GPU; resumes
 node scripts/launch-video/render.mjs film portrait 60 3                   # 3 workers need about 9 GB of memory
 python3 scripts/launch-video/score.py
 scripts/launch-video/encode.sh landscape && scripts/launch-video/encode.sh portrait
@@ -40,4 +45,4 @@ scripts/launch-video/encode.sh landscape && scripts/launch-video/encode.sh portr
 
 `GPU=1` uses the graphics card and is much faster. `CHROMIUM=/path/to/chrome` uses a browser other than Playwright's own.
 Delete the segments in `.build/<shape>/` after changing `film.js`; finished segments are not rendered twice.
-The pages in the film are captures (`assets/page-*.webp`, 1280 px wide): replace them if the site's design changes.
+The pages in the film are captures (`assets/page-*.webp`, 1280 px wide, and `assets/mobile-*.webp`, a 390 px phone at double resolution): replace them if the site's design changes.

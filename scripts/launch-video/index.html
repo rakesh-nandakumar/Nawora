@@ -3,14 +3,14 @@
 <script type="module">
 import { Engine } from './engine.js';
 import { loadType } from './type.js';
-import { prepare, shot, END } from './film.js';
+import { prepare, shot, END, SLOW } from './film.js';
 const q = new URLSearchParams(location.search), c = document.getElementById('c');
 c.width = +(q.get('w') || 1920); c.height = +(q.get('h') || 1080);
 const eng = new Engine(c);
 await loadType('assets/archivo.json');
 await prepare(eng);
 const buf = new Uint8Array(c.width * c.height * 4);
-window.drawAt = (t, fps = 60, samples) => { const [t0, scene, n] = shot(t); eng.frame((ts, e) => scene(Math.max(t0, ts), e), t, { shutter: 0.62 / fps, samples: samples || n }); };
+window.drawAt = (t, fps = 60, samples) => { const [t0, scene, n] = shot(t / SLOW + 1e-6); eng.frame((ts, e) => scene(Math.max(t0, ts / SLOW), e), t, { shutter: 0.62 / fps, samples: samples || n }); };
 // Renders frames [a, b) and posts each one, raw, to the encoder.
 window.render = async (a, b, fps, id, samples) => { for (let f = a; f < b; f++) { drawAt(f / fps, fps, samples); eng.read(buf); const r = await fetch(`/frame?id=${id}`, { method: 'POST', body: buf }); if (!r.ok) throw new Error(await r.text()); } };
 window.END = END; window.ready = true;

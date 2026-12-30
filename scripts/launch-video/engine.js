@@ -185,20 +185,31 @@ export class Engine {
 	/** One ball. rgb are linear 0..1; mat is 0 for glossy paint, up to 1 for metal; em > 0 makes it shine by that much instead. */
 	ball(x, y, z, r, c, mat = 0, em = 0) { if (this.n >= MAX || r <= 0) return; const i = this.n++ * 4, p = this.pos, k = this.col; p[i] = x; p[i + 1] = y; p[i + 2] = z; p[i + 3] = r; k[i] = Math.sqrt(Math.min(1, c[0])) * 255; k[i + 1] = Math.sqrt(Math.min(1, c[1])) * 255; k[i + 2] = Math.sqrt(Math.min(1, c[2])) * 255; k[i + 3] = em > 0 ? 129 + Math.min(7.9, em) / 16 * 254 : mat * 126; }
 	panel(p) { this.panels.push(p); }
-	/** A solid from flat outlines (counter-clockwise, y up): `depth` thick each way from the middle, every outside edge rounded by `r`. Build once, then draw with put(). */
-	solid(outlines, depth, r) {
+	/** A solid from flat outlines (counter-clockwise, y up; an outline's `holes` run clockwise): `depth` thick each way from the middle, every outside edge rounded by `r`. `grow` rounds outwards instead of into the shape, which suits fine detail such as type. Build once, then draw with put(). */
+	solid(outlines, depth, r, grow = false) {
 		const v = [], K = 7, ys = outlines.flat().map((p) => p[1]), y0 = Math.min(...ys), y1 = Math.max(...ys), tri = (...q) => { for (const [p, n] of q) v.push(...p, n[0], n[1] + .26 * (p[1] * 2 - y0 - y1) / (y1 - y0) * Math.abs(n[2]), n[2]); }; // the faces are lit as if they bulged a little, so they shade from top to bottom like a ball does
-		for (const o of outlines) {
+		const cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+		const ring = (o) => {
 			const L = o.length, nrm = o.map((a, i) => { const b = o[(i + 1) % L], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; }), core = [], rim = [];
 			o.forEach((p, i) => { // the outline shrunk by r, and around each of its corners the directions that grow it back
-				const a = nrm[(i + L - 1) % L], b = nrm[i], k = 1 + a[0] * b[0] + a[1] * b[1], m = [(a[0] + b[0]) / k, (a[1] + b[1]) / k], c = [p[0] - m[0] * r, p[1] - m[1] * r]; core.push(c);
-				if (a[0] * b[1] - a[1] * b[0] > 0) { const a0 = Math.atan2(a[1], a[0]); let da = Math.atan2(b[1], b[0]) - a0; if (da < 0) da += 2 * Math.PI; for (let j = 0; j <= K; j++) { const n = [Math.cos(a0 + da * j / K), Math.sin(a0 + da * j / K)]; rim.push({ c, d: n, n }); } }
+				const a = nrm[(i + L - 1) % L], b = nrm[i], k = 1 + a[0] * b[0] + a[1] * b[1], m = [(a[0] + b[0]) / k, (a[1] + b[1]) / k], c = grow ? p : [p[0] - m[0] * r, p[1] - m[1] * r]; core.push(c);
+				if (a[0] * b[0] + a[1] * b[1] > .8) { const l = Math.hypot(...m); rim.push({ c, d: m, n: [m[0] / l, m[1] / l] }); } // part of a curve
+				else if (a[0] * b[1] - a[1] * b[0] > 0) { const a0 = Math.atan2(a[1], a[0]); let da = Math.atan2(b[1], b[0]) - a0; if (da < 0) da += 2 * Math.PI; for (let j = 0; j <= K; j++) { const n = [Math.cos(a0 + da * j / K), Math.sin(a0 + da * j / K)]; rim.push({ c, d: n, n }); } }
 				else rim.push({ c, d: m, n: a }, { c, d: m, n: b }); });
 			const prof = []; for (let j = 0; j <= K; j++) { const q = -Math.PI / 2 * (1 - j / K); prof.push([Math.cos(q), Math.sin(q), -depth + r]); } for (let j = 0; j <= K; j++) { const q = Math.PI / 2 * j / K; prof.push([Math.cos(q), Math.sin(q), depth - r]); }
 			const at = (g, [cs, sn, z]) => [[g.c[0] + g.d[0] * r * cs, g.c[1] + g.d[1] * r * cs, z + r * sn], [g.n[0] * cs, g.n[1] * cs, sn]];
 			rim.forEach((g, i) => { const h = rim[(i + 1) % rim.length]; for (let j = 0; j + 1 < prof.length; j++) { const A = at(g, prof[j]), B = at(h, prof[j]), C = at(h, prof[j + 1]), D = at(g, prof[j + 1]); tri(A, B, C, A, C, D); } });
-			const cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), left = core.map((_, i) => i); // the two faces, by clipping ears
-			while (left.length > 2) { const i = left.findIndex((_, q) => { const [a, b, c] = [-1, 0, 1].map((w) => core[left[(q + w + left.length) % left.length]]); return cr(a, b, c) > 1e-9 && !left.some((w) => { const p = core[w]; return p !== a && p !== b && p !== c && cr(a, b, p) >= 0 && cr(b, c, p) >= 0 && cr(c, a, p) >= 0; }); }); if (i < 0) throw new Error('outline crosses itself');
+			return core; };
+		const crosses = (a, b, c, d) => cr(a, b, c) * cr(a, b, d) < 0 && cr(c, d, a) * cr(c, d, b) < 0;
+		for (const o of outlines) {
+			let core = ring(o);
+			for (const h of (o.holes || []).map(ring)) { // join each hole to the outside by its shortest clear cut, so one line runs round both
+				let best = [1e9]; const edges = [core, h].flatMap((l) => l.map((p, i) => [p, l[(i + 1) % l.length]]));
+				core.forEach((p, i) => h.forEach((q, j) => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < best[0] && !edges.some(([a, b]) => crosses(p, q, a, b))) best = [d, i, j]; }));
+				const [, i, j] = best; core = [...core.slice(0, i + 1), ...h.slice(j), ...h.slice(0, j + 1), ...core.slice(i)]; }
+			const left = core.map((_, i) => i); // the two faces, by clipping ears
+			while (left.length > 2) { const ear = (e) => left.findIndex((_, q) => { const [a, b, c] = [-1, 0, 1].map((w) => core[left[(q + w + left.length) % left.length]]); const k = cr(a, b, c); return Math.abs(k) < 1e-9 || (k > 0 && !left.some((w) => { const p = core[w]; return p !== a && p !== b && p !== c && cr(a, b, p) > e && cr(b, c, p) > e && cr(c, a, p) > e; })); }); let i = ear(-1e-9); if (i < 0) i = ear(1e-9);
+				if (i < 0) throw new Error('outline crosses itself');
 				const [a, b, c] = [-1, 0, 1].map((w) => core[left[(i + w + left.length) % left.length]]); for (const [z, q] of [[depth, [a, b, c]], [-depth, [a, c, b]]]) tri(...q.map((p) => [[p[0], p[1], z], [0, 0, Math.sign(z)]])); left.splice(i, 1); }
 		}
 		const gl = this.gl, vao = gl.createVertexArray(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
