@@ -1,10 +1,11 @@
 """Skyline, group edition: the marks of the three companies built as three districts of one city.
 
-Front: the city by day, with the name and contact details.   Back: the three companies, their services and the contact QR.
+Front: the original dark side of Skyline, in black.   Back: light, with the three companies, their services, their buildings and the contact QR.
 """
 import functools, math, re
 import qrcode
 from kit import *
+from designs_a import iso_city, stack, REDS4
 
 NAME, TITLE, TEL, MAIL, WEB = (ME[k] for k in ('name', 'title', 'phone', 'email', 'web'))
 FIRST, LAST = NAME.split(' ', 1)
@@ -153,12 +154,10 @@ def sweep(pts, dx, dy):
     return out if s > 0 else poly(pts[::-1], True) + poly([(x + dx, y + dy) for x, y in pts][::-1], True) + out[2 * (n + 1):]
 
 
-REDS = dict(red=[(-1, mix('red', 'coral', .42)), (-.5, mix('red', 'coral', .22)), (0, 'red'), (.5, mix('red', 'redDeep', .8)), (1, mix('redDeep', 'ink', .35))],
+REDS = dict(red=[(-1, mix('red', 'coral', .42)), (-.5, mix('red', 'coral', .22)), (0, 'red'), (.5, mix('red', 'redDeep', .8)), (1, mix('redDeep', 'jet', .35))],
             redtop=mix('red', 'coral', .62))
-DAY = dict(side=[(-1, mix('stone', 'slate', .16)), (-.6, mix('stone', 'slate', .26)), (-.1, mix('stone', 'slate', .74)), (.3, mix('slate', 'ink', .38)), (.7, mix('slate', 'ink', .86)), (1, 'ink')],
+DAY = dict(side=[(-1, mix('stone', 'graphite', .20)), (-.6, mix('stone', 'graphite', .32)), (-.1, mix('stone', 'graphite', .80)), (.3, mix('graphite', 'jet', .42)), (.7, mix('graphite', 'jet', .86)), (1, 'jet')],
            top='white', **REDS)
-NIGHT = dict(side=[(-1, mix('stone', 'slate', .55)), (-.5, mix('stone', 'slate', .85)), (0, mix('slate', 'ink', .28)), (.5, mix('slate', 'ink', .58)), (1, mix('slate', 'ink', .74))],
-             top='paper', **REDS)
 
 
 def rise(H):
@@ -176,7 +175,7 @@ def vcard():
     return '\n'.join(['BEGIN:VCARD', 'VERSION:3.0', f'N:{LAST};{FIRST}', f'FN:{NAME}', f'ORG:{GROUP}', f'TITLE:{TITLE}', f"TEL:{TEL.replace(' ', '')}", f'EMAIL:{MAIL}', 'END:VCARD'])
 
 
-def qr(f, x0, y0, S, dark='ink', light='paper', red='red'):
+def qr(f, x0, y0, S, dark='jet', light='paper', red='red'):
     q_ = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_L, border=0); q_.add_data(vcard(), optimize=0); q_.make(fit=True); M = q_.get_matrix(); n_ = len(M); q = S / n_
     finder = lambda i, j: (i < 7 and j < 7) or (i >= n_ - 7 and j < 7) or (i < 7 and j >= n_ - 7)
     f.dots([(x0 + (i + .5) * q, y0 + (j + .5) * q, q * .5) for j in range(n_) for i in range(n_) if M[j][i] and not finder(i, j)], dark)
@@ -194,31 +193,29 @@ def rr(x, y, h, r):
 
 # ------------------------------------------------------------------ the card
 def front():
-    A = Face('stone', .8); H = 6.0
-    c = City(A, 3.04, 66.6, 11.2, **DAY)
-    c.add('nawora-symbol', 0, 0, rise(H)); c.add('nawora-media-symbol', 0, 8.5, rise(H)); c.add('nawora-printing-symbol', 0, 17, solid(H))
-    c.shadows(mix('stone', 'slate', .22))
-    c.ground(-20, 28, -20, 40, mix('stone', 'slate', .34), .075, clear=[(4.5, 4, 40, 22.6), (4.5, 22, 25, 31), (46.5, 46.6, 86, 51.6), (60, 43, 86, 48), (70, 39.6, 86, 45)]); c.build(gloss=True)
-    k = dict(wght=790, wdth=104, track=-.02)
-    A.text(FIRST, 6, 10.4, 14.2, **k); A.text(LAST, 6, 16.0, 14.2, **k)
-    A.text(TITLE, 6, 20.6, 7.3, wght=520)
-    A.text('Nawora Group', 6, 26.0, 7.3, wght=740); A.text('of Companies', 6, 29.2, 7.3, wght=740)
-    for i, t in enumerate([WEB, TEL, MAIL]): A.text(t, 84, 42.8 + i * 3.6, 7.3, wght=540, a='r')
-    return A
+    F = Face('jet', .8)
+    iso_city(F, 3.5, 68.4, 12.5, (-12, 24), 6, 'paper', [mix('paper', 'graphite', .45), mix('graphite', 'jet', .15), mix('jet', 'graphite', .50)], mix('jet', 'graphite', .42), REDS4, 'jet')
+    F.path(poly([(-4, -4), (46, -4), (46, 59), (-4, 59)], True), 'jet')
+    k = dict(col='paper', wght=750, wdth=104, track=-.02)
+    F.text(FIRST, 7, 14, 16.5, **k); F.text(LAST, 7, 20.6, 16.5, **k)
+    F.text(TITLE, 7, 26.4, 7.6, col='stone', wght=500)
+    F.text(GROUP, 7, 37.2, 7, col='paper', wght=680); stack(F, [TEL, MAIL, WEB], 7, 40.9, 3.7, pt=7, col='stone', wght=480)
+    return F
 
 
 def back():
-    B = Face('ink', .8); H = 3.3
-    c = City(B, 1.47, 14.9, 35.3, **NIGHT); q = 7.25
+    B = Face('stone', .8); H = 3.4
+    c = City(B, 1.48, 15.0, 35.4, sun=(.44, .14), **DAY); q = 7.25
     for i, (n_, h) in enumerate((('nawora-symbol', rise(H)), ('nawora-media-symbol', rise(H)), ('nawora-printing-symbol', solid(H)))): c.add(n_, i * q, -i * q, h)
-    c.ground(-50, 70, -50, 70, mix('ink', 'slate', .5), .1, size=lambda X, Y: max(0, min(1, (Y - 29.5) / 7)) if X < 62 else 0, clear=[(4.5, 47.6, 38, 51)]); c.build()
+    c.shadows(mix('stone', 'graphite', .20))
+    c.ground(-50, 70, -50, 70, mix('stone', 'graphite', .38), .085, size=lambda X, Y: max(0, min(1, (Y - 30) / 6)), clear=[(64, 28, 87, 53), (4.5, 49, 38, 53)]); c.build(gloss=True)
     for k, (logo, acc, services) in enumerate(COMPANIES):
         x = 6 + k * 26.9
-        B.brand(logo, x, 6, 23.6, 'paper', sub='paper', acc=acc)
-        for i, t in enumerate(services): B.text(t, x, 14.9 + i * 2.64, 6.2, col='paper', wght=470, wdth=91)
-    B.text('Behind every better business.', 6, 50, 6.2, col=mix('ink', 'paper', .78), wght=520)
-    B.path(poly([(62.8, 30.2), (94, 30.2), (94, 59), (62.8, 59)], True), 'stone'); qr(B, 76.4 - 8.6, 32, 17.2, light='stone')
-    B.text('Scan to save my contact', 76.4, 52, 5.5, wght=560, a='c')
+        B.brand(logo, x, 6, 23.6, 'jet', sub='jet', acc=acc)
+        for i, t in enumerate(services): B.text(t, x, 14.9 + i * 2.64, 6.2, col='jet', wght=520, wdth=91)
+    B.text('Behind every better business.', 6, 51.7, 6.2, col='jet', wght=520)
+    qr(B, 84 - 17.6, 31.6, 17.6, light='stone')
+    B.text('Scan to save my contact', 75.2, 51.7, 5.3, col='jet', wght=560, a='c')
     return B
 
 

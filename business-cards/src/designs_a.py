@@ -220,33 +220,38 @@ def engraved():
     return A, B
 
 
+REDS4 = [mix('red', 'coral', .35), 'red', mix('red', 'redDeep', .5), 'redDeep']
+
+
+def iso_city(f, s, ox, oy, rng, H0, top, sides, ghost, redc, base=None, only=None):
+    cells = {(i, j): (r, red, g) for i, j, r, red, g in N_DOTS}
+    for d in range(2 * rng[0], 2 * rng[1]):
+        for i in range(rng[0], rng[1]):
+            j = d - i
+            if not rng[0] <= j < rng[1]: continue
+            r, red, g = cells.get((i, j), (.1, False, True))
+            if only and (i, j) not in only: continue
+            x, y = ox + (i - j) * .866 * s, oy + (i + j) * .5 * s
+            if not (-12 < x < 102 and -12 < y < 80): continue
+            a, b = (r if not g else .17) * s * 1.2247, (r if not g else .17) * s * .7071
+            if g: f.path(tf(circ(0, 0, 1), a, x, y, 0, b), ghost); continue
+            h = H0 * (r / .475) ** 1.1 * (1.35 if red else 1)
+            # shadow falls to the right on the ground
+            f.path(tf(circ(0, 0, 1), a, x + a * .55, y + b * .32, 0, b), base)
+            sd = [redc[1], redc[2], redc[3]] if red else sides
+            cuts = [-1, -.42, .38, 1]; el = lambda u: b * math.sqrt(max(0, 1 - u * u))
+            for q in range(3):
+                us = np.linspace(cuts[q], cuts[q + 1] + (.03 if q < 2 else 0), 12)
+                f.path(poly([(x + a * u, y - h) for u in us] + [(x + a * u, y + el(u)) for u in us[::-1]], True), sd[q])
+            f.path(tf(circ(0, 0, 1), a, x, y - h, 0, b), redc[0] if red else top)
+
+
 def skyline():
-    def city(f, s, ox, oy, rng, H0, top, sides, ghost, redc, base=None, only=None):
-        cells = {(i, j): (r, red, g) for i, j, r, red, g in N_DOTS}
-        for d in range(2 * rng[0], 2 * rng[1]):
-            for i in range(rng[0], rng[1]):
-                j = d - i
-                if not rng[0] <= j < rng[1]: continue
-                r, red, g = cells.get((i, j), (.1, False, True))
-                if only and (i, j) not in only: continue
-                x, y = ox + (i - j) * .866 * s, oy + (i + j) * .5 * s
-                if not (-12 < x < 102 and -12 < y < 80): continue
-                a, b = (r if not g else .17) * s * 1.2247, (r if not g else .17) * s * .7071
-                if g: f.path(tf(circ(0, 0, 1), a, x, y, 0, b), ghost); continue
-                h = H0 * (r / .475) ** 1.1 * (1.35 if red else 1)
-                # shadow falls to the right on the ground
-                f.path(tf(circ(0, 0, 1), a, x + a * .55, y + b * .32, 0, b), base)
-                sd = [redc[1], redc[2], redc[3]] if red else sides
-                cuts = [-1, -.42, .38, 1]; el = lambda u: b * math.sqrt(max(0, 1 - u * u))
-                for q in range(3):
-                    us = np.linspace(cuts[q], cuts[q + 1] + (.03 if q < 2 else 0), 12)
-                    f.path(poly([(x + a * u, y - h) for u in us] + [(x + a * u, y + el(u)) for u in us[::-1]], True), sd[q])
-                f.path(tf(circ(0, 0, 1), a, x, y - h, 0, b), redc[0] if red else top)
-    reds = [mix('red', 'coral', .35), 'red', mix('red', 'redDeep', .5), 'redDeep']
+    reds = REDS4
     A = Face('stone', .8)
-    city(A, 7.1, 45, 13.5, (-9, 17), 9.5, 'white', [mix('stone', 'slate', .35), mix('slate', 'ink', .15), 'ink'], mix('stone', 'slate', .30), reds, mix('stone', 'slate', .42))
+    iso_city(A, 7.1, 45, 13.5, (-9, 17), 9.5, 'white', [mix('stone', 'slate', .35), mix('slate', 'ink', .15), 'ink'], mix('stone', 'slate', .30), reds, mix('stone', 'slate', .42))
     B = Face('ink', .8)
-    city(B, 3.5, 68.4, 12.5, (-12, 24), 6, 'paper', [mix('paper', 'slate', .45), mix('slate', 'ink', .1), mix('ink', 'slate', .55)], mix('ink', 'slate', .42), reds, mix('ink', 'black', .7))
+    iso_city(B, 3.5, 68.4, 12.5, (-12, 24), 6, 'paper', [mix('paper', 'slate', .45), mix('slate', 'ink', .1), mix('ink', 'slate', .55)], mix('ink', 'slate', .42), reds, mix('ink', 'black', .7))
     B.path(poly([(-4, -4), (46, -4), (46, 59), (-4, 59)], True), 'ink')
     B.text(FIRST, 7, 14, 16.5, col='paper', wght=750, wdth=104, track=-.02); B.text(LAST, 7, 20.6, 16.5, col='paper', wght=750, wdth=104, track=-.02)
     B.text(TITLE, 7, 26.4, 7.6, col='stone', wght=500)
