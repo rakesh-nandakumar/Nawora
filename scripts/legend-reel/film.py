@@ -27,19 +27,32 @@ ease = lambda x: 1 - (1 - min(1, max(0, x))) ** 3
 io = lambda x: (lambda u: u * u * (3 - 2 * u))(min(1, max(0, x)))
 
 # ---------------------------------------------------------------- clips
+SKIP = 3   # the first frames settle from the still into motion
 def ff_frames(path, vf, w, h):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-vf', vf, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3)
+def tone(name):
+    """The motion model adds contrast: how to bring its colours back to those of the opening frame."""
+    st = np.asarray(Image.open(f'{build}/stills/{name}.png').convert('RGB').resize((144, 256), Image.BOX), np.float32)
+    v = ff_frames(f'{build}/clips/{name}.mp4', 'select=gte(n\\,6),scale=144:256:flags=area', 144, 256).astype(np.float32)
+    m0, s0, m1, s1 = st.mean((0, 1)), st.std((0, 1)), v.mean((0, 1, 2)), v.std((0, 1, 2)); k = np.clip(s0 / s1, .75, 1.2); return k * .8 + .2, (m0 - m1 * k) * .8
 @lru_cache(3)
 def clip(name):
     """Frames at 48 a second (in-between frames are estimated from motion), enlarged once and kept on disk."""
-    src = f'{build}/clips/{name}.mp4'; big = f'{build}/big/{name}.mp4'; os.makedirs(f'{build}/big', exist_ok=True)
+    src = f'{build}/clips/{name}.mp4'
+    if not os.path.exists(src):   # not animated yet: the still, with only the camera moving
+        return np.asarray(fit(Image.open(f'{build}/stills/{name}.png')))[None].repeat(2, 0)
+    big = f'{build}/big/{name}.mp4'; os.makedirs(f'{build}/big', exist_ok=True)
     if not os.path.exists(big) or os.path.getmtime(big) < os.path.getmtime(src):
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf', f'minterpolate=fps=48:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,scale={W}:-2:flags=lanczos,crop={W}:{H},unsharp=5:5:0.55:3:3:0.2',
+        k, o = tone(name); lut = 'lutrgb=' + ':'.join(f"{c}='clip(val*{a:.4f}+{b:.2f},0,255)'" for c, a, b in zip('rgb', k, o))
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf', f'{lut},minterpolate=fps=48:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,scale={W}:-2:flags=lanczos,crop={W}:{H},unsharp=5:5:0.55:3:3:0.2',
                         '-c:v', 'libx264', '-crf', '10', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', big], check=True)
     return ff_frames(big, 'null', W, H)
+def fit(im): k = W / im.width; return im.convert('RGB').resize((W, round(im.height * k)), Image.LANCZOS).crop((0, 0, W, H))
 def shot_frame(s, t):
-    fr = clip(s['clip']); a = s.get('from', 0) * 48; need = (s['end'] - s['t']) * 48
+    fr = clip(s['clip'])
+    if len(fr) == 2: u = (t - s['t']) / (s['end'] - s['t']); return zoom(fr[0], 1.02 + .10 * u)
+    fr = fr[2 * SKIP:]; a = s.get('from', 0) * 48; need = (s['end'] - s['t']) * 48
     sp = min(s.get('speed', 1), (len(fr) - 1 - a) / need)
     img = fr[min(len(fr) - 1, int(round(a + (t - s['t']) * 48 * sp)))]
     z0, z1 = s.get('zoom', (1.0, 1.025)); z = z0 + (z1 - z0) * (t - s['t']) / (s['end'] - s['t'])
@@ -65,7 +78,7 @@ def grade(img, look, f, shade=.38):
     elif look == 'night': x = curve(y + (x - y) * .72, .24) * np.array([.70, .84, .95], np.float32); v, g = 1.1, .020
     elif look == 'memory': x = curve(y + (x - y) * .35, .15) * np.array([1.16, 1.0, .74], np.float32) + .04; v, g = 1.7, .026
     else:
-        x = curve(x, .15); x = x + (1 - y) ** 2 * np.array([-.012, .004, .012], np.float32) + y ** 2 * np.array([.020, .006, -.022], np.float32); v, g = .85, .015
+        x = curve(x, .05) + .008; x = x + (1 - y) ** 2 * np.array([-.012, .004, .012], np.float32) + y ** 2 * np.array([.020, .006, -.022], np.float32); v, g = .6, .015
     x = x * (1 - v * (1 - VIG)) * (1 - shade * FOOT * (0 if CLEAN else 1)) + GRAIN[f % 6] * g
     return x
 
@@ -111,7 +124,7 @@ def words(text, style):
             y = 700
             for l in text: spaced(dr, y, l, f, 6, PAPER + (255,)); y += int(size * 1.12)
             dr.rectangle((W / 2 - 60, y - 68, W / 2 + 60, y - 65), fill=GOLD + (255,))
-            spaced(dr, y + 2, 'A SRI LANKAN FOLK LEGEND' if 'LEGEND' in text[0] else 'THE CITY WE KNOW AS KANDY', font('sans', 30, 560), 6, GOLD + (255,))
+            spaced(dr, y + 2, 'A SRI LANKAN FOLK LEGEND' if 'LEGEND' in text[0] else 'THE CITY WE KNOW AS KANDY', font('sans', 34, 700), 5, (255, 226, 150, 255))
         elif style == 'serif':
             f = font('serif', 78); y = 470
             for l in text: dr.text((W / 2, y), l, font=f, fill=PAPER + (255,), anchor='ms'); y += 92

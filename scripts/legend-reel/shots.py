@@ -70,3 +70,8 @@ KEYS = {
  # 8 found
  "visit":   dict(refs=["shop"], p=f"{NOW} The same shop owner from the reference image, the woman in the teal saree, smiling warmly as she hands a woven basket to a happy young couple of customers across the counter of her craft shop, warm light, shelves of baskets behind.", move="The shop owner smiles and hands the woven basket to the happy customers, who admire it. Warm light. Gentle handheld camera."),
 }
+
+# Longer clips for fast action, and the order to animate in: the story's turning points first
+ACTION = {"chase", "jackrun", "torock", "stop", "flee", "reverse", "bamboo", "passby"}
+ORDER = ("stop reverse jackrun flee torock turn chase prowl eye hands bamboo hears shock enter approach touch court idea "
+         "elephant shop craft wait open visit passby arrive victory kingrock build kandy aerial city overlook title").split()

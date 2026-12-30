@@ -1,8 +1,9 @@
 """Moves the opening frames: image-to-video with FastWan 2.2 TI2V 5B (Apache-2.0), 3 steps, on the CPU or a GPU.
 
-  python3 animate.py [name ...] [--seed N] [--frames 49] [--size 704x1280]
+  python3 animate.py [name ...] [--seed N] [--frames 33] [--size 576x1024]
 
-Writes .build/clips/<name>.mp4 (24 fps, near-lossless). Without names it makes the clips still missing.
+Writes .build/clips/<name>.mp4 (24 fps, near-lossless). Without names it makes the clips still
+missing. Shots with fast action get 41 frames. Below about 500 px wide the animals lose their shape.
 """
 import gc, os, subprocess, sys, time, zlib, torch, numpy as np
 from PIL import Image
@@ -10,11 +11,11 @@ import shots
 here = os.path.dirname(os.path.abspath(__file__))
 build = os.environ.get('BUILD', os.path.join(here, '.build')); model = os.environ.get('FASTWAN', 'FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers')
 arg = lambda f, d: sys.argv[sys.argv.index(f) + 1] if f in sys.argv else d
-seed = int(arg('--seed', 11)); F = int(arg('--frames', 49)); W, H = map(int, arg('--size', '704x1280').split('x'))
+seed = int(arg('--seed', 11)); F0 = int(arg('--frames', 33)); W, H = map(int, arg('--size', '576x1024').split('x'))
 names = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith('--') and not sys.argv[i - 1].startswith('--')]
 stills, out, cache = (os.path.join(build, d) for d in ('stills', 'clips', 'prompts'))
 for d in (out, cache): os.makedirs(d, exist_ok=True)
-names = names or [n for n in shots.KEYS if os.path.exists(f'{stills}/{n}.png') and not os.path.exists(f'{out}/{n}.mp4')]
+names = names or [n for n in shots.ORDER if os.path.exists(f'{stills}/{n}.png') and not os.path.exists(f'{out}/{n}.mp4')]
 dev = 'cuda' if torch.cuda.is_available() else 'cpu'; BF = torch.bfloat16
 
 # 1. Read the prompts (cached: the text encoder alone takes 11 GB).
@@ -47,7 +48,7 @@ log('models loaded')
 
 @torch.inference_mode()
 def make(n):
-    t0 = time.time()
+    t0 = time.time(); F = 41 if n in shots.ACTION and '--frames' not in sys.argv else F0
     img = Image.open(f'{stills}/{n}.png').convert('RGB').resize((W, H), Image.LANCZOS)
     x = torch.from_numpy(np.array(img)).float().permute(2, 0, 1)[None, :, None] / 127.5 - 1
     cond = (vae.encode(x.to(dev, BF)).latent_dist.mode().float().cpu() - mean) / std
