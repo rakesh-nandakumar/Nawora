@@ -31,3 +31,7 @@ scripts/hero-video/.build/
 
 # outreach plan and contacts: private, and this repository is public
 backlinks/
+
+# legend reel render cache (scripts/legend-reel)
+scripts/legend-reel/.build/
+scripts/legend-reel/__pycache__/

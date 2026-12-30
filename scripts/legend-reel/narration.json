@@ -1,0 +1,39 @@
+{
+ "voice": "si-LK-SameeraNeural",
+ "rate": "-3%",
+ "pitch": "-6Hz",
+ "lines": [
+  {"id": "1a", "gap": 0.9, "si": "මහනුවර නගරය බිහිවුණේ...", "en": "What if I told you that one legend of how *Kandy* began…"},
+  {"id": "1b", "gap": 0.1, "si": "හාවෙක් හිවලෙක් පස්සේ පන්නපු සිදුවීමක් නිසා කියලා කිව්වොත්, ඔබ විශ්වාස කරනවද?", "en": "…starts with a *hare chasing a jackal?*"},
+
+  {"id": "2a", "gap": 1.5, "si": "අද අපි මහනුවර කියලා හඳුන්වන ප්‍රදේශය ගැන, පරණ ජනප්‍රවාදයක හරි අපූරු කතාවක් තියෙනවා.", "en": "There is a fascinating *old legend* about the place we now call Kandy."},
+  {"id": "2b", "gap": 0.35, "si": "ඒ කාලේ මේ ප්‍රදේශය විශාල කැලෑවක්.", "en": "Back then, this land was one *vast forest.*"},
+
+  {"id": "3a", "gap": 0.7, "si": "දවසක්, උණ ගස් කපන්න කැලයට ගිය කූඩ හදන මනුස්සයෙක්ට,", "en": "One day, a *basket-mender* went into the forest to cut bamboo…"},
+  {"id": "3b", "gap": 0.25, "si": "කැලේ අමුතු සිදුවීමක් දකින්න ලැබෙනවා.", "en": "…and saw something *very strange.*"},
+
+  {"id": "4a", "gap": 0.8, "si": "එකපාරටම, හිවලෙක් හාවෙක් පස්සේ පන්නගෙන එනවා!", "en": "Suddenly, a jackal came *chasing a hare!*"},
+  {"id": "4b", "gap": 0.3, "si": "හාවා දුවගෙන ගිහින් විශේෂ ගලක් ළඟට එනවා.", "en": "The hare ran towards a *particular rock.*"},
+  {"id": "4c", "gap": 0.35, "si": "හැබැයි පුදුම දේ තමයි...", "en": "But here is the *strange part…*"},
+  {"id": "4d", "gap": 1.5, "si": "ඒ තැනට ආපු ගමන්, හිවලා පස්සට දුවන්න පටන් ගන්නවා!", "en": "The moment they reached it, the *jackal turned and ran!*"},
+  {"id": "4e", "gap": 0.3, "si": "දැන් හාවා තමයි හිවලා පස්සේ පන්නන්නේ!", "en": "Now the *hare* was chasing the *jackal!*"},
+
+  {"id": "5a", "gap": 0.9, "si": "මේක දැකපු කූඩ හදන මනුස්සයා පුදුම වෙනවා.", "en": "The basket-mender was *amazed.*"},
+  {"id": "5b", "gap": 0.35, "si": "ඔහු මේ ස්ථානය ගැන හොඳින් බලලා, එවකට රජතුමා ළඟට ගිහින් මේ සිදුවීම කියනවා.", "en": "He studied the place, then went and told *the king* what he had seen."},
+  {"id": "5c", "gap": 0.35, "si": "රජතුමාටත් මේක අහලා, ලොකු අදහසක් එනවා.", "en": "And it gave the king a *big idea.*"},
+
+  {"id": "6a", "gap": 0.7, "si": "සතුරෙක් පන්නගෙන ආවත්, මේ භූමියට ආවම පන්නන කෙනාම පසුබසිනවා නම්,", "en": "If even the hunter *retreats* when he reaches this ground…"},
+  {"id": "6b", "gap": 0.2, "si": "මේක ජයග්‍රාහී භූමියක් වෙන්න පුළුවන් කියලා.", "en": "…then this must be *victorious ground.*"},
+  {"id": "6c", "gap": 0.5, "si": "ඒ ජනප්‍රවාදයට අනුව, මේ ස්ථානයේ නගරයක් ඉදි කරලා, එය තම රාජධානියේ අගනුවර බවට පත් කරනවා.", "en": "So, the legend says, he built a city here and made it his *capital.*"},
+  {"id": "6d", "gap": 0.6, "si": "ඒ තමයි සේංකඩගල නුවර. අද අපි දන්න, මහනුවර.", "en": "*Senkadagala Nuwara.* The Kandy we know today."},
+
+  {"id": "7a", "gap": 1.6, "si": "මේ කතාවෙන් අපිට අදටත් ගන්න පුළුවන් හොඳ පාඩමක් තියෙනවා.", "en": "And there is a *lesson* in this story, even today."},
+  {"id": "7b", "gap": 0.4, "si": "ඔබේ ව්‍යාපාරය කොච්චර හොඳ වුණත්, ඔබේ සේවාව කොච්චර විශිෂ්ට වුණත්,", "en": "However good your business is, however excellent your service…"},
+  {"id": "7c", "gap": 0.35, "si": "ඔබව හොයාගන්න කෙනෙක්ට බැරි නම්, ඒ වටිනාකම ලෝකයට පෙනෙන්නේ නැහැ.", "en": "…if people *can't find you,* the world never sees its value."},
+
+  {"id": "8a", "gap": 0.6, "si": "අද ඒ වෙනස ඇති කරන්නේ, ඔබේ ඔන්ලයින් විසිබිලිටි එක.", "en": "Today, what makes that difference is your *online visibility.*"},
+  {"id": "8b", "gap": 0.3, "si": "ඔබේ ව්‍යාපාරයත් නිවැරදි මිනිසුන් අතරට ගෙන යන්න.", "en": "Let the *right people* discover your business."},
+  {"id": "8c", "gap": 0.6, "si": "නවෝරා.", "en": ""},
+  {"id": "8d", "gap": 0.35, "si": "ඔබේ ව්‍යාපාරය හොයාගන්න ලේසි කරමු.", "en": ""}
+ ]
+}
