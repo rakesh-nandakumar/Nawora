@@ -6,7 +6,7 @@ import numpy as np, soundfile as sf, pyloudnorm
 from scipy import signal
 from pedalboard import Pedalboard, Reverb, Compressor, HighpassFilter, LowpassFilter, Limiter, Delay, Distortion, Chorus, HighShelfFilter
 here = os.path.dirname(os.path.abspath(__file__)); os.makedirs(os.path.join(here, '.build'), exist_ok=True)
-S = 7 / 6; SR, BEAT, BAR, END = 48000, .4 * S, 1.6 * S, 43 * 1.6 * S # S turns the film's seconds into real ones
+S = 7 / 6; SR, BEAT, BAR, END = 48000, .4 * S, 1.6 * S, 40 * 1.6 * S # S turns the film's seconds into real ones
 N = int((END + 2) * SR); rng = np.random.default_rng(3)
 B = lambda bar, beat=0: bar * BAR + beat * BEAT
 T = lambda d: np.arange(int(d * SR)) / SR
@@ -68,7 +68,7 @@ def theme(b0, bars, g=1., oct=0, soft=False):
 		for x, q in ((0, m), (2.5 if b % 2 == 0 else 2, n)): put('keys', B(b0 + b, x), piano(q + oct, 3.2, .6 if soft else 1.), g); put('keys', B(b0 + b, x), piano(q + oct - 12, 2.6, .5), .5 * g)
 		for x, q in ((0, c[0] - 12), (1, c[2]), (1.5, c[1]), (3, c[3]), (3.5, c[2])): put('keys', B(b0 + b, x), piano(q, 2.2, .5), .3 * g, -.35)
 
-# --- 0: Sri Lanka, 2023: a wall of pixels switching on
+# --- 0: Sri Lanka: a wall of pixels switching on
 put('fx', 0, slam(), .7); put('sub', 0, boom(1.6), .5)
 for i in range(64): t = .04 + i * .02 * S; put('fx', t, tick(700 * 2 ** rng.integers(0, 4) * [1, 1.189, 1.498][i % 3], .024), .16 + .1 * i / 64, rng.uniform(-.9, .9))
 put('synth', 0, strings([41, 53, 60], BAR * 1.1, 900, .2, .2), .5); put('fx', B(0, 2), whoosh(BEAT * 2), .4)
@@ -132,64 +132,58 @@ W = B(9) + 1.3 * S; hit(W, .55); put('lead', W, bell(80, 2.5), .5); put('lead', 
 for x in (0, .1, .2): put('fx', B(9, 3) + x * S, slam(), .35)
 for x, g in ((1.0, .7), (2, .9), (2.75, .6)): k(B(10, x), g)
 put('drum', B(10, 2), C, .7); put('fx', B(10, 2), whoosh(BEAT * 2, True, 200, 9000), .6)
-# --- 11–13: the record
-groove(11, 3, 'half')
-for b, m in enumerate((72, 75, 80)): hit(B(11 + b), .4); put('synth', B(11 + b), strings(chord(b), BAR * 1.05, 2400 + 400 * b, .05, .2), .85); put('keys', B(11 + b), piano(m, 3), .9); put('keys', B(11 + b), piano(m + 12, 2.6), .5); put('keys', B(11 + b, 2), piano([75, 77, 84][b], 2.4), .7)
-for i in range(40): put('lead', B(11) + i * .013 * S, pop(60 + i % 24), .07, .8 * np.sin(i))
-for i in range(90): put('lead', B(13) + i * .009 * S, pop(62 + i // 4), .1, -.8 + 1.6 * (i % 10) / 9) # nine in ten light up
-put('synth', B(13, 2), rev(strings([53, 60, 65], BEAT * 2, 3000, .1, .1)), .5)
-# --- 14–16: the news: the drums stop
-put('sub', B(14), boom(2.4, 36), .5); put('fx', B(14), slam(), .3)
-for x in range(0, 10, 2): put('sub', B(14, x), b808(29, .22), .5); put('sub', B(14, x) + .17, b808(29, .2), .32) # a heartbeat
-theme(14, 3, .95, 0, True)
-for b in range(3): put('synth', B(14 + b), strings([[53, 60], [49, 56, 65], [56, 60, 63, 68]][b], BAR * 1.1, 900 + 600 * b, .4, .3), .6 + .15 * b)
-put('fx', B(14, 2), slam(), .5); put('fx', B(15), slam(), .45)
-for i in range(9): put('fx', B(15, 1 + i / 2), tick(1700 + 160 * (i % 3), .04), .95, .15 * (-1) ** i); put('lead', B(15, 1 + i / 2), pluck([65, 68, 72, 75, 77, 80, 84, 87, 89][i], .3, 4000), .3) # typing the address
-put('fx', B(16, 2), slam(), .9); put('lead', B(16, 2), bell(89, 2), .6); put('sub', B(16, 2), boom(.9, 46), .6); put('synth', B(16, 2), riser(BEAT * 2, 53, 77), .8); put('fx', B(16, 2), whoosh(BEAT * 2, True, 200, 12000), 1.)
-# --- 17–21: the site
-hit(B(17), 1.); groove(17, 5, 'anthem')
-for x in (3.2, 4.4, 5.4, 6.4): put('fx', B(17, x), whoosh(.45, True, 400, 7000), .45)
-put('fx', B(19), whoosh(.9, False, 200, 8000), .7)
-for x in (3, 3.5, 7, 7.5): put('fx', B(19, x), slam(), .45)
-for x in (1.15, 2.55, 3.6): put('fx', B(19) + x * S, whoosh(.9, True, 300, 4000), .35) # the page scrolls
-put('fx', B(21, 2), whoosh(BEAT * 2, True, 300, 11000), .8)
-# --- 22–25: Innovations
-hit(B(22), .8); groove(22, 4, 'drive')
-for i in (0, 1, 3, 5, 7, 8, 9, 10, 11, 13): put('fx', B(22, i), whoosh(.3, False, 300, 6500), .35, .6 * (-1) ** i)
-for i in (0, 1, 11, 13): put('synth', B(22, i), braam(41, .5), .35)
-for b in range(4): put('synth', B(22 + b), strings(chord(b), BAR, 1600 + 300 * b, .05, .1), .4)
-put('fx', B(25, 2), whoosh(BEAT * 2, True, 300, 11000), .9); put('synth', B(25, 2), riser(BEAT * 2, 53, 77), .5)
-# --- 26–28: Media, all bounce
-hit(B(26), .7); groove(26, 3, 'bounce')
-for i in range(5): t = B(26, 2 * i); put('fx', t, whoosh(.22, False, 500, 8000), .5); [put('lead', t + j * .028, pop([65, 68, 72, 77, 80, 84][j]), .32, -.5 + j * .2) for j in range(6)]
-for i in range(26): put('fx', B(28, 3) + i * BEAT / 26, pop(60 + i), .05 + .012 * i, rng.uniform(-.8, .8)) # the dots close
-# --- 29–32: Printing, the press as a drum kit
-hit(B(29), .5); put('synth', B(29), saws(chord(2), BAR, 1500, .02, .01, .2), .6); put('bass', B(29), b808(32 + 12, .9), .7)
-for i in range(4): put('fx', B(29, i), slam(), .45); put('lead', B(29, i), bell([68, 72, 75, 79][i], 1.4), .35, [.6, .2, -.2, -.6][i])
-for i in range(50): put('fx', B(29, 2.2) + rng.random() * .75 * S, pop(rng.integers(55, 86)), .13, rng.uniform(-1, 1))
-put('fx', B(29, 2), whoosh(BEAT * 2), .7)
-for i in range(4): put('fx', B(30, i), slam(), 1.); put('sub', B(30, i), boom(.5, 44), .5); put('synth', B(30, i), saws(chord(3)[:i + 1], BEAT, 2500 + 900 * i, .014, .004, .05), .6)
-for i in range(4): b = B(31, 2 * i); put('fx', b, slam(), 1.); k(b); k(b + 1.5 * BEAT, .6); put('drum', b + BEAT, C, .75); put('synth', b, saws([[53, 56, 60], [56, 60, 63], [58, 61, 65], [60, 64, 67]][i], .5, 6000, .015, .003, .15), .85); put('synth', b + 1.5 * BEAT, saws([[53, 56, 60], [56, 60, 63], [58, 61, 65], [60, 64, 67]][i], .18, 5000, .015, .003, .06), .55); put('bass', b, b808([29, 32, 34, 36][i] + 12, .55), .7)
-for i in range(48): b = B(30, i / 4); put('fx', b, filt(noise(.03), [1800, 5200], 'band') * np.exp(-T(.03) * 120), .55 if i % 4 == 2 else .3, .5 * (-1) ** i)
-for i in range(26): put('fx', B(32, 3) + i * BEAT / 26, pop(70 - i), .05 + .012 * i, rng.uniform(-.8, .8))
-# --- 33–34: three marks, then one
-for i, m in enumerate((53, 56, 60)): put('sub', B(33, i), boom(1.2, 38), .7); put('fx', B(33, i), slam(), .6); put('synth', B(33, i), saws([m, m + 12, m + 7], 1.6 - i * .2, 2600, .016, .004, .5), .7); put('keys', B(33, i), piano(m + 19, 2.6), .8, -.4 + .4 * i); put('lead', B(33, i), bell(m + 24, 2), .4, -.6 + .6 * i)
-put('synth', B(34), strings(chord(1), BAR * .95, 3000, .3, .02), .8); put('synth', B(34), riser(1.52 * S, 41, 77), .8); put('fx', B(34), whoosh(1.52 * S, True, 150, 12000), 1.)
-for i in range(24): x = 1 - (1 - i / 24) ** 1.7; put('drum', B(34) + x * 1.5 * S, C, .05 + .35 * (i / 24) ** 2)
-# --- 35–36: every page of it
-hit(B(35), .9); groove(35, 2, 'anthem'); hit(B(36), .6); put('fx', B(35, 2), whoosh(BEAT * 2, True, 300, 11000), .6)
-# --- 37: everything falls back into the dot
-d = 3 * BEAT; x = rev(saws([53, 56, 60, 63, 68], d, 7000, .02, .3, .01)); t = T(d); put('synth', B(37), x * (t / d) ** 1.5, 1.); put('fx', B(37), whoosh(d, True, 120, 10000), 1.1); put('fx', B(37), rev(boom(d, 36)), .5)
-put('lead', B(37, 3), bell(77, .6), .3); put('sub', B(37, 3), b808(29, .14), .4)
-# --- 38–end: the mark, with the theme in full
-hit(B(38), 1.25); theme(38, 4, 1.1)
-for b in range(4): c = [root(b) + 12] + chord(b); put('synth', B(38 + b), strings(c + [chord(b)[2] + 12], BAR * 1.15, 2300 + 500 * b, .02 if b == 0 else .15, .3), 1.05); put('synth', B(38 + b), saws(c, BAR, 1800 + 500 * b, .014, .02, .2), .4); put('bass', B(38 + b), b808(root(b) + 12, 1.7), .55)
-for b in range(4): k(B(38 + b), .9); put('drum', B(38 + b, 2), C, .55); b % 2 and k(B(38 + b, 2.75), .5)
-for b in range(4): [put('lead', B(38 + b, x), saws([q, q + 12], 1.1, 5000, .008, .03, .4), .26) for x, q in ((0, THEME[b][0]), (2.5 if b % 2 == 0 else 2, THEME[b][1]))]
-for i in range(6): put('fx', B(39) + (.05 + i * .07) * S, slam(), .28, -.6 + i * .24)
-for i in range(9): put('fx', B(40) + (.22 + i * .055) * S, tick(1900 + 140 * (i % 3), .03), .5, .1)
-put('fx', B(40), slam(), .45); put('lead', B(41), bell(89, 2.4), .3)
-t0 = B(42); hit(t0, .5); put('synth', t0, strings([41, 53, 60, 65, 68, 72], BAR, 2600, .02, .9), 1.); put('keys', t0, piano(77, 3), .9); put('keys', t0, piano(65, 3), .7); put('lead', t0, bell(84, 2), .3)
+# --- 11–13: the news: the drums stop
+put('sub', B(11), boom(2.4, 36), .5); put('fx', B(11), slam(), .3)
+for x in range(0, 10, 2): put('sub', B(11, x), b808(29, .22), .5); put('sub', B(11, x) + .17, b808(29, .2), .32) # a heartbeat
+theme(11, 3, .95, 0, True)
+for b in range(3): put('synth', B(11 + b), strings([[53, 60], [49, 56, 65], [56, 60, 63, 68]][b], BAR * 1.1, 900 + 600 * b, .4, .3), .6 + .15 * b)
+put('fx', B(11, 2), slam(), .5); put('fx', B(12), slam(), .45)
+for i in range(9): put('fx', B(12, 1 + i / 2), tick(1700 + 160 * (i % 3), .04), .95, .15 * (-1) ** i); put('lead', B(12, 1 + i / 2), pluck([65, 68, 72, 75, 77, 80, 84, 87, 89][i], .3, 4000), .3) # typing the address
+put('fx', B(13, 2), slam(), .9); put('lead', B(13, 2), bell(89, 2), .6); put('sub', B(13, 2), boom(.9, 46), .6); put('synth', B(13, 2), riser(BEAT * 2, 53, 77), .8); put('fx', B(13, 2), whoosh(BEAT * 2, True, 200, 12000), 1.)
+# --- 14–18: the site
+hit(B(14), 1.); groove(14, 5, 'anthem')
+for x in (3.2, 4.4, 5.4, 6.4): put('fx', B(14, x), whoosh(.45, True, 400, 7000), .45)
+put('fx', B(16), whoosh(.9, False, 200, 8000), .7)
+for x in (3, 3.5, 7, 7.5): put('fx', B(16, x), slam(), .45)
+for x in (1.15, 2.55, 3.6): put('fx', B(16) + x * S, whoosh(.9, True, 300, 4000), .35) # the page scrolls
+put('fx', B(18, 2), whoosh(BEAT * 2, True, 300, 11000), .8)
+# --- 19–22: Innovations
+hit(B(19), .8); groove(19, 4, 'drive')
+for i in (0, 1, 3, 5, 7, 8, 9, 10, 11, 13): put('fx', B(19, i), whoosh(.3, False, 300, 6500), .35, .6 * (-1) ** i)
+for i in (0, 1, 11, 13): put('synth', B(19, i), braam(41, .5), .35)
+for b in range(4): put('synth', B(19 + b), strings(chord(b), BAR, 1600 + 300 * b, .05, .1), .4)
+put('fx', B(22, 2), whoosh(BEAT * 2, True, 300, 11000), .9); put('synth', B(22, 2), riser(BEAT * 2, 53, 77), .5)
+# --- 23–25: Media, all bounce
+hit(B(23), .7); groove(23, 3, 'bounce')
+for i in range(5): t = B(23, 2 * i); put('fx', t, whoosh(.22, False, 500, 8000), .5); [put('lead', t + j * .028, pop([65, 68, 72, 77, 80, 84][j]), .32, -.5 + j * .2) for j in range(6)]
+for i in range(26): put('fx', B(25, 3) + i * BEAT / 26, pop(60 + i), .05 + .012 * i, rng.uniform(-.8, .8)) # the dots close
+# --- 26–29: Printing, the press as a drum kit
+hit(B(26), .5); put('synth', B(26), saws(chord(2), BAR, 1500, .02, .01, .2), .6); put('bass', B(26), b808(32 + 12, .9), .7)
+for i in range(4): put('fx', B(26, i), slam(), .45); put('lead', B(26, i), bell([68, 72, 75, 79][i], 1.4), .35, [.6, .2, -.2, -.6][i])
+for i in range(50): put('fx', B(26, 2.2) + rng.random() * .75 * S, pop(rng.integers(55, 86)), .13, rng.uniform(-1, 1))
+put('fx', B(26, 2), whoosh(BEAT * 2), .7)
+for i in range(4): put('fx', B(27, i), slam(), 1.); put('sub', B(27, i), boom(.5, 44), .5); put('synth', B(27, i), saws(chord(3)[:i + 1], BEAT, 2500 + 900 * i, .014, .004, .05), .6)
+for i in range(4): b = B(28, 2 * i); put('fx', b, slam(), 1.); k(b); k(b + 1.5 * BEAT, .6); put('drum', b + BEAT, C, .75); put('synth', b, saws([[53, 56, 60], [56, 60, 63], [58, 61, 65], [60, 64, 67]][i], .5, 6000, .015, .003, .15), .85); put('synth', b + 1.5 * BEAT, saws([[53, 56, 60], [56, 60, 63], [58, 61, 65], [60, 64, 67]][i], .18, 5000, .015, .003, .06), .55); put('bass', b, b808([29, 32, 34, 36][i] + 12, .55), .7)
+for i in range(48): b = B(27, i / 4); put('fx', b, filt(noise(.03), [1800, 5200], 'band') * np.exp(-T(.03) * 120), .55 if i % 4 == 2 else .3, .5 * (-1) ** i)
+for i in range(26): put('fx', B(29, 3) + i * BEAT / 26, pop(70 - i), .05 + .012 * i, rng.uniform(-.8, .8))
+# --- 30–31: three marks, then one
+for i, m in enumerate((53, 56, 60)): put('sub', B(30, i), boom(1.2, 38), .7); put('fx', B(30, i), slam(), .6); put('synth', B(30, i), saws([m, m + 12, m + 7], 1.6 - i * .2, 2600, .016, .004, .5), .7); put('keys', B(30, i), piano(m + 19, 2.6), .8, -.4 + .4 * i); put('lead', B(30, i), bell(m + 24, 2), .4, -.6 + .6 * i)
+put('synth', B(31), strings(chord(1), BAR * .95, 3000, .3, .02), .8); put('synth', B(31), riser(1.52 * S, 41, 77), .8); put('fx', B(31), whoosh(1.52 * S, True, 150, 12000), 1.)
+for i in range(24): x = 1 - (1 - i / 24) ** 1.7; put('drum', B(31) + x * 1.5 * S, C, .05 + .35 * (i / 24) ** 2)
+# --- 32–33: every page of it
+hit(B(32), .9); groove(32, 2, 'anthem'); hit(B(33), .6); put('fx', B(32, 2), whoosh(BEAT * 2, True, 300, 11000), .6)
+# --- 34: everything falls back into the dot
+d = 3 * BEAT; x = rev(saws([53, 56, 60, 63, 68], d, 7000, .02, .3, .01)); t = T(d); put('synth', B(34), x * (t / d) ** 1.5, 1.); put('fx', B(34), whoosh(d, True, 120, 10000), 1.1); put('fx', B(34), rev(boom(d, 36)), .5)
+put('lead', B(34, 3), bell(77, .6), .3); put('sub', B(34, 3), b808(29, .14), .4)
+# --- 35–end: the mark, with the theme in full
+hit(B(35), 1.25); theme(35, 4, 1.1)
+for b in range(4): c = [root(b) + 12] + chord(b); put('synth', B(35 + b), strings(c + [chord(b)[2] + 12], BAR * 1.15, 2300 + 500 * b, .02 if b == 0 else .15, .3), 1.05); put('synth', B(35 + b), saws(c, BAR, 1800 + 500 * b, .014, .02, .2), .4); put('bass', B(35 + b), b808(root(b) + 12, 1.7), .55)
+for b in range(4): k(B(35 + b), .9); put('drum', B(35 + b, 2), C, .55); b % 2 and k(B(35 + b, 2.75), .5)
+for b in range(4): [put('lead', B(35 + b, x), saws([q, q + 12], 1.1, 5000, .008, .03, .4), .26) for x, q in ((0, THEME[b][0]), (2.5 if b % 2 == 0 else 2, THEME[b][1]))]
+for i in range(6): put('fx', B(36) + (.05 + i * .07) * S, slam(), .28, -.6 + i * .24)
+for i in range(9): put('fx', B(37) + (.22 + i * .055) * S, tick(1900 + 140 * (i % 3), .03), .5, .1)
+put('fx', B(37), slam(), .45); put('lead', B(38), bell(89, 2.4), .3)
+t0 = B(39); hit(t0, .5); put('synth', t0, strings([41, 53, 60, 65, 68, 72], BAR, 2600, .02, .9), 1.); put('keys', t0, piano(77, 3), .9); put('keys', t0, piano(65, 3), .7); put('lead', t0, bell(84, 2), .3)
 
 # --- mix ---
 duck = np.ones(N)
@@ -204,10 +198,10 @@ for n, x in bus.items():
 low = signal.sosfiltfilt(signal.butter(2, 120 / (SR / 2), output='sos'), mix); mix = mix - low + low.mean(0) # the low end is mono
 end = int(END * SR); mix = mix[:, :end]
 # the shape of the whole: quiet before each drop, full after it (bars, dB)
-SHAPE = [(B(x), g) for x, g in ((0, -2), (1, -3), (3, -6), (3.95, -2), (4, 1.5), (4.6, -3), (5, -4), (5.97, -2), (6, -.5), (9, -1), (9.1, -4), (9.8, -1), (10.9, -1.5), (11, -.5), (14, -.5), (14.05, -5), (16, -4), (16.95, -1.5), (17, 1.5), (22, 1.5), (29, 1.5), (29.05, -2), (30, -1), (33, -.5), (33.05, -2.5), (34, -5), (34.95, -1.5), (35, 1.5), (37, 1), (37.05, -4), (37.7, -2), (37.8, -8), (37.97, -8), (38, 2), (39, 0), (42, -.5), (43, -2))]
+SHAPE = [(B(x), g) for x, g in ((0, -2), (1, -3), (3, -6), (3.95, -2), (4, 1.5), (4.6, -3), (5, -4), (5.97, -2), (6, -.5), (9, -1), (9.1, -4), (9.8, -1), (10.9, -1.5), (11, -.5), (11.05, -5), (13, -4), (13.95, -1.5), (14, 1.5), (19, 1.5), (26, 1.5), (26.05, -2), (27, -1), (30, -.5), (30.05, -2.5), (31, -5), (31.95, -1.5), (32, 1.5), (34, 1), (34.05, -4), (34.7, -2), (34.8, -8), (34.97, -8), (35, 2), (36, 0), (39, -.5), (40, -2))]
 mix = mix * 10 ** (np.interp(np.arange(end) / SR, *zip(*SHAPE)) / 20)
 mix = Pedalboard([HighpassFilter(28), Compressor(-10, 1.6, 20, 200)])(mix.astype(np.float32), SR).astype(np.float64)
-for a, b in ((B(4) - .045, B(4)), (B(17) - .06, B(17)), (B(38) - .18, B(38))): mix[:, int(a * SR):int(b * SR)] *= np.linspace(1, 0, int(b * SR) - int(a * SR)) ** .5 # a breath before the biggest hits
+for a, b in ((B(4) - .045, B(4)), (B(14) - .06, B(14)), (B(35) - .18, B(35))): mix[:, int(a * SR):int(b * SR)] *= np.linspace(1, 0, int(b * SR) - int(a * SR)) ** .5 # a breath before the biggest hits
 mix[:, -int(1.2 * SR):] *= np.linspace(1, 0, int(1.2 * SR)) ** 1.4
 from scipy.ndimage import minimum_filter1d, uniform_filter1d
 def limit(x, ceil): # look-ahead limiter on 4x oversampled peaks
@@ -219,4 +213,4 @@ print('loudness', round(l, 1), 'LUFS, peak', round(float(np.abs(mix).max()), 2))
 sf.write(os.path.join(here, '.build', 'score.wav'), mix.T, SR, subtype='PCM_24')
 P = lambda a, b: 10 * np.log10((signal.sosfilt(signal.butter(4, [a / (SR / 2), b / (SR / 2)], 'band', output='sos'), mix.mean(0)) ** 2).mean())
 print('bands dB:', {f'{a}-{b}': round(P(a, b), 1) for a, b in ((28, 60), (60, 120), (120, 250), (250, 1000), (1000, 4000), (4000, 9000), (9000, 18000))})
-print('bars:', ' '.join(f'{b}:{20 * np.log10(np.sqrt((mix[:, int(B(b) * SR):int(B(b + 1) * SR)] ** 2).mean()) + 1e-9):.0f}' for b in range(43)))
+print('bars:', ' '.join(f'{b}:{20 * np.log10(np.sqrt((mix[:, int(B(b) * SR):int(B(b + 1) * SR)] ** 2).mean()) + 1e-9):.0f}' for b in range(40)))

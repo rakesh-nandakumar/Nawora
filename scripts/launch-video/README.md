@@ -1,6 +1,6 @@
 # The launch film: “It started with one dot”
 
-An 80-second film for the launch of nawora.lk, in 9:16 and 16:9, 1080p at 60 frames a second. `encode.sh` writes the finished files to `launch/`, which git ignores because of their size.
+A 75-second film for the launch of nawora.lk, in 9:16 and 16:9, 1080p at 60 frames a second. `encode.sh` writes the finished files to `launch/`, which git ignores because of their size.
 
 It says three things, in this order: Nawora is an established group of companies, it now has a website, and
 this is everything it does. The look comes from the logo, an N made of dots with one in red: nearly
@@ -8,19 +8,16 @@ everything in the film is made of dots, and the red one leads. Words that must b
 
 | Time | Scene |
 | --- | --- |
-| 0:00 | SRI LANKA 2023 on an LED wall. IT STARTED WITH ONE DOT |
+| 0:00 | SRI LANKA on an LED wall. IT STARTED WITH ONE DOT |
 | 0:06 | The dot falls into a sea of balls; the name rises: Nawora, Group of Companies |
 | 0:17 | The balls land as Sri Lanka |
-| 0:21 | The record, a ball for each: 200+ projects, 100+ clients, 90%+ of clients come back |
-| 0:26 | INTRODUCING OUR WEBSITE: the address is typed, the red dot presses Go |
-| 0:32 | The site as a wall of balls, one per pixel, then the real page on a phone: everything we do, in one place |
-| 0:41 | Nawora Innovations: the tunnel |
-| 0:49 | Nawora Media: the red room |
-| 0:54 | Nawora Printing: ink, plates and overprint |
-| 1:02 | Three marks become one dot; the site's pages; nawora.lk |
-| 1:11 | The mark, the name, OUR WEBSITE IS LIVE, the address, the slogan |
-
-The year and the figures come from the site's own About page (`src/content/pages/about.json`). If they change there, change `PROOF` in `film.js`.
+| 0:21 | INTRODUCING OUR WEBSITE: the address is typed, the red dot presses Go |
+| 0:27 | The site as a wall of balls, one per pixel, then the real page on a phone: everything we do, in one place |
+| 0:35 | Nawora Innovations: the tunnel |
+| 0:43 | Nawora Media: the red room |
+| 0:49 | Nawora Printing: ink, plates and overprint |
+| 0:56 | Three marks become one dot; the site's pages; nawora.lk |
+| 1:05 | The mark, the name, OUR WEBSITE IS LIVE, the address, the slogan |
 
 | File | What it does |
 | --- | --- |

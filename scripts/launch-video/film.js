@@ -4,7 +4,7 @@ import { lin, model, add, mul, sub, norm, cross, len } from './engine.js';
 import { word, halftone, draw, measure, letters } from './type.js';
 export const SLOW = 7 / 6, BEAT = 0.4, BAR = 1.6;
 // where each scene starts, in bars
-const AT = { screen: 0, dot: 1, fall: 3, splash: 4, name: 6, island: 9, proof: 11, launch: 14, wall: 17, phone: 19, tunnel: 22, media: 26, ink: 29, plates: 30, jobs: 31, trio: 33, gallery: 35, finale: 38, end: 43 };
+const AT = { screen: 0, dot: 1, fall: 3, splash: 4, name: 6, island: 9, launch: 11, wall: 14, phone: 16, tunnel: 19, media: 23, ink: 26, plates: 27, jobs: 28, trio: 30, gallery: 32, finale: 35, end: 40 };
 const END0 = AT.end * BAR; export const END = END0 * SLOW;
 const B = (bar, beat = 0) => bar * BAR + beat * BEAT;
 
@@ -39,7 +39,7 @@ export async function prepare(eng) {
 
 	// LED wall: the words are lit pixels
 	D.ledW = V(150, 72); D.ledH = V(84, 128);
-	D.led = halftone(D.ledW, D.ledH, (x, w, h) => { const o = { wdth: V(100, 84), align: .5, track: .02 }; if (P) { const s = w * .92 / measure('LANKA', 1, o); ['SRI', 'LANKA', '2023'].forEach((l, i) => draw(x, l, w / 2, h / 2 + (i - 1) * s * .92 + s * .343, s, o)); } else { const s = w * .84 / measure('SRI LANKA', 1, o); draw(x, 'SRI LANKA', w / 2, h * .46, s, o); draw(x, '2023', w / 2, h * .54 + s * .69, s, o); } });
+	D.led = halftone(D.ledW, D.ledH, (x, w, h) => { const o = { wdth: V(100, 84), align: .5, track: .02 }; if (P) { const s = w * .92 / measure('LANKA', 1, o); ['SRI', 'LANKA'].forEach((l, i) => draw(x, l, w / 2, h / 2 + (i - .5) * s * .92 + s * .343, s, o)); } else { const s = w * .84 / measure('SRI LANKA', 1, o); draw(x, 'SRI LANKA', w / 2, h / 2 + s * .343, s, o); } });
 
 	// the sea, and the name standing up out of it
 	D.sx = V(250, 170); D.sz = V(190, 230); D.sp = 0.5;
@@ -107,7 +107,7 @@ const tag = (t0, t1, title, line) => (x, w, h, t) => { const k = outExpo(seg(t, 
 	x.save(); x.globalAlpha = k; x.fillStyle = 'rgba(9,9,10,.9)'; x.beginPath(); x.roundRect(w / 2 - bw / 2, y, bw, bh, s * .95); x.fill(); const t1w = measure(title, s, o) + s * 1.1; x.fillStyle = '#E1251B'; x.beginPath(); x.arc(w / 2 - t1w / 2 + s * .36, y + s * 1.3, s * .34, 0, 7); x.fill(); x.fillStyle = '#FFFFFF'; draw(x, title, w / 2 - t1w / 2 + s * 1.1, y + s * 1.64, s, o); x.fillStyle = '#CFCAC4'; draw(x, line, w / 2, y + s * 2.95, s2, { ...o2, align: .5 }); x.restore(); };
 const viewW = (dist, fov) => 2 * dist * Math.tan(fov * Math.PI / 360) * A;
 
-// ---------------------------------------------------------------- 1. a place and a year, on an LED wall
+// ---------------------------------------------------------------- 1. a place, on an LED wall
 function screen(t, e) {
 	const k = io(seg(t, 0.02, 1.02)), w = D.ledW, h = D.ledH, full = h / 2 / Math.tan(20 * Math.PI / 180) * V(1.02, 1);
 	const d = Math.exp(mix(Math.log(5), Math.log(full), k));
@@ -235,21 +235,7 @@ function island(t, e) {
 	return { ...seaLook, cam, dot: [dx, dy, dz, .8], dotC: mul(RED, 3), glow: .45, shadow: { at: [0, 0, 0], r: 26 }, overlay: ov, post: { bloom: .7, ca: .015, vig: .5, shake: shakeAt(t, wash, .02), wipe: 0 } };
 }
 
-// ---------------------------------------------------------------- 7. the record: one ball for every project, then for every client
-const PROOF = [['200+', 'PROJECTS COMPLETED'], ['100+', 'CLIENTS'], ['90%+', 'OF CLIENTS COME BACK']];
-function proof(t, e) {
-	const u = t - B(AT.proof), i = Math.min(2, Math.floor(u / BAR + 1e-6)), f = u - i * BAR, cy = V(2.6, 1.9), a1 = io(seg(u, B(1) - .12, B(1) + .5)), sw = .5 * Math.sin(u * .9), gs = V(.9, .79);
-	const c = Math.cos(sw), s = Math.sin(sw);
-	for (let n = 0; n < 200; n++) { const q = V(4.55, 4) * Math.sqrt((n + .5) / 200), an = n * 2.39996 + u * .25, m = n >> 1, gx = (m % 10) - 4.5, gy = 4.5 - Math.floor(m / 10), a = outBack(seg(u - q * .07, 0, .5), 1.4), red = i === 2 && m < 90 ? clamp((f - m * .009) * 9) : 0; // two projects make a client; nine clients in ten light up
-		const x = mix(Math.cos(an) * q, gx * gs, a1), y = mix(Math.sin(an) * q, gy * gs, a1), z = Math.sin(a1 * Math.PI) * 3 * (hash(n) - .3) + (red > 0 && red < 1 ? .9 * Math.sin(red * Math.PI) : 0), r = mix(V(.255, .23), V(.4, .36), a1) * a;
-		if (a1 >= 1 && n % 2) continue; e.ball(x * c + z * s, cy + y, -x * s + z * c, r, mixv(WHITE, RED, red), 0, red > .5 ? 1.1 : 0); }
-	const [num, line] = PROOF[i], W = viewW(22, 46), o = { wdth: 100, wght: 900, track: 0 }, cap = V(2.6, W * .82 / measure(num, 1 / .686, o)), k = outBack(seg(f, .02, .5), 1.2), ny = V(-5.2, -5.4), lk = outExpo(seg(f, .16, .66));
-	stand(num, cap, o, (j, x) => { const g = outBack(seg(f - j * .05, .02, .5), 1.2); return { p: [x, ny - (1 - g) * 3, 1], s: Math.max(0, g), rx: (1 - clamp(g)) * 1.4, ry: -.16 * Math.sin(u) }; });
-	say(line, [0, ny - V(1, 1.3) - (1 - lk) * .6, 1], Math.min(V(.8, .72), sized(line, W * .86, { wdth: 108, wght: 700, track: .03 })) * (.6 + .4 * lk), { wdth: 108, wght: 700, track: .03, col: mul(PAPER, .92 * lk) });
-	return { ...seaLook, bgA: [.004, .002, .002], bgB: [.012, .003, .003], keyI: .7, spec: 2.4, cam: { eye: [Math.sin(u * .6) * 1.6, .6, 22 - u * .25], at: [0, 0, 0], fov: 46, aperture: .05, focus: 21.5 }, shadow: { at: [0, 1, 0], r: 9 }, overlay: (x, w, h) => { const k = outExpo(seg(u, .15, .8)), z = V(h * .038, w * .042); x.globalAlpha = k; x.fillStyle = '#F5F2ED'; draw(x, 'TRUSTED SINCE 2023', w / 2, V(h * .1, h * .14), z, { wdth: 112, wght: 700, track: .08, align: .5 }); x.globalAlpha = 1; }, post: { bloom: .5, ca: .008, vig: .45, flash: .3 * Math.exp(-u * 10) } };
-}
-
-// ---------------------------------------------------------------- 8. the news: our website
+// ---------------------------------------------------------------- 7. the news: our website
 const URL_ = 'nawora.lk', GO = B(2, 2); // the dot presses Go here
 const floor = (e, t, y, amp = .3) => { for (let j = 0; j < 46; j++) for (let i = 0; i < V(100, 60); i++) { const x = (i - V(50, 30)) * .7, z = 8 - j * .8, d = Math.hypot(x, z); e.ball(x, y + amp * Math.sin(d * .8 - t * 3), z, .27, [.03, .03, .034]); } };
 function launch(t, e) {
@@ -270,7 +256,7 @@ function launch(t, e) {
 	return { ...seaLook, spec: 2.2, bgA: [.003, .002, .003], bgB: [.01, .003, .004], keyI: .7, fog: .012, cam: { eye, at: [bx * go, mix(0, by, go), go * bz], fov: 46, aperture: .05 * (1 - go), focus: Math.max(1, 20 * (1 - go)) }, dot: [bx, by, bz, R], dotC: mul(RED, 1.8), glow: .35 + 1.2 * Math.exp(-press * 4) * (press > 0 ? 1 : 0), shadow: { at: [0, -1, 0], r: 14 }, post: { bloom: .7, ca: .01, vig: .5, zoom: .25 * go, flash: .95 * inExpo(seg(u, B(3) - .4, B(3))), flashC: [.88, .14, .1] } };
 }
 
-// ---------------------------------------------------------------- 11. Nawora Innovations: the tunnel
+// ---------------------------------------------------------------- 10. Nawora Innovations: the tunnel
 const TECH = [['NAWORA', 0, 1, 112], ['INNOVATIONS', 1, 2, 74], ['WEBSITES', 3, 2, 88], ['APPS', 5, 2, 125], ['ERP', 7, 1, 125], ['CRM', 8, 1, 125], ['HRM', 9, 1, 125], ['POS', 10, 1, 125], ['AI', 11, 2, 125], ['SECURITY', 13, 3, 88]];
 function ringR(a, s) { const c = Math.abs(Math.cos(a)), n = Math.abs(Math.sin(a)); const sq = 1 / Math.max(c, n), dm = 1 / (c + n); return s < 1 ? mix(1, sq * .92, sm(s)) : s < 2 ? mix(sq * .92, dm * 1.25, sm(s - 1)) : mix(dm * 1.25, 1, sm(s - 2)); }
 function tunnel(t, e) {
@@ -291,7 +277,7 @@ function tunnel(t, e) {
 	return { bgA: [.03, .003, .002], bgB: [.03, .003, .002], envLo: [.03, .01, .012], envHi: [.12, .1, .11], key: [1.2, 1.1, 1.1], rim: [2.4, .35, .25], keyDir: [.1, .6, .6], keyI: .2, fog: .021, aoR: .5, aoI: 1.5, cam: { eye: [0, 0, z0], at: [ax * .5, ay * .5, z0 - 9], fov: 62 + 14 * p, up: [Math.sin(u * 1.3) * .35, 1, 0], aperture: .012, focus: 9 }, dot: [...bend(z0 - 70), z0 - 70, 1.6], dotC: mul(RED, 4), glow: 1.1, overlay: (x, w, h) => tag(B(AT.tunnel), B(AT.media), 'NAWORA INNOVATIONS', 'Websites, business software and security')(x, w, h, t), post: { bloom: .75, ca: .03 + .04 * p, vig: .45, zoom: .1 * p + .4 * inCubic(last), shake: shakeAt(t, B(AT.tunnel), .02), flash: .8 * Math.exp(-u * 12), flashC: [.88, .14, .1] } };
 }
 
-// ---------------------------------------------------------------- 12. Nawora Media: the red room
+// ---------------------------------------------------------------- 11. Nawora Media: the red room
 const MEDIA = [['play', 'NAWORA MEDIA'], ['heart', 'SOCIAL'], ['bars', 'ADS'], ['search', 'SEO'], ['n', 'BRANDING']];
 function media(t, e) {
 	const u = t - B(AT.media), bt = u / BEAT, i = Math.min(4, Math.floor(bt / 2 + 1e-6)), f = (bt - i * 2) * BEAT, cur = D.icons[MEDIA[i][0]], prev = D.icons[MEDIA[Math.max(0, i - 1)][0]];
@@ -309,7 +295,7 @@ function media(t, e) {
 	return { bgA: RED, bgB: RED, envLo: mul(RED, .5), envHi: [1.0, .5, .45], key: [2.4, 2.3, 2.2], rim: [1.8, 1.6, 1.5], keyDir: [-.45, .7, .8], keyI: .55, aoR: .8, aoI: 1.7, shadow: { at: [0, 0, -2], r: 15 }, cam: { eye: [cx, .6 + Math.sin(u * 2) * .7, 14.5 - .7 * beatPulse(t, 5)], at: [cx * .1, 0, 0], fov: 46, up: [Math.sin(u * 1.7) * .06, 1, 0], aperture: .05, focus: 14.5 }, overlay: (x, w, h) => tag(B(AT.media), B(AT.ink), 'NAWORA MEDIA', 'Social media, advertising and branding')(x, w, h, t), post: { bloom: .15, ca: .016 + .03 * beatPulse(t), vig: .3, thr: 1.4, grain: .018, shake: shakeAt(t, B(AT.media) + i * 2 * BEAT, .014), zoom: .1 * Math.exp(-f * 9), wipe: u > 4.4 ? .95 * inCubic(seg(u, 4.4, 4.8)) + .02 : 0, wipeN: 13, wipeC: [.961, .949, .929], flash: .5 * Math.exp(-u * 14), flashC: [1, 1, 1] } };
 }
 
-// ---------------------------------------------------------------- 13. Nawora Printing: ink on paper
+// ---------------------------------------------------------------- 12. Nawora Printing: ink on paper
 const printTag = (t) => (x, w, h) => tag(B(AT.ink), B(AT.trio), 'NAWORA PRINTING', 'Cards, signage, packaging and invitations')(x, w, h, t);
 const inkCols = [CY, MG, YE, K0];
 function inkRoom(t, e) {
@@ -330,7 +316,7 @@ function jobs(t) {
 	return { shader: inks(D.print[['cards', 'signage', 'packaging', 'weddings'][i]], { uZoom: 1 + .5 * k + f * .1, uRot: s * (.16 * k + .02), uLpi: V(110, 170), uOx: [.07 * k * s + .0025, -.06 * k * s - .002, 0, 0], uOy: [.02 * k, .05 * k, -.06 * k, 0] }), overlay: printTag(t), post: { exp: 1, con: 0, bloom: 0, vig: .12, ca: .004, grain: .015, shake: shakeAt(t, B(AT.jobs) + i * 2 * BEAT, .014), wipe: u > 2.8 ? inCubic(seg(u, 2.8, 3.2)) * .95 + .02 : 0, wipeN: 12, wipeC: [.02, .02, .022] } };
 }
 
-// ---------------------------------------------------------------- 14. three companies, one group
+// ---------------------------------------------------------------- 13. three companies, one group
 function trio(t, e) {
 	const u = t - B(AT.trio), merge = inExpo(seg(u, 2.3, 3.15)), sp = V(9.4, 0), sy = V(0, 6.2); const names = ['INNOVATIONS', 'MEDIA', 'PRINTING'];
 	D.marks.forEach((m, i) => { const st = i * BEAT, v = u - st; if (v < 0) return; const ox = (i - 1) * sp * (1 - merge), oy = (1 - i) * sy * (1 - merge) + V(1, 2.2), turn = (1 - outExpo(seg(v, 0, 1))) * 4.2 + (m.solid ? V(.2, .5) + .12 * Math.sin(u * 1.7 - 1) : .32 * Math.sin(u * 1.7 + i)) + merge * 6, c = Math.cos(turn), s = Math.sin(turn), S = V(.72, .47) * (1 - merge * .9) * (1 + .05 * beatPulse(t));
@@ -342,7 +328,7 @@ function trio(t, e) {
 	return { ...seaLook, spec: 2.2, bgB: [.014, .002, .002], fog: .014, cam: { eye: [Math.sin(u * .8) * 2, 1.4, V(21, 30) - u * .6], at: [0, V(0, 0), 0], fov: 46, aperture: .06, focus: V(21, 27) }, dot: [0, V(1, 2.2), 1, .5 + merge], dotC: mul(RED, 1.5 + merge * 9), glow: .15 + merge * 3, shadow: { at: [0, 0, 0], r: 18 }, post: { bloom: .8, ca: .014 + .05 * merge, vig: .5, shake: shakeAt(t, B(AT.trio) + Math.min(2, Math.floor(u / BEAT)) * BEAT, .012), flash: .9 * inExpo(seg(u, 2.9, 3.2)), zoom: .25 * merge } };
 }
 
-// ---------------------------------------------------------------- 9–10. the website: every pixel a ball, then the real page, then the phone it is on
+// ---------------------------------------------------------------- 8–9. the website: every pixel a ball, then the real page, then the phone it is on
 const WALLSW = [0, 3.2, 4.4, 5.4, 6.4]; // beats on which a new page washes across the wall
 function wall(t, e) {
 	const u = t - B(AT.wall), bt = u / BEAT, w = D.px, h = D.py, pull = io(seg(u, .05, 1.7)), flat = sm(u, 2.75, 3.2), full = h / 2 / Math.tan(20 * Math.PI / 180) * V(1.12, 1.1);
@@ -369,7 +355,7 @@ function phone(t, e) {
 	return { ...seaLook, spec: 2.2, bgA: [.004, .003, .004], bgB: [.02, .006, .007], envHi: [.2, .2, .21], keyI: .8, fog: .008, cam: { eye: [Math.sin(u * .5) * 1.4 * k, 1.2 * k, d], at: [0, 0, 0], fov: 40, aperture: .1 * k, focus: d - .5 }, dot: [dx, dy, dz, .75], dotC: mul(RED, 2.2), glow: .35 * k, overlay: (x, w, h) => { L.slice(second ? 2 : 0, second ? 4 : 2).forEach(([a, t0], i) => { const g = outExpo(seg(u, t0, t0 + .5)); if (g <= 0) return; const o = { wdth: 104, track: -.01 }, s = V(h * .11, w * .82 / measure('EVERYTHING', 1, o)), y = V(h * .45, h * .165) + i * s * .84; x.save(); x.beginPath(); x.rect(0, y - s * .76, w, s * .8); x.clip(); x.fillStyle = '#F5F2ED'; draw(x, a, V(w * .06, w / 2), y + s * .8 * (1 - g), s, { ...o, align: V(0, .5) }); x.restore(); }); }, post: { bloom: .4, ca: .008, vig: .4 } };
 }
 
-// ---------------------------------------------------------------- 15. every page of it
+// ---------------------------------------------------------------- 14. every page of it
 const GAL = ['home', 'services-printing', 'solutions-nawora-erp', 'services-digital-marketing', 'services-branding', 'solutions-pos-inventory', 'about', 'services-web-development', 'cybersecurity-solutions', 'careers', 'solutions', 'industries', 'services', 'contacts'];
 const GX = 11, GY = 5;
 function gallery(t, e) {
@@ -385,7 +371,7 @@ function gallery(t, e) {
 	return { bgA: [.006, .005, .006], bgB: [.02, .006, .007], envLo: [.02, .02, .022], envHi: [.25, .25, .26], key: [1.6, 1.6, 1.6], rim: [1.2, 1.2, 1.2], fog: .006, keyI: .8, cam: { eye: [Math.sin(a) * ds, 2.2 * Math.sin(u * 1.4) * fly * (1 - suck), Math.cos(a) * ds], at: [0, 0, 0], fov: 44, up: [.09 * Math.sin(u * 1.5) * fly * (1 - suck), 1, 0], aperture: .22 * (1 - suck), focus: ds }, dot: dr > 0 ? [0, 0, 2.5, dr] : [0, 0, 0, 0], dotC: mul(RED, 2.4), glow: dr > 0 ? .7 : 0, overlay: ov, post: { bloom: .5, ca: .014 + .07 * suck * (1 - dotS), vig: .45, zoom: .3 * suck * (1 - dotS) + .12 * Math.exp(-Math.max(0, w0) * 6) * (w0 > 0 ? 1 : 0), shake: shakeAt(t, B(AT.gallery + 1), .012), flash: w0 > 0 ? .35 * Math.exp(-w0 * 10) : 0 } };
 }
 
-// ---------------------------------------------------------------- 16. the mark, the name, the address
+// ---------------------------------------------------------------- 15. the mark, the name, the address
 const WM = { wdth: 104, wght: 900, track: -.012 };
 function finale(t, e) {
 	const u = t - B(AT.finale), S = V(.62, .62), P1 = B(1); // the mark locks at once, then steps aside for the name
@@ -414,5 +400,5 @@ function finale(t, e) {
 }
 
 // ---------------------------------------------------------------- the cut
-export const CUT = [['screen', screen, 8], ['dot', oneDot, 10], ['fall', fall, 14], ['splash', splash, 12], ['name', name, 10], ['island', island, 10], ['proof', proof, 9], ['launch', launch, 10], ['wall', wall, 8], ['phone', phone, 10], ['tunnel', tunnel, 14], ['media', media, 9], ['ink', inkRoom, 14], ['plates', plates, 4], ['jobs', jobs, 4], ['trio', trio, 10], ['gallery', gallery, 12], ['finale', finale, 10]].map(([k, f, n]) => [B(AT[k]), f, n]);
+export const CUT = [['screen', screen, 8], ['dot', oneDot, 10], ['fall', fall, 14], ['splash', splash, 12], ['name', name, 10], ['island', island, 10], ['launch', launch, 10], ['wall', wall, 8], ['phone', phone, 10], ['tunnel', tunnel, 14], ['media', media, 9], ['ink', inkRoom, 14], ['plates', plates, 4], ['jobs', jobs, 4], ['trio', trio, 10], ['gallery', gallery, 12], ['finale', finale, 10]].map(([k, f, n]) => [B(AT[k]), f, n]);
 export function shot(t) { let c = CUT[0]; for (const x of CUT) if (t >= x[0] - 1e-6) c = x; return c; }
