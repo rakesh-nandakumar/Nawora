@@ -123,7 +123,7 @@ def groove(b0, bars, kind, oct=0, up=0):
 # --- 6–8: the name
 hit(B(6), .6); groove(6, 3, 'half'); theme(6, 3, 1.)
 for b in range(3): put('synth', B(6 + b), strings(chord(b), BAR * 1.08, 2000 + 300 * b, .1, .2), .85)
-for i in range(6): put('fx', B(6) + (.55 + i * .16) * S, slam(), .3, -.6 + i * .24) # the letters stand up
+for i in range(6): put('fx', B(6) + (.42 + i * .07) * S, slam(), .3, -.6 + i * .24) # the letters stand up
 put('lead', B(7, 2), bell(84, 2.4), .4)
 # --- 9–10: the island
 put('fx', B(9), whoosh(1.25 * S, True, 180, 5000), 1.); put('synth', B(9), strings(chord(3), BAR, 2600, .2, .1), .8); put('synth', B(10), strings(chord(2), BAR, 3000, .05, .2), .8)
@@ -187,7 +187,7 @@ for b in range(4): c = [root(b) + 12] + chord(b); put('synth', B(38 + b), string
 for b in range(4): k(B(38 + b), .9); put('drum', B(38 + b, 2), C, .55); b % 2 and k(B(38 + b, 2.75), .5)
 for b in range(4): [put('lead', B(38 + b, x), saws([q, q + 12], 1.1, 5000, .008, .03, .4), .26) for x, q in ((0, THEME[b][0]), (2.5 if b % 2 == 0 else 2, THEME[b][1]))]
 for i in range(6): put('fx', B(39) + (.05 + i * .07) * S, slam(), .28, -.6 + i * .24)
-for i in range(9): put('fx', B(40) + i * .055 * S, tick(1900 + 140 * (i % 3), .03), .5, .1)
+for i in range(9): put('fx', B(40) + (.22 + i * .055) * S, tick(1900 + 140 * (i % 3), .03), .5, .1)
 put('fx', B(40), slam(), .45); put('lead', B(41), bell(89, 2.4), .3)
 t0 = B(42); hit(t0, .5); put('synth', t0, strings([41, 53, 60, 65, 68, 72], BAR, 2600, .02, .9), 1.); put('keys', t0, piano(77, 3), .9); put('keys', t0, piano(65, 3), .7); put('lead', t0, bell(84, 2), .3)
 

@@ -207,12 +207,12 @@ const LEAN = -.8, WORD = { wdth: 104, wght: 900, track: .004 }, wordCap = () => 
 /** The name, standing in the sea and leaning back to face the camera. up(i, x): 0 under water, 1 standing. */
 const nameWord = (up, spin = () => 0) => stand('Nawora', wordCap(), WORD, (i, x) => { const k = up(i, x); return k > .001 && { p: [x, mix(-7, 2.4, k), mix(2, .6, k)], s: 1, rx: LEAN * clamp(k), ry: spin(i) }; });
 function name(t, e) {
-	const u = t - B(AT.name), k = u / B(3), half = V(24, 11), front = mix(-half - 6, half + 9, io(seg(u, .1, 2.1)));
+	const u = t - B(AT.name), k = u / B(3), half = V(24, 11), front = mix(-half - 6, half + 9, io(seg(u, -.6, 1.7)));
 	sea(e, 2.2 + u * .9, sm(u, 0, .4), front, 1);
 	nameWord((i, x) => outBack(clamp((front - x) / 8), 1.1));
 	const l = outExpo(seg(u, B(1, 2), B(1, 2) + .8)), h = V(1.15, .72), dn = V(2.1, 1.4) + (1 - l) * 1.5; // under the name, on the same slope
 	if (l > 0) say('GROUP OF COMPANIES', [0, 2.4 - dn * Math.cos(LEAN), .6 - dn * Math.sin(LEAN)], h * (.7 + .3 * l), { wdth: 112, wght: 700, track: .05, rot: [LEAN, 0, 0], top: 1, col: mul(PAPER, l) });
-	const bk = Math.exp(-Math.max(0, u - 2) * 1.1), bx = mix(-half - 4, V(17, 6.9), io(seg(u, .1, 2.1))), by = 6.4 + 2.4 * Math.abs(Math.sin(u / BEAT * Math.PI / 2)) * bk, bz = -3.4;
+	const bk = Math.exp(-Math.max(0, u - 2) * 1.1), bx = mix(-half - 4, V(17, 6.9), io(seg(u, -.6, 1.7))), by = 6.4 + 2.4 * Math.abs(Math.sin(u / BEAT * Math.PI / 2)) * bk, bz = -3.4;
 	e.ball(bx, by, bz, .85, RED, 0, 1.8);
 	const g = sm(k), cam = { eye: [mix(V(-9, -3.5), V(4, 1.5), g), V(mix(22, 32, g), mix(35, 38, g)), V(mix(33, 27, g), mix(34, 31, g))], at: [0, 0, V(.5, .6)], fov: 46, aperture: .16, focus: V(mix(38, 41, g), 48) };
 	return { ...seaLook, cam, dot: [bx, by, bz, .85], dotC: mul(RED, 2.2), glow: .35, shadow: { at: [0, 0, 0], r: 34 }, post: { bloom: .6, ca: .008, vig: .5, flash: .35 * Math.exp(-u * 8), zoom: .05 * Math.exp(-u * 7) } };
@@ -297,7 +297,7 @@ function media(t, e) {
 	const u = t - B(AT.media), bt = u / BEAT, i = Math.min(4, Math.floor(bt / 2 + 1e-6)), f = (bt - i * 2) * BEAT, cur = D.icons[MEDIA[i][0]], prev = D.icons[MEDIA[Math.max(0, i - 1)][0]];
 	const gx = V(76, 44), gy = V(44, 76), sp = .62, burst = f * 15;
 	for (let j = 0; j < gy; j++) for (let q = 0; q < gx; q++) { const x = (q - gx / 2 + .5) * sp, y = (j - gy / 2 + .5) * sp, d = Math.hypot(x, y); const w = 1.5 * Math.exp(-(((d - burst) / 1.7) ** 2)) * Math.exp(-f * 1.6) + .22 * Math.sin(d * .9 - t * 9); e.ball(x, y, -4.2 + w, .33, RED); }
-	const S = V(i === 1 || i === 2 || i === 4 ? .6 : .88, .5) * (1 + .1 * beatPulse(t)), ang = .55 * Math.sin(u * 2.1) + (1 - outExpo(seg(f, 0, .6))) * 3.14, c = Math.cos(ang), s = Math.sin(ang), ix = 0, low = !P && (i === 1 || i === 2 || i === 4), iy = V(low ? 2.1 * outExpo(seg(f, 0, .4)) : 0, .65);
+	const S = V(i === 1 || i === 2 || i === 4 ? .6 : .88, i === 4 ? .43 : .5) * (1 + .1 * beatPulse(t)), ang = .55 * Math.sin(u * 2.1) + (1 - outExpo(seg(f, 0, .6))) * 3.14, c = Math.cos(ang), s = Math.sin(ang), ix = 0, low = !P && (i === 1 || i === 2 || i === 4), iy = V(low ? 2.1 * outExpo(seg(f, 0, .4)) : 0, .65);
 	for (let n = 0; n < D.icoN; n++) { const a = i === 0 ? outBack(seg(f, hash(n) * .1, .45 + hash(n) * .1), 1.2) : outBack(seg(f, hash(n) * .08, .36 + hash(n) * .1), 1.4), p = prev[n], q = cur[n]; const r0 = i === 0 ? 0 : p[3]; const sc = Math.sin(clamp(a) * Math.PI), h1 = hash(n + .3) * 6.28;
 		const src = i === 0 ? [Math.cos(h1) * 12, Math.sin(h1) * 12, 6] : p; let x = mix(src[0], q[0], a) + Math.cos(h1) * sc * 1.6, y = mix(src[1], q[1], a) + Math.sin(h1) * sc * 1.6, z = mix(src[2], q[2], a) + sc * 2.2 * hash(n + 6); x *= S; y *= S; z *= S;
 		e.ball(ix + x * c + z * s, iy + y, -x * s + z * c, mix(r0, q[3], clamp(a)) * S * 1.02, i === 4 && q[0] > 3.6 && q[1] > 3.6 ? RED : WHITE); }
@@ -403,7 +403,7 @@ function finale(t, e) {
 	const l1 = u - B(2), l2 = u - B(3);
 	const ov = l1 > 0 ? (x, w, h) => {
 		const gk = sm(l1, 0, .5), gr = x.createLinearGradient(0, h * .55, 0, h); gr.addColorStop(0, 'rgba(5,4,5,0)'); gr.addColorStop(.6, `rgba(5,4,5,${.72 * gk})`); gr.addColorStop(1, `rgba(5,4,5,${.86 * gk})`); x.fillStyle = gr; x.fillRect(0, h * .55, w, h * .45);
-		const s1 = V(h * .088, w * .102), y1 = V(h * .755, h * .737), txt = 'nawora.lk', n = clamp(Math.floor(l1 / .055) + 1, 0, txt.length), o = { wdth: 112, wght: 700, track: 0 }; // typed, then underlined by the dot's red
+		const s1 = V(h * .088, w * .102), y1 = V(h * .755, h * .737), txt = 'nawora.lk', n = clamp(Math.floor((l1 - .22) / .055) + 1, 0, txt.length), o = { wdth: 112, wght: 700, track: 0 }; // typed, then underlined by the dot's red
 		const tw = measure(txt, s1, o), px = s1 * .55, py = s1 * .42, bx = w / 2 - tw / 2 - px, bw = tw + px * 2, bh = s1 * .75 + py * 2, k = outExpo(seg(l1, 0, .45)); x.fillStyle = '#E1251B'; const cw = bh + (bw - bh) * k; x.beginPath(); x.roundRect(w / 2 - cw / 2, y1 - s1 * .62 - py + s1 * .03, cw, bh, bh / 2); x.fill();
 		x.fillStyle = '#FFFFFF'; draw(x, txt.slice(0, n), w / 2 - tw / 2, y1, s1, o);
 		{ const k4 = outExpo(seg(l1, 0, .6)), o4 = { wdth: 112, wght: 700, track: .08, align: .5 }; x.globalAlpha = k4; x.fillStyle = '#F5F2ED'; draw(x, 'OUR WEBSITE IS LIVE', w / 2, y1 - s1 * V(1.5, 1.45) + (1 - k4) * s1 * .3, V(h * .036, w * .046), o4); x.globalAlpha = 1; }
