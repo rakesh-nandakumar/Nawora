@@ -31,11 +31,18 @@ SKIP = 3   # the first frames settle from the still into motion
 def ff_frames(path, vf, w, h):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-vf', vf, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3)
-def tone(name):
-    """The motion model adds contrast: how to bring its colours back to those of the opening frame."""
+def tone(name, v):
+    """The motion model adds contrast, and its light dips in the first frames: bring every frame back to the opening picture."""
     st = np.asarray(Image.open(f'{build}/stills/{name}.png').convert('RGB').resize((144, 256), Image.BOX), np.float32)
-    v = ff_frames(f'{build}/clips/{name}.mp4', 'select=gte(n\\,6),scale=144:256:flags=area', 144, 256).astype(np.float32)
-    m0, s0, m1, s1 = st.mean((0, 1)), st.std((0, 1)), v.mean((0, 1, 2)), v.std((0, 1, 2)); k = np.clip(s0 / s1, .75, 1.2); return k * .8 + .2, (m0 - m1 * k) * .8
+    small = v[:, ::4, ::4].astype(np.float32); late = small[8:]
+    m0, s0, m1, s1 = st.mean((0, 1)), st.std((0, 1)), late.mean((0, 1, 2)), late.std((1, 2)).mean(0)
+    k = np.clip(s0 / s1, .75, 1.2); k, o = k * .8 + .2, (m0 - m1 * k) * .8
+    out = np.empty_like(v)
+    for i, f in enumerate(v):
+        w = np.clip((9 - i) / 3, 0, 1); g = 1 + w * (np.clip(s1 / small[i].std((0, 1)), .7, 1.4) - 1); b = w * (m1 - small[i].mean((0, 1)) * g)
+        lut = np.clip((np.arange(256)[:, None] * g + b) * k + o, 0, 255).astype(np.uint8)
+        for c in range(3): out[i, ..., c] = lut[f[..., c], c]
+    return out
 @lru_cache(3)
 def clip(name):
     """Frames at 48 a second (in-between frames are estimated from motion), enlarged once and kept on disk."""
@@ -44,15 +51,18 @@ def clip(name):
         return np.asarray(fit(Image.open(f'{build}/stills/{name}.png')))[None].repeat(2, 0)
     big = f'{build}/big/{name}.mp4'; os.makedirs(f'{build}/big', exist_ok=True)
     if not os.path.exists(big) or os.path.getmtime(big) < os.path.getmtime(src):
-        k, o = tone(name); lut = 'lutrgb=' + ':'.join(f"{c}='clip(val*{a:.4f}+{b:.2f},0,255)'" for c, a, b in zip('rgb', k, o))
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf', f'{lut},minterpolate=fps=48:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,scale={W}:-2:flags=lanczos,crop={W}:{H},unsharp=5:5:0.55:3:3:0.2',
-                        '-c:v', 'libx264', '-crf', '10', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', big], check=True)
+        w, h = map(int, subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height', '-of', 'csv=p=0:s=x', src], capture_output=True, text=True, check=True).stdout.strip().split('x'))
+        v = tone(name, ff_frames(src, 'null', w, h))
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{w}x{h}', '-r', '24', '-i', '-', '-vf', f'minterpolate=fps=48:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,scale={W}:-2:flags=lanczos,crop={W}:{H},unsharp=5:5:0.55:3:3:0.2',
+                        '-c:v', 'libx264', '-crf', '10', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', big], input=v.tobytes(), check=True)
     return ff_frames(big, 'null', W, H)
 def fit(im): k = W / im.width; return im.convert('RGB').resize((W, round(im.height * k)), Image.LANCZOS).crop((0, 0, W, H))
 def shot_frame(s, t):
     fr = clip(s['clip'])
     if len(fr) == 2: u = (t - s['t']) / (s['end'] - s['t']); return zoom(fr[0], 1.02 + .10 * u)
-    fr = fr[2 * SKIP:]; a = s.get('from', 0) * 48; need = (s['end'] - s['t']) * 48
+    fr = fr[2 * SKIP:]
+    if s.get('back'): fr = fr[::-1]
+    a = s.get('from', 0) * 48; need = (s['end'] - s['t']) * 48
     sp = min(s.get('speed', 1), (len(fr) - 1 - a) / need)
     img = fr[min(len(fr) - 1, int(round(a + (t - s['t']) * 48 * sp)))]
     z0, z1 = s.get('zoom', (1.0, 1.025)); z = z0 + (z1 - z0) * (t - s['t']) / (s['end'] - s['t'])

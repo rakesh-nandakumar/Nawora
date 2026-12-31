@@ -16,7 +16,7 @@ def at(ref, off=0.0):
     return l['at'] + (l['len'] if ref.endswith('>') else 0) + off
 
 # (start, clip, options). A shot lasts until the next one starts.
-#   from: seconds into the clip; speed: playback speed; zoom: extra slow zoom (from, to); look: grade; flip: mirror
+#   from: seconds into the clip; speed: playback speed; zoom: extra slow zoom (from, to); look: grade; flip: mirror; back: play it backwards
 SHOTS = [
  (('0', 0.0),    'black', {}),
  (('0', 0.45),   'eye', dict(zoom=(1.0, 1.07))),
@@ -33,7 +33,7 @@ SHOTS = [
  (('4a', 1.7),   'jackrun', dict(speed=1.0, **{'from': .5})),
  (('4b', 0.0),   'torock', dict(speed=.8)),
  (('4c', -0.1),  'turn', dict(speed=.7, zoom=(1.0, 1.12))),
- (('4d', -0.1),  'stop', {}),
+ (('4d', -0.1),  'stop', dict(back=True)),
  (('4d', 1.7),   'flee', dict(speed=1.1)),
  (('4e', -0.05), 'reverse', dict(speed=.85)),
  (('5a', -0.45), 'shock', dict(speed=.75, zoom=(1.0, 1.06))),
