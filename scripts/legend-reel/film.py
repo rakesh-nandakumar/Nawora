@@ -114,13 +114,17 @@ def subtitle(text, accent=GOLD, plate=False):
     for w in text.split():
         st = w.startswith('*'); on = on or st; parts.append((w.replace('*', ''), on))
         if '*' in w[1:]: on = False
-    sp = f.getlength(' '); rows, cur, cw = [], [], 0; total = sum(f.getlength(w) + sp for w, _ in parts); lim = 840
-    n = max(1, math.ceil(total / lim)); target = min(lim, total / n * 1.12)
-    for w, h in parts:
-        l = f.getlength(w)
-        if cur and cw + l > target and len(rows) < n - 1 or cur and cw + l > lim: rows.append(cur); cur, cw = [], 0
-        cur.append((w, h, l)); cw += l + sp
-    rows.append(cur)
+    sp = f.getlength(' '); total = sum(f.getlength(w) + sp for w, _ in parts); lim = 840
+    n = max(1, math.ceil(total / lim))
+    words_ = [(w, h, f.getlength(w)) for w, h in parts]; width = lambda r: sum(l for *_, l in r) + sp * (len(r) - 1)
+    def wrap(limit):
+        rows = [[]]
+        for w in words_:
+            if rows[-1] and width(rows[-1] + [w]) > limit: rows.append([])
+            rows[-1].append(w)
+        return rows
+    if len(wrap(lim)) > n: n += 1
+    rows = wrap(next(q for q in range(int(max(l for *_, l in words_)), lim + 60, 10) if len(wrap(q)) <= n))   # the most even lines that fit
     def d(dr, im):
         y = (1540 if plate else 1420) - (len(rows) - 1) * 35
         if plate:
@@ -176,7 +180,7 @@ def ui(t):
     d.text((92, 34), '9:41', font=font('sans', 38, 650), fill=ink)
     d.rounded_rectangle((w - 160, 40, w - 98, 70), 9, outline=ink, width=3); d.rounded_rectangle((w - 154, 46, w - 114, 64), 5, fill=ink); d.rounded_rectangle((250, -40, 650, 84), 36, fill=(6, 6, 8))
     top = int(640 - 480 * io((t - search.GO) / .3))
-    if go < 1: d.text((w / 2, top - 90), 'What are you looking for?', font=font('sans', 50, 700), fill=tuple(int(24 + (255 - 24) * go) for _ in range(3)), anchor='ms')
+    if go < 1 and top > 260: d.text((w / 2, top - 90), 'What are you looking for?', font=font('sans', 50, 700), fill=tuple(int(24 + (255 - 24) * go) for _ in range(3)), anchor='ms')
     d.rounded_rectangle((44, top, w - 44, top + 124), 62, fill=(255, 255, 255), outline=(188, 196, 208), width=4)
     d.ellipse((86, top + 38, 122, top + 74), outline=sub, width=6); d.line((118, top + 70, 134, top + 88), fill=sub, width=7)
     f = font('sans', 45, 520); q = search.QUERY[:n]; d.text((162, top + 63), q or 'Search', font=f, fill=ink if q else (160, 168, 180), anchor='lm')
@@ -207,7 +211,7 @@ def ui(t):
     if k > 0:
         cy = 1090 + int(90 * (1 - k)); card = Image.new('RGB', im.size, (255, 255, 255)); card.paste(im); c = ImageDraw.Draw(card)
         c.rounded_rectangle((44, cy, w - 44, cy + 330), 36, fill=(255, 255, 255), outline=RED, width=6); th = thumb(); card.paste(th[0], (74, cy + 35), th[1])
-        c.text((366, cy + 86), 'Handmade Baskets', font=font('sans', 49, 760), fill=ink, anchor='ls'); c.text((366, cy + 146), 'Craft shop, Kandy', font=font('sans', 38, 480), fill=sub, anchor='ls')
+        c.text((366, cy + 86), 'Handmade Baskets', font=font('sans', 46, 760), fill=ink, anchor='ls'); c.text((366, cy + 146), 'Craft shop, Kandy', font=font('sans', 38, 480), fill=sub, anchor='ls')
         c.text((366, cy + 202), 'Open now', font=font('sans', 38, 640), fill=(28, 128, 72), anchor='ls'); c.text((366 + font('sans', 38, 640).getlength('Open now '), cy + 202), ' 5 min walk', font=font('sans', 38, 480), fill=sub, anchor='ls')
         c.rounded_rectangle((366, cy + 230, 640, cy + 300), 35, fill=RED); c.text((503, cy + 266), 'Directions', font=font('sans', 36, 700), fill=(255, 255, 255), anchor='mm')
         for j in range(2):
@@ -279,6 +283,7 @@ def picture(i, t, f):
     if c == 'logo': return logo_frame(s, t)
     if c == 'search': return grade(search_frame(s, t), 'now', f, 0)
     return grade(shot_frame(s, t), s.get('look', 'story'), f)
+def dim(x, k, y): return x * (1 - k * np.exp(-((yy - y) / 192) ** 2 - ((xx / W - .5) / .5) ** 2))[..., None].astype(np.float32)   # a soft shade behind words
 def frame(f):
     t = f / FPS + 1e-6; i = max(k for k, s in enumerate(SHOTS) if s['t'] <= t); s = SHOTS[i]; x = picture(i, t, f)
     dv = DISSOLVE.get(s['clip'], 0)
@@ -293,15 +298,15 @@ def frame(f):
             if w['t'] <= t < w['end']:
                 u, left = t - w['t'], w['end'] - t; st = w['style']; spr = words(tuple(w['text']), st)
                 if st == 'hit': put(x, spr, min(1, u / .05) * min(1, left / .1), w['dy'], 1 + .35 * (1 - ease(u / .16)) + .02 * u)
-                elif st == 'title': put(x, spr, io(u / .45) * io(left / .3), 0, .97 + .018 * u)
-                else: put(x, spr, ease(u / .4) * io(left / .25), 24 * (1 - ease(u / .4)))
+                elif st == 'title': k = io(u / .45) * io(left / .3); x = dim(x, .5 * k, 778 + w['dy']); put(x, spr, k, w['dy'], .97 + .018 * u)
+                else: k = ease(u / .4) * io(left / .25); x = dim(x, .42 * k, 500 + w['dy']) if st == 'serif' else x; put(x, spr, k, w['dy'] + 24 * (1 - ease(u / .4)))
         if 'credit' in s: put(x, credit(s['credit']), .85 * io((t - s['t']) / .3))
         ls = list(LINES.values())
         for n, l in enumerate(ls):
             if not l['en']: continue
             a, b = l['at'] - .05, l['at'] + l['len'] + .3
             if n + 1 < len(ls): b = min(b, ls[n + 1]['at'] - .06)
-            if a <= t < b: k = ease((t - a) / .16); put(x, subtitle(l['en'], GOLD if t < at('7a', -.1) else (255, 122, 104), s['clip'] == 'search'), k * min(1, (b - t) / .1), 12 * (1 - k) + s.get('sub', 0))
+            if a <= t < b: k = ease((t - a) / .16); put(x, subtitle(l['en'], GOLD if t < at('7a', -.1) else (255, 122, 104), s['clip'] == 'search'), k * min(1, (b - t) / .1), 12 * (1 - k) + next(z for z in reversed(SHOTS) if z['t'] <= l['at'] + .2).get('sub', 0))
     if t > END - .5: x = x * io((END - t) / .5)
     return (np.clip(x, 0, 1) * 255 + .5).astype(np.uint8)
 
@@ -311,6 +316,6 @@ if __name__ == '__main__':
     out = arg('--out', f"{build}/{'part' if part else 'legend-of-senkadagala' + ('-clean' if CLEAN else '')}.mp4")
     snd = [] if part else ['-i', arg('--sound', f'{build}/mix.wav'), '-c:a', 'aac', '-b:a', '256k', '-ar', '48000']
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', *snd, '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
-                          '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-maxrate', '16M', '-bufsize', '24M', '-profile:v', 'high', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
+                          '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-maxrate', '10M', '-bufsize', '20M', '-profile:v', 'high', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
     for f in range(a, b): p.stdin.write(frame(f).tobytes())
     p.stdin.close(); sys.exit(p.wait())

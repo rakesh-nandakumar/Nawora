@@ -21,7 +21,7 @@ def at(ref, off=0.0):
 #   sub: move the subtitle by so many pixels, where it would cover what matters
 SHOTS = [
  (('0', 0.0),    'black', {}),
- (('0', 0.45),   'eye', dict(zoom=(1.0, 1.07))),
+ (('0', 0.45),   'eye', dict(speed=.36, zoom=(1.0, 1.09))),
  (('1a>', 0.05), 'prowl', dict(look='night')),
  (('1b', 1.75),  'jackrun', dict(look='night', speed=1.0)),
  (('1b', 3.0),   'title', dict(speed=.8, zoom=(1.0, 1.08))),
@@ -70,12 +70,12 @@ for a, b in zip(SHOTS, SHOTS[1:] + [dict(t=round(END * FPS) / FPS)]):
 WORDS = [
  (('1b', 3.2),  ('2a', -0.1), 'THE LEGEND|OF KANDY', 'title'),
  (('2a', 0.5),  ('2a', 2.9),  'Centuries ago…', 'serif'),
- (('3b', 0.3),  ('4a', -0.15), 'An unexpected|discovery…', 'serif'),
+ (('3b', 0.3),  ('4a', -0.15), 'An unexpected|discovery…', 'serif', 560),
  (('4c>', 0.15), ('4d', -0.12), 'WAIT…', 'hit'),
  (('4d', -0.08), ('4d', 1.65), 'WHAT JUST|HAPPENED?', 'hit', 490),
  (('4e', 0.0),  ('5a', -0.5), 'THE HARE CHASED|THE JACKAL!', 'hit'),
- (('5c', 0.5),  ('6a', -0.15), 'One observation|changed everything…', 'serif'),
- (('6d', 0.0),  ('6d', 2.05), 'SENKADAGALA|NUWARA', 'title'),
+ (('5c', 0.5),  ('6a', -0.15), 'One observation|changed everything…', 'serif', 640),
+ (('6d', 0.0),  ('6d', 2.05), 'SENKADAGALA|NUWARA', 'title', -170),
  (('7b', 0.05), ('7b>', 0.15), 'Being good|is not enough.', 'now'),
  (('7c', 0.1),  ('7c>', 0.15), 'People need|to find you.', 'now'),
 ]
