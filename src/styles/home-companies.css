@@ -1,0 +1,147 @@
+/*
+ * Home page, "One group. Three companies." (showcase() in src/lib/companies.ts).
+ *
+ * The group's red thread branches into three panels that run edge to edge: each company's photo,
+ * its logo at full size, and its services.
+ * Phone: stacked. Tablet: photo beside text. Desktop (1000px up): three columns under the thread.
+ */
+.nw-trio-band {
+	--trio-bg: #0b0b0b;
+	--trio-thread: #e1251b; /* the red dot in the logos */
+	padding-block: var(--nw-band) 0;
+	background: var(--trio-bg);
+	overflow: hidden;
+}
+.nw-trio-band .nw-sechead { margin-bottom: 40px; }
+.nw-trio-band .nw-sechead h2 { font-size: clamp(2.1rem, 1.3rem + 3.3vw, 3.75rem); line-height: 1.06; text-wrap: balance; }
+.nw-trio__thread { display: none; }
+
+.nw-trio-band ul { margin: 0; padding: 0; list-style: none; }
+.nw-trio-band li { margin: 0; }
+.nw-trio-band .nw-trio { display: grid; grid-template-columns: minmax(0, 1fr); }
+.nw-trio__co { position: relative; min-width: 0; }
+
+/* The photo dissolves into the band, and the logo stands on the dissolve. */
+.nw-trio__photo { position: relative; aspect-ratio: 5 / 4; overflow: hidden; }
+.nw-trio__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.nw-trio__photo::after {
+	content: '';
+	position: absolute;
+	inset: 0 0 -1px;
+	background: linear-gradient(to bottom, rgba(11, 11, 11, 0.12) 0%, rgba(11, 11, 11, 0) 30%, rgba(11, 11, 11, 0.62) 72%, var(--trio-bg) 100%);
+}
+.nw-trio__body {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	margin-top: -64px;
+	padding: 0 var(--nw-gutter) 52px;
+}
+/* Media's wordmark is drawn a little smaller inside its file, so that logo is set 5% wider. The box
+   has the height of the tallest logo, which keeps the text below level across the three. */
+.nw-trio__name { --logo: 262px; height: calc(var(--logo) * 0.204); margin: 0; line-height: 0; }
+.nw-trio__name img { display: block; width: var(--logo); max-width: none; height: auto; }
+.nw-trio__co--media .nw-trio__name img { width: calc(var(--logo) * 1.052); }
+.nw-trio-band .nw-trio__summary { margin: 22px 0 20px; max-width: 40ch; font-size: 1.02rem; line-height: 1.6; color: var(--nw-on-dark-lead); }
+
+.nw-trio__services li { border-top: 1px solid var(--nw-rule-dark-2); }
+.nw-trio__services li:last-child { border-bottom: 1px solid var(--nw-rule-dark-2); }
+.nw-trio-band .nw-trio__services a {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	min-height: 50px;
+	font-weight: 600;
+	color: var(--nw-paper);
+	text-decoration: none;
+	transition: color var(--nw-transition);
+}
+.nw-trio__services svg { flex: none; color: var(--nw-rose); }
+.nw-trio-band .nw-trio__services a:hover { color: var(--nw-rose); }
+.nw-trio-band .nw-trio__more {
+	display: inline-flex;
+	align-items: center;
+	align-self: flex-start;
+	min-height: 48px;
+	margin-top: 28px;
+	padding: 0 18px;
+	white-space: nowrap;
+	border: 1px solid var(--nw-rule-dark-3);
+	border-radius: 999px;
+	font-weight: 700;
+	color: var(--nw-paper);
+	text-decoration: none;
+	transition: background-color var(--nw-transition), color var(--nw-transition);
+}
+.nw-trio-band .nw-trio__more:hover { background: var(--nw-paper); color: var(--nw-black); }
+
+@media (min-width: 640px) and (max-width: 999px) {
+	.nw-trio__co { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+	.nw-trio__photo { aspect-ratio: auto; }
+	.nw-trio__photo img { position: absolute; inset: 0; }
+	.nw-trio__photo::after { inset: 0 -1px 0 0; background: linear-gradient(to right, rgba(11, 11, 11, 0) 45%, var(--trio-bg) 100%); }
+	.nw-trio__body { margin-top: 0; padding-block: 44px; }
+}
+
+@media (min-width: 1000px) {
+	.nw-trio-band .nw-sechead { margin-bottom: 30px; }
+	.nw-trio__thread { position: relative; z-index: 1; display: block; height: 96px; }
+	.nw-trio__thread svg { display: block; width: 100%; height: 100%; overflow: visible; clip-path: inset(0 0 0 0); transition: clip-path 1.3s cubic-bezier(0.4, 0, 0.2, 1) 0.25s; }
+	.nw-trio__thread path { fill: none; stroke: var(--trio-thread); stroke-width: 2; vector-effect: non-scaling-stroke; }
+	/* runs out from the middle as it scrolls into view (src/scripts/motion.ts) */
+	.nw-anim .nw-trio__thread.nw-reveal:not(.is-in) svg { clip-path: inset(0 50% 60% 50%); }
+	/* the group: an open ring, tied to three solid dots */
+	.nw-trio__thread::before {
+		content: '';
+		position: absolute;
+		z-index: 1;
+		left: 50%;
+		top: -8px;
+		width: 16px;
+		height: 16px;
+		border: 2px solid var(--trio-thread);
+		border-radius: 50%;
+		background: var(--trio-bg);
+		transform: translateX(-50%);
+	}
+	.nw-trio-band .nw-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.nw-trio__co { display: flex; flex-direction: column; }
+	.nw-trio__co + .nw-trio__co { border-left: 1px solid var(--nw-rule-dark-2); }
+	/* where the thread is tied on */
+	.nw-trio__co::before {
+		content: '';
+		position: absolute;
+		z-index: 2;
+		left: 50%;
+		top: -8px;
+		width: 16px;
+		height: 16px;
+		border-radius: 50%;
+		background: var(--trio-thread);
+		transform: translateX(-50%);
+	}
+	.nw-trio__photo { aspect-ratio: auto; height: clamp(340px, 32vw, 560px); }
+	.nw-trio__body { flex: 1; margin-top: -88px; padding: 0 clamp(26px, 2.8vw, 56px) 72px; }
+	.nw-trio__name { --logo: clamp(236px, 22vw, 360px); }
+	/* two lines each, three on a narrow desktop, so the service lists start level */
+	.nw-trio-band .nw-trio__summary { min-height: 4.8em; }
+}
+@media (min-width: 1240px) {
+	.nw-trio-band .nw-trio__summary { min-height: 3.2em; }
+}
+
+/* The photos drift slowly by themselves (transform only, so it costs nothing to draw). */
+@media (prefers-reduced-motion: no-preference) {
+	.nw-trio__photo img { animation: nw-trio-drift 16s ease-in-out infinite alternate; }
+	.nw-trio__co:nth-child(2) .nw-trio__photo img { animation-delay: -6s; }
+	.nw-trio__co:nth-child(3) .nw-trio__photo img { animation-delay: -11s; }
+	@keyframes nw-trio-drift {
+		from { transform: scale(1.01); }
+		to { transform: scale(1.09); }
+	}
+}
+@media print {
+	.nw-trio__photo, .nw-trio__thread { display: none; }
+	.nw-trio__body { margin-top: 0; }
+}

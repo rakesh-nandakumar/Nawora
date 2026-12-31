@@ -4,6 +4,7 @@ import PageView from '../components/layout/PageView.astro';
 import ThreadHero from '../components/home/ThreadHero.astro';
 import VIDEO from '../scripts/thread/video.json';
 import { SITE } from '../config/site';
+import '../styles/home-companies.css';
 
 const home = (await getCollection('pages')).find((entry) => entry.data.path === '/');
 if (!home) throw new Error('No src/content/pages/home.html');

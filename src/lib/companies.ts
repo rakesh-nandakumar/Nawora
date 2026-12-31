@@ -10,6 +10,9 @@ import {
 import { SITE } from '../config/site';
 import { mailIcon, phoneIcon, socialIcons, waIcon } from './icons';
 
+const arrowIcon =
+  '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
 /** The company's own social profiles. One not yet opened is a muted icon, never a dead link. */
@@ -40,7 +43,29 @@ const services = (c: Company) =>
 
 const list = (cls: string, items: string[]) => `<ul class="${cls}" role="list">\n${items.join('\n')}\n</ul>`;
 
-/** Home and services pages: what each company does. */
+/** Home page photos (public/images/companies/): what each company's work looks like. */
+const PHOTO_ALT: Record<CompanyKey, string> = {
+  innovations: 'Security analyst watching code and network activity on two monitors',
+  media: 'Photographer shooting a product between two studio softboxes',
+  printing: 'Press operator checking a printed sheet beside an offset printing press',
+};
+
+/** Home page: the group's thread runs out to its three companies, each with its photo, logo and services. */
+function showcase(): string {
+  const limbs = ['M600 0V24C600 50 585 56 560 56H240C215 56 200 62 200 96', 'M600 0V96', 'M600 0V24C600 50 615 56 640 56H960C985 56 1000 62 1000 96'];
+  return `<div class="nw-trio__thread" aria-hidden="true"><svg viewBox="0 0 1200 96" preserveAspectRatio="none" focusable="false">${limbs.map((d) => `<path d="${d}"/>`).join('')}</svg></div>
+${list('nw-trio', COMPANY_LIST.map((c) => `<li class="nw-trio__co nw-trio__co--${c.key}">
+<div class="nw-trio__photo"><img src="/images/companies/${c.key}.webp" srcset="/images/companies/${c.key}-640.webp 640w, /images/companies/${c.key}.webp 1120w" sizes="(min-width: 1000px) 34vw, (min-width: 640px) 46vw, 100vw" alt="${PHOTO_ALT[c.key]}" width="1120" height="896" loading="lazy" decoding="async"></div>
+<div class="nw-trio__body">
+<h3 class="nw-trio__name">${logo(c, true)}</h3>
+<p class="nw-trio__summary">${esc(c.summary)}</p>
+<ul class="nw-trio__services" role="list">${c.services.map((s) => `<li><a href="${s.href}">${esc(s.label)}${arrowIcon}</a></li>`).join('')}</ul>
+<a class="nw-trio__more" href="${c.href}">Explore ${esc(c.name)}</a>
+</div>
+</li>`))}`;
+}
+
+/** Services page: what each company does. */
 function overview(): string {
   return list('nw-cos', COMPANY_LIST.map((c) => `<li class="nw-co">
 <h3 class="nw-co__name">${logo(c)}</h3>
@@ -95,8 +120,9 @@ ${socials(c)}
 </div>`;
 }
 
-/** Tokens for src/lib/brand.ts, used by the home, about and contact pages. */
+/** Tokens for src/lib/brand.ts, used by the home, services, about and contact pages. */
 export const COMPANY_TOKENS: Record<string, string> = {
+  '{{COMPANIES_SHOWCASE}}': showcase(),
   '{{COMPANIES_SERVICES}}': overview(),
   '{{COMPANIES_CONTACT}}': contacts(),
   '{{GROUP_TREE}}': tree(),
