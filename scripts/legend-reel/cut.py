@@ -17,6 +17,7 @@ def at(ref, off=0.0):
 
 # (start, clip, options). A shot lasts until the next one starts.
 #   from: seconds into the clip; speed: playback speed; zoom: extra slow zoom (from, to); look: grade; flip: mirror; back: play it backwards;
+#   photo: a real photograph instead of a clip, crossed from pan[0] to pan[1] (pixels of the photo); credit: small print
 #   sub: move the subtitle by so many pixels, where it would cover what matters
 SHOTS = [
  (('0', 0.0),    'black', {}),
@@ -49,7 +50,7 @@ SHOTS = [
  (('6c', -0.1),  'build', dict(speed=.8)),
  (('6c', 2.45),  'city', dict(speed=.75)),
  (('6d', -0.15), 'overlook', dict(speed=.9, zoom=(1.0, 1.05))),
- (('6d', 2.1),   'kandy', dict(speed=.6)),
+ (('6d', 2.1),   'kandy', dict(photo='kandy.jpg', pan=(300, 500), credit='Photo: Koshy Koshy · CC BY 2.0')),
  (('7a', -0.1),  'shop', dict(speed=.65, look='now', sub=85)),
  (('7b', -0.05), 'craft', dict(speed=1.0, look='now', sub=85)),
  (('7b', 1.75),  'open', dict(speed=.9, look='now', sub=85)),

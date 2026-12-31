@@ -57,7 +57,14 @@ def clip(name):
                         '-c:v', 'libx264', '-crf', '10', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', big], input=v.tobytes(), check=True)
     return ff_frames(big, 'null', W, H)
 def fit(im): k = W / im.width; return im.convert('RGB').resize((W, round(im.height * k)), Image.LANCZOS).crop((0, 0, W, H))
+@lru_cache(2)
+def photo(name): return Image.open(f'{here}/photos/{name}').convert('RGB')
+@lru_cache(4)
+def credit(text): return crop(with_shadow(layer(lambda dr, im: dr.text((W / 2, 1572), text, font=font('sans', 27, 560), fill=PAPER + (255,), anchor='ms')), 8, .8, 1))
 def shot_frame(s, t):
+    if 'photo' in s:
+        im = photo(s['photo']); u = (t - s['t']) / (s['end'] - s['t']); u = .7 * u + .3 * io(u); k = im.height / H; x = s['pan'][0] + (s['pan'][1] - s['pan'][0]) * u
+        return np.asarray(im.transform((W, H), Image.AFFINE, (k, 0, x, 0, k, 0), Image.BICUBIC).filter(ImageFilter.UnsharpMask(2, 60, 2)))
     fr = clip(s['clip'])
     if len(fr) == 2: u = (t - s['t']) / (s['end'] - s['t']); return zoom(fr[0], 1.02 + .10 * u)
     fr = fr[2 * SKIP:]
@@ -288,6 +295,7 @@ def frame(f):
                 if st == 'hit': put(x, spr, min(1, u / .05) * min(1, left / .1), w['dy'], 1 + .35 * (1 - ease(u / .16)) + .02 * u)
                 elif st == 'title': put(x, spr, io(u / .45) * io(left / .3), 0, .97 + .018 * u)
                 else: put(x, spr, ease(u / .4) * io(left / .25), 24 * (1 - ease(u / .4)))
+        if 'credit' in s: put(x, credit(s['credit']), .85 * io((t - s['t']) / .3))
         ls = list(LINES.values())
         for n, l in enumerate(ls):
             if not l['en']: continue

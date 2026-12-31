@@ -52,3 +52,8 @@ a graphics card is far quicker. `python3 film.py --still 30.5 out.png` shows one
 
 - Replace the guide voice with a person.
 - Switch on the "AI-generated" label when posting: TikTok, Meta and YouTube ask for it on realistic AI scenes.
+
+## Photo credit
+
+The Temple of the Tooth shot is a real photograph under CC BY 2.0. Put this in every caption or pinned comment:
+`Kandy photo: Koshy Koshy, CC BY 2.0` (details in `photos/CREDITS.md`).
