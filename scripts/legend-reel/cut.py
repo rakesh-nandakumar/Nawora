@@ -16,7 +16,8 @@ def at(ref, off=0.0):
     return l['at'] + (l['len'] if ref.endswith('>') else 0) + off
 
 # (start, clip, options). A shot lasts until the next one starts.
-#   from: seconds into the clip; speed: playback speed; zoom: extra slow zoom (from, to); look: grade; flip: mirror; back: play it backwards
+#   from: seconds into the clip; speed: playback speed; zoom: extra slow zoom (from, to); look: grade; flip: mirror; back: play it backwards;
+#   sub: move the subtitle by so many pixels, where it would cover what matters
 SHOTS = [
  (('0', 0.0),    'black', {}),
  (('0', 0.45),   'eye', dict(zoom=(1.0, 1.07))),
@@ -31,7 +32,7 @@ SHOTS = [
  (('3b', 0.15),  'hears', dict(speed=.75, zoom=(1.0, 1.06))),
  (('4a', -0.1),  'chase', dict(speed=1.0)),
  (('4a', 1.7),   'jackrun', dict(speed=1.0, **{'from': .5})),
- (('4b', 0.0),   'torock', dict(speed=.8)),
+ (('4b', 0.0),   'torock', dict(speed=.8, sub=-500)),
  (('4c', -0.1),  'turn', dict(speed=.7, zoom=(1.0, 1.12))),
  (('4d', -0.1),  'stop', dict(back=True)),
  (('4d', 1.7),   'flee', dict(speed=1.1)),
@@ -64,20 +65,20 @@ SHOTS = [dict(t=round(at(*s) * FPS) / FPS, clip=c, **o) for s, c, o in SHOTS]
 for a, b in zip(SHOTS, SHOTS[1:] + [dict(t=round(END * FPS) / FPS)]):
     a['end'] = b['t']; assert a['end'] > a['t'], a
 
-# Big words on screen: (start, end, text, style)
+# Big words on screen: (start, end, text, style[, pixels to move down])
 WORDS = [
  (('1b', 3.2),  ('2a', -0.1), 'THE LEGEND|OF KANDY', 'title'),
  (('2a', 0.5),  ('2a', 2.9),  'Centuries ago…', 'serif'),
  (('3b', 0.3),  ('4a', -0.15), 'An unexpected|discovery…', 'serif'),
  (('4c>', 0.15), ('4d', -0.12), 'WAIT…', 'hit'),
- (('4d', -0.08), ('4d', 1.65), 'WHAT JUST|HAPPENED?', 'hit'),
+ (('4d', -0.08), ('4d', 1.65), 'WHAT JUST|HAPPENED?', 'hit', 490),
  (('4e', 0.0),  ('5a', -0.5), 'THE HARE CHASED|THE JACKAL!', 'hit'),
  (('5c', 0.5),  ('6a', -0.15), 'One observation|changed everything…', 'serif'),
  (('6d', 0.0),  ('6d', 2.05), 'SENKADAGALA|NUWARA', 'title'),
  (('7b', 0.05), ('7b>', 0.15), 'Being good|is not enough.', 'now'),
  (('7c', 0.1),  ('7c>', 0.15), 'People need|to find you.', 'now'),
 ]
-WORDS = [dict(t=at(*a), end=at(*b), text=x.split('|'), style=s) for a, b, x, s in WORDS]
+WORDS = [dict(t=at(*a), end=at(*b), text=x.split('|'), style=s, dy=(d or [0])[0]) for a, b, x, s, *d in WORDS]
 
 if __name__ == '__main__':
     for s in SHOTS: print(f"{s['t']:6.2f} {s['end'] - s['t']:5.2f}s x{s.get('speed', 1)} needs {round((s.get('from', 0) + (s['end'] - s['t']) * s.get('speed', 1)) * 24):3d} frames  {s['clip']}")

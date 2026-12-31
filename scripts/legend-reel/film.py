@@ -39,7 +39,7 @@ def tone(name, v):
     k = np.clip(s0 / s1, .75, 1.2); k, o = k * .8 + .2, (m0 - m1 * k) * .8
     out = np.empty_like(v)
     for i, f in enumerate(v):
-        w = np.clip((9 - i) / 3, 0, 1); g = 1 + w * (np.clip(s1 / small[i].std((0, 1)), .7, 1.4) - 1); b = w * (m1 - small[i].mean((0, 1)) * g)
+        w = np.clip((9 - i) / 3, .6, 1); g = 1 + w * (np.clip(s1 / small[i].std((0, 1)), .7, 1.4) - 1); b = w * m1 + (1 - w) * small[i].mean((0, 1)) - small[i].mean((0, 1)) * g
         lut = np.clip((np.arange(256)[:, None] * g + b) * k + o, 0, 255).astype(np.uint8)
         for c in range(3): out[i, ..., c] = lut[f[..., c], c]
     return out
@@ -285,7 +285,7 @@ def frame(f):
         for w in WORDS:
             if w['t'] <= t < w['end']:
                 u, left = t - w['t'], w['end'] - t; st = w['style']; spr = words(tuple(w['text']), st)
-                if st == 'hit': put(x, spr, min(1, u / .05) * min(1, left / .1), 0, 1 + .35 * (1 - ease(u / .16)) + .02 * u)
+                if st == 'hit': put(x, spr, min(1, u / .05) * min(1, left / .1), w['dy'], 1 + .35 * (1 - ease(u / .16)) + .02 * u)
                 elif st == 'title': put(x, spr, io(u / .45) * io(left / .3), 0, .97 + .018 * u)
                 else: put(x, spr, ease(u / .4) * io(left / .25), 24 * (1 - ease(u / .4)))
         ls = list(LINES.values())
@@ -293,7 +293,7 @@ def frame(f):
             if not l['en']: continue
             a, b = l['at'] - .05, l['at'] + l['len'] + .3
             if n + 1 < len(ls): b = min(b, ls[n + 1]['at'] - .06)
-            if a <= t < b: k = ease((t - a) / .16); put(x, subtitle(l['en'], GOLD if t < at('7a', -.1) else (255, 122, 104), s['clip'] == 'search'), k * min(1, (b - t) / .1), 12 * (1 - k))
+            if a <= t < b: k = ease((t - a) / .16); put(x, subtitle(l['en'], GOLD if t < at('7a', -.1) else (255, 122, 104), s['clip'] == 'search'), k * min(1, (b - t) / .1), 12 * (1 - k) + s.get('sub', 0))
     if t > END - .5: x = x * io((END - t) / .5)
     return (np.clip(x, 0, 1) * 255 + .5).astype(np.uint8)
 
