@@ -92,7 +92,7 @@ def with_shadow(im, blur=14, strength=.75, dy=3):
 def crop(im):
     b = im.getbbox(); return np.asarray(im.crop(b)).astype(np.float32) / 255, b[:2]
 @lru_cache(None)
-def subtitle(text, accent=GOLD):
+def subtitle(text, accent=GOLD, plate=False):
     f = font('sans', 55, 660); parts = []; on = False
     for w in text.split():
         st = w.startswith('*'); on = on or st; parts.append((w.replace('*', ''), on))
@@ -105,7 +105,10 @@ def subtitle(text, accent=GOLD):
         cur.append((w, h, l)); cw += l + sp
     rows.append(cur)
     def d(dr, im):
-        y = 1420 - (len(rows) - 1) * 35
+        y = (1540 if plate else 1420) - (len(rows) - 1) * 35
+        if plate:
+            half = max(sum(l for *_, l in r) + sp * (len(r) - 1) for r in rows) / 2 + 40
+            dr.rounded_rectangle((W / 2 - half, y - 76, W / 2 + half, y + (len(rows) - 1) * 70 + 42), 34, fill=INK + (235,))
         for r in rows:
             x = (W - sum(l for *_, l in r) - sp * (len(r) - 1)) / 2
             for w, h, l in r: dr.text((x, y), w, font=f, fill=(accent if h else PAPER) + (255,), anchor='ls'); x += l + sp
@@ -148,30 +151,30 @@ def put(x, spr, a=1.0, dy=0.0, scale=1.0):
     s = im[y0 - py:y1 - py, x0 - px:x1 - px]; al = s[..., 3:] * a; x[y0:y1, x0:x1] = x[y0:y1, x0:x1] * (1 - al) + s[..., :3] * al
 
 # ---------------------------------------------------------------- the search
-SS = (900, 1900)
+SS = (900, 2034)
 def ui(t):
     """The phone's screen: a plain search page (no real search engine or business is shown)."""
     im = Image.new('RGB', SS, (255, 255, 255)); d = ImageDraw.Draw(im); w = SS[0]; ink, sub, line = (24, 28, 36), (104, 112, 124), (226, 230, 236)
     n = min(len(search.QUERY), max(0, int((t - search.TYPE0) / search.TYPE_DT) + 1)) if t >= search.TYPE0 else 0; go = ease((t - search.GO) / .35)
-    d.text((60, 62), '9:41', font=font('sans', 36, 650), fill=ink)
-    d.rounded_rectangle((w - 118, 66, w - 60, 94), 9, outline=ink, width=3); d.rounded_rectangle((w - 113, 71, w - 75, 89), 5, fill=ink)
-    top = int(560 - 410 * io((t - search.GO) / .3))
+    d.text((92, 34), '9:41', font=font('sans', 38, 650), fill=ink)
+    d.rounded_rectangle((w - 160, 40, w - 98, 70), 9, outline=ink, width=3); d.rounded_rectangle((w - 154, 46, w - 114, 64), 5, fill=ink); d.rounded_rectangle((250, -40, 650, 84), 36, fill=(6, 6, 8))
+    top = int(640 - 480 * io((t - search.GO) / .3))
     if go < 1: d.text((w / 2, top - 90), 'What are you looking for?', font=font('sans', 50, 700), fill=tuple(int(24 + (255 - 24) * go) for _ in range(3)), anchor='ms')
     d.rounded_rectangle((44, top, w - 44, top + 124), 62, fill=(255, 255, 255), outline=(188, 196, 208), width=4)
     d.ellipse((86, top + 38, 122, top + 74), outline=sub, width=6); d.line((118, top + 70, 134, top + 88), fill=sub, width=7)
     f = font('sans', 45, 520); q = search.QUERY[:n]; d.text((162, top + 63), q or 'Search', font=f, fill=ink if q else (160, 168, 180), anchor='lm')
     if t < search.GO and int(t * 3) % 2 == 0: cx = 164 + f.getlength(q); d.line((cx, top + 36, cx, top + 90), fill=RED, width=4)
     if t < search.GO:   # keyboard
-        d.rectangle((0, 1290, w, SS[1]), fill=(214, 218, 225)); kf = font('sans', 44, 480)
+        d.rectangle((0, 1410, w, SS[1]), fill=(214, 218, 225)); kf = font('sans', 44, 480)
         for r, row in enumerate(('qwertyuiop', 'asdfghjkl', 'zxcvbnm')):
             kw = 84; x0 = (w - kw * len(row)) / 2
             for i, c in enumerate(row):
                 hot = q and q[-1] == c and (t - search.TYPE0) % search.TYPE_DT < search.TYPE_DT * .8
-                d.rounded_rectangle((x0 + i * kw + 5, 1320 + r * 130, x0 + (i + 1) * kw - 5, 1430 + r * 130), 12, fill=(178, 186, 198) if hot else (255, 255, 255)); d.text((x0 + (i + .5) * kw, 1375 + r * 130), c, font=kf, fill=ink, anchor='mm')
-        d.rounded_rectangle((210, 1712, w - 210, 1822), 12, fill=(255, 255, 255))
+                d.rounded_rectangle((x0 + i * kw + 5, 1440 + r * 130, x0 + (i + 1) * kw - 5, 1550 + r * 130), 12, fill=(178, 186, 198) if hot else (255, 255, 255)); d.text((x0 + (i + .5) * kw, 1495 + r * 130), c, font=kf, fill=ink, anchor='mm')
+        d.rounded_rectangle((210, 1832, w - 210, 1942), 12, fill=(255, 255, 255))
         return im
     # map
-    y0 = 320 + int(60 * (1 - go)); m = Image.new('RGB', (w - 88, 720), (233, 238, 233)); e = ImageDraw.Draw(m)
+    y0 = 326 + int(60 * (1 - go)); m = Image.new('RGB', (w - 88, 720), (233, 238, 233)); e = ImageDraw.Draw(m)
     e.polygon([(0, 470), (190, 430), (300, 560), (240, 720), (0, 720)], fill=(188, 217, 236)); e.polygon([(560, 0), (812, 0), (812, 230), (640, 190)], fill=(205, 226, 198))
     for a, b, k in (((-20, 210), (840, 330), 30), ((250, -20), (430, 760), 26), ((620, -20), (520, 760), 20), ((-20, 60), (840, 90), 14), ((-20, 610), (840, 560), 18), ((100, -20), (60, 760), 12), ((740, 180), (700, 760), 12)): e.line((*a, *b), fill=(255, 255, 255), width=k)
     pin = min(1, max(0, (t - search.PIN) / .28)); px, py = 556, 306
@@ -185,7 +188,7 @@ def ui(t):
     # results: the shop is the first one
     k = ease((t - search.PIN - .1) / .4)
     if k > 0:
-        cy = 1080 + int(90 * (1 - k)); card = Image.new('RGB', im.size, (255, 255, 255)); card.paste(im); c = ImageDraw.Draw(card)
+        cy = 1090 + int(90 * (1 - k)); card = Image.new('RGB', im.size, (255, 255, 255)); card.paste(im); c = ImageDraw.Draw(card)
         c.rounded_rectangle((44, cy, w - 44, cy + 330), 36, fill=(255, 255, 255), outline=RED, width=6); th = thumb(); card.paste(th[0], (74, cy + 35), th[1])
         c.text((366, cy + 86), 'Handmade Baskets', font=font('sans', 49, 760), fill=ink, anchor='ls'); c.text((366, cy + 146), 'Craft shop, Kandy', font=font('sans', 38, 480), fill=sub, anchor='ls')
         c.text((366, cy + 202), 'Open now', font=font('sans', 38, 640), fill=(28, 128, 72), anchor='ls'); c.text((366 + font('sans', 38, 640).getlength('Open now '), cy + 202), ' 5 min walk', font=font('sans', 38, 480), fill=sub, anchor='ls')
@@ -257,7 +260,7 @@ def picture(i, t, f):
     s = SHOTS[i]; c = s['clip']
     if c == 'black': return np.zeros((H, W, 3), np.float32)
     if c == 'logo': return logo_frame(s, t)
-    if c == 'search': return grade(search_frame(s, t), 'now', f, .30)
+    if c == 'search': return grade(search_frame(s, t), 'now', f, 0)
     return grade(shot_frame(s, t), s.get('look', 'story'), f)
 def frame(f):
     t = f / FPS + 1e-6; i = max(k for k, s in enumerate(SHOTS) if s['t'] <= t); s = SHOTS[i]; x = picture(i, t, f)
@@ -280,7 +283,7 @@ def frame(f):
             if not l['en']: continue
             a, b = l['at'] - .05, l['at'] + l['len'] + .3
             if n + 1 < len(ls): b = min(b, ls[n + 1]['at'] - .06)
-            if a <= t < b: k = ease((t - a) / .16); put(x, subtitle(l['en'], GOLD if t < at('7a', -.1) else (255, 122, 104)), k * min(1, (b - t) / .1), 12 * (1 - k))
+            if a <= t < b: k = ease((t - a) / .16); put(x, subtitle(l['en'], GOLD if t < at('7a', -.1) else (255, 122, 104), s['clip'] == 'search'), k * min(1, (b - t) / .1), 12 * (1 - k))
     if t > END - .5: x = x * io((END - t) / .5)
     return (np.clip(x, 0, 1) * 255 + .5).astype(np.uint8)
 

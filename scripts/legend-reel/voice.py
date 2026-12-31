@@ -1,6 +1,7 @@
 """Speaks the guide narration and works out when every line starts.
 
   python3 voice.py            Microsoft Edge's Sinhala voice (guide track)
+  python3 voice.py --text     only the subtitles changed
   python3 voice.py --folder recorded/   use recorded takes instead: recorded/1a.wav, 1b.wav, ...
 
 Writes .build/vo/<id>.wav (48 kHz mono, trimmed) and .build/vo/timing.json. `gap` in narration.json is
@@ -31,6 +32,11 @@ def load(path):
     a = a[max(0, on[0] - int(.03 * SR)): on[-1] + int(.12 * SR)]
     n = int(.01 * SR); a[:n] *= np.linspace(0, 1, n); a[-n * 4:] *= np.linspace(1, 0, n * 4)
     return a
+
+if '--text' in sys.argv:   # only the subtitles changed: keep the voice and the timing
+    p = os.path.join(vo, 'timing.json'); old = json.load(open(p)); en = {l['id']: l['en'] for l in spec['lines']}
+    for l in old['lines']: l['en'] = en[l['id']]
+    json.dump(old, open(p, 'w'), indent=1, ensure_ascii=False); sys.exit()
 
 t, out = 0.0, []
 for l in spec['lines']:

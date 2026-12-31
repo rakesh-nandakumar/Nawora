@@ -4,6 +4,6 @@ TYPE0, TYPE_DT = .25, .042
 GO = TYPE0 + len(QUERY) * TYPE_DT + .1
 PIN = GO + .45
 # Where the phone's screen is in stills/phone.png (704 px wide): top left, top right, bottom right, bottom left
-CORNERS = [(200, 300), (500, 300), (500, 900), (200, 900)]
-RADIUS = 90
-ZOOM, CENTRE = (1.0, 1.5), (.5, .5)
+CORNERS = [(189, 267), (518, 267), (518, 1008), (189, 1008)]
+RADIUS = 104
+ZOOM, CENTRE = (1.12, 1.72), (.502, .5)
