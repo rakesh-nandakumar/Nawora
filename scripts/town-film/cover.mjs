@@ -1,6 +1,6 @@
 // node cover.mjs <out.png> : the cover picture for the feed (one caption-free frame plus a title). NOCAP hides the spoken captions.
 import {open} from './page.mjs';import fs from 'fs';
-const AT=33.5,TITLE=[['in this town,'],['nobody opens'],['the ',['red door']]];
+const AT=36.3,TITLE=[['never open'],['the ',['red door']]];
 const {b,p}=await open(1);
 const u=await p.evaluate(([at,rows])=>{window.NOCAP=1;const k=document.createElement('canvas');k.width=1080;k.height=1920;const x=k.getContext('2d');x.drawImage(window.draw(Math.round(at*30)),0,0,1080,1920);
  x.font='800 104px Montserrat';x.lineJoin='round';x.textBaseline='alphabetic';

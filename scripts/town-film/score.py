@@ -52,7 +52,7 @@ def music():
         if L['c4']['s']<=t<cut and q%2==0:pz.append((t,.2,c[0]-12,50+q*3))                  # his turn: a pulse underneath
         if hit-.01<=t<day-.01:                            # the lights are on: the beat
             add(drums,hat(),t,.55 if q%2 else .8,.25)
-            if q in(0,3,6):add(drums,kick(),t);add(drums,b808(c[0]-24,E*(3 if q<6 else 2)),t,.85)
+            if q in(0,3,6):add(drums,kick(),t);add(drums,b808(c[0]-24,E*(3 if q<6 else 2)),t,.5)
             if q in(2,6):add(drums,clap(),t,.9)
             if q in(3,7):add(drums,hat(.03),t+E/2,.5,-.3)
             if t>=mon-.01:add(arp,cow([c[0]+12,c[2]+12,c[1]+24,c[0]+24,c[2]+12,c[1]+24,c[0]+24,c[1]+12][q]),t,.7,.2*(-1)**e)
@@ -87,7 +87,11 @@ def music():
     t=np.arange(N)/SR;dr=(np.sin(2*np.pi*55*t)+.5*np.sin(2*np.pi*82.5*t+np.sin(2*np.pi*.11*t)*2)+.25*np.sin(2*np.pi*110*t))*(.55+.45*np.sin(2*np.pi*.17*t))*.05
     dg=np.interp(t,[0,.6,L['b5']['s']-.4,L['b5']['s'],L['b6']['e'],L['d1']['s'],cut,cut+.5,dk,sil-.02,sil],[.4,1,1,1.6,1.2,1.4,1.8,1.3,1.3,1.8,0]);x+=(dr*dg)[:,None]
     x+=drums*.62+verb(arp,1.2,.25)*.8
-    add(x,kick(1.2),hit,1.1);add(x,b808(29,1.9,1.1),hit,.9);add(x,b808(36,2.2),card,.8)
+    add(x,kick(1.2),hit,.45);add(x,b808(29,1.4),hit,.28);add(x,b808(36,2.2),card,.5)
+    for a,g in((hit,1),(card,.45)):                       # most people hear this on a phone, which has no bass: the hit has to live in the middle and the top
+        q=T(2.2);c=hp(R.standard_normal(len(q)),3000)*(np.exp(-q*2.6)*.7+np.exp(-q*14))*np.minimum(1,q*900);add(x,c,a,.3*g);add(x,clap(),a,1.1*g)
+    st=np.zeros((N,2));add(st,sum(np.tanh(2*sum(np.sin(2*np.pi*440*2**((n-69)/12)*(1+d)*q*h)/h for h in range(1,7) for d in(-.003,.003)))*.16 for n in(53,60,65,69,72))*np.exp(-q*1.3)*np.minimum(1,q*200),hit,1.5)
+    x+=verb(np.stack([lp(st[:,c],4200) for c in(0,1)],1),1.8,.3)*.55
     r=int(.012*SR);i,j=int(sil*SR),int((hit-.004)*SR);x[i:j]=0;x[i-r:i]*=np.linspace(1,0,r)[:,None]      # dead silence, until they answer
     x[int((D-.9)*SR):]*=np.linspace(1,0,N-int((D-.9)*SR))[:,None]**1.5
     sf.write(V+'_music.wav',x,SR,subtype='FLOAT');print('music peak %.2f'%abs(x).max())
@@ -175,20 +179,21 @@ def mix(stems=False):
     v=Pedalboard([HighpassFilter(85),PeakFilter(260,-1.5,.9),PeakFilter(3200,1.5,.8),HighShelfFilter(8500,1.0),Compressor(-20,2.2,8,140)])(v,SR)
     meter=pyl.Meter(SR);v=v*10**((-15.5-meter.integrated_loudness(v))/20);voc=verb(np.stack([v,v],1).astype(float),1.1,.05)
     room=np.stack([v,v],1)*((np.arange(N)/SR>M['silence'])&(np.arange(N)/SR<M['hit']-.02))[:,None];voc+=(verb(room,1.6,.16,250,5000)-room)*(np.arange(N)/SR<M['hit']-.02)[:,None]     # the dark room answers back
-    hs=np.zeros((N,2));hf=np.zeros((N,2));G={'far':1.25,'near':1.7,'dark':2.1,'montage':2.3,'end':2.1}
+    hs=np.zeros((N,2));hf=np.zeros((N,2));G={'far':1.25,'near':1.7,'dark':1.9,'montage':2.0,'end':2.0}
     for h in H:
         y,o=huss(h);add(hf if h['g'] in('far','near') else hs,y,h['t']-o,G[h['g']],.0)
         if h['g'] in('dark','montage'):
             for r,pan in((1.05,.6),(.95,-.6)):y,o=huss(h,r);add(hs,y,h['t']-o+.004,G[h['g']]*.3,pan)   # three workers, consonants together
     far=np.stack([lp(hf[:,c],3400) for c in(0,1)],1);hf=verb(far*.95,2.6,.38,250,3600);hs=verb(hs,.9,.1)
-    m,_=sf.read(V+'_music.wav');s,_=sf.read(V+'_sfx.wav');rms=lambda a,b:np.sqrt((m[int(a*SR):int(b*SR)]**2).mean());night=np.arange(N)/SR<M['hit']-.004
-    gn,gr,gd=.050/rms(0,L['d3']['s']),.105/rms(M['hit'],M['day']),.066/rms(M['day'],M['card']-.1);t=np.arange(N)/SR
+    m,_=sf.read(V+'_music.wav');s,_=sf.read(V+'_sfx.wav');mid=hp(m.mean(1),300);rms=lambda a,b:np.sqrt((mid[int(a*SR):int(b*SR)]**2).mean());night=np.arange(N)/SR<M['hit']-.004   # music levels are set by what a phone speaker plays
+    gn,gr,gd=0.020/rms(0,L['d3']['s']),.050/rms(M['h_montage'],M['day']),.032/rms(M['day'],M['card']-.1);t=np.arange(N)/SR
     print('music: night x%.2f reveal x%.2f day x%.2f'%(gn,gr,gd));m*=np.where(night,gn,np.interp(t,[M['day']-.1,M['day'],M['card']-.05,M['card']],[gr,gd,gd,gr*.9]))[:,None]
+    f=L['f1'];m*=np.interp(t,[M['hit']-.01,M['hit'],f['s']-.15,f['s']+.02,f['e'],f['e']+.12],[1,1.45,1.45,.62,.62,1])[:,None]   # slam, then get out of the way of the name
     e=np.abs(v);k=int(.25*SR);e=np.sqrt(fftconvolve(e**2,np.ones(k)/k,'same').clip(0));e=np.clip(e/.07,0,1);e=lp(np.pad(e,(0,0)),2.5).clip(0,1);duck=1-.5*e;ds=1-.55*e    # slow enough that the bed never pumps
     c=np.zeros(N)
     for h in H:i=int((h['t']-.07)*SR);c[i:i+int(.27*SR)]=1
     w=np.hanning(int(.12*SR));c=np.clip(fftconvolve(c,w/w.sum(),'same'),0,1)[:,None];m=m*(1-.45*c);s=s*(1-.45*c)   # the bed steps back for every huss
-    bed=m*duck[:,None]*1.35;fx=s*.8*ds[:,None]
+    bed=limit(m*duck[:,None]*1.35,4.5);fx=s*.8*ds[:,None]
     if stems:return dict(voc=voc,hf=hf,hs=hs*.95,m=bed,s=fx)
     out=voc+hf+hs*.95+bed+fx
     out=out*10**((-14.5-meter.integrated_loudness(out))/20);dry=Pedalboard([Compressor(-10,1.6,15,180)])(out.astype(np.float32).T,SR).T;g=0
