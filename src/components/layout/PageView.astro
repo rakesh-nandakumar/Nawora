@@ -5,7 +5,6 @@ import { brand } from '../../lib/brand';
 import { withCompanyMark } from '../../lib/companies';
 import { withVisibleFaqs } from '../../lib/faq';
 import { imageVersion } from '../../lib/images';
-import { isDuplicate } from '../../lib/urls';
 
 export interface Props {
   entry: CollectionEntry<'pages'> | CollectionEntry<'posts'> | CollectionEntry<'solutions'>;
@@ -31,7 +30,7 @@ const jsonLd = [...withVisibleFaqs(d.main, d.path, d.jsonLd), ...extraLd];
 	modified={d.modified}
 	breadcrumbs={d.breadcrumbs}
 	extraLd={jsonLd}
-	robots={isDuplicate(d.path) ? 'noindex, follow' : undefined}
+	image={'shareImage' in d ? d.shareImage : undefined}
 >
 	<slot name="before" />
 	<Fragment set:html={imageVersion(withCompanyMark(brand(d.main, d.path), d.path))} />

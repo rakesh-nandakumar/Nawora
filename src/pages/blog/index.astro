@@ -1,0 +1,17 @@
+---
+import { getCollection } from 'astro:content';
+import PageView from '../../components/layout/PageView.astro';
+import { postList } from '../../lib/posts';
+
+// The page's words come from src/content/pages/blog.html; the cards come from src/content/posts/.
+const page = (await getCollection('pages')).find((e) => e.data.path === '/blog/')!;
+const list = postList(await getCollection('posts'));
+const main = page.data.main.replace('<div data-post-list></div>', () => list);
+const entry = { ...page, data: { ...page.data, main } };
+---
+
+<PageView entry={entry} />
+
+<script>
+	import '../../scripts/blog-search.ts';
+</script>

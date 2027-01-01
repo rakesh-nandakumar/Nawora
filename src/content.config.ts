@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 import { htmlPages } from './content-kit/loader.ts';
+import { postPage } from './content-kit/post.ts';
 
 const link = z.object({ name: z.string(), path: z.string() });
 
@@ -34,8 +35,27 @@ const pages = defineCollection({
 });
 
 const posts = defineCollection({
-  loader: htmlPages({ base: 'src/content/posts' }),
-  schema: pageSchema,
+  loader: htmlPages({ base: 'src/content/posts', transform: postPage }),
+  schema: pageSchema.extend({
+    /** The headline on the page and on its card; `title` is the shorter one for search results. */
+    heading: z.string(),
+    /** The topic it is filed under on /blog/. */
+    category: z.enum([
+      'Business software',
+      'Websites & apps',
+      'E-commerce & payments',
+      'Marketing & sales',
+      'Privacy & security',
+      'Tax & compliance',
+      'AI',
+      'Print & design',
+    ]),
+    /** The summary on the card. */
+    excerpt: z.string(),
+    /** What the thumbnail shows. */
+    imageAlt: z.string(),
+    shareImage: z.string(),
+  }),
 });
 
 const solutions = defineCollection({

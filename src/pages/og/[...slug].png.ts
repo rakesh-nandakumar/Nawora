@@ -12,11 +12,8 @@ import { TOOLS, TOOLS_PATH, toolPath } from '../../lib/tools';
 import { APPLY_PATH, CAREERS_PATH, VACANCIES_PATH, openVacancies, vacancyPath } from '../../lib/careers';
 
 export async function getStaticPaths() {
-  const [pages, posts, solutions] = await Promise.all([
-    getCollection('pages'),
-    getCollection('posts'),
-    getCollection('solutions'),
-  ]);
+  // Blog posts share their thumbnails instead (public/images/posts/).
+  const [pages, solutions] = await Promise.all([getCollection('pages'), getCollection('solutions')]);
   const roles = await openVacancies();
   const careers = [
     { path: CAREERS_PATH, title: `Careers at ${SITE.name}` },
@@ -30,7 +27,7 @@ export async function getStaticPaths() {
     ...TOOLS.map((t) => ({ path: toolPath(t), title: t.h1 })),
   ];
   return [
-    ...[...pages, ...posts, ...solutions].map((entry) => ({
+    ...[...pages, ...solutions].map((entry) => ({
       params: { slug: ogSlug(entry.data.path) },
       props: { title: brand(entry.data.title, entry.data.path), pagePath: entry.data.path },
     })),

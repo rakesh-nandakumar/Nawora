@@ -21,7 +21,7 @@
     "test:interactions": "node scripts/interactions.mjs",
     "serve": "node scripts/serve-dist.mjs",
     "indexnow": "node scripts/indexnow.mjs",
-    "thumbs:insights": "node scripts/fetch-insight-photos.mjs",
+    "thumbs": "node scripts/images/thumbnails.mjs",
     "video:render": "node scripts/hero-video/render.mjs landscape && node scripts/hero-video/render.mjs portrait",
     "video:encode": "node scripts/hero-video/encode.mjs"
   },

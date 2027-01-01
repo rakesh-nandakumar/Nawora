@@ -2,7 +2,7 @@ import * as cheerio from 'cheerio';
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { imageVersion } from '../lib/images';
-import { absolute, isDuplicate } from '../lib/urls';
+import { absolute } from '../lib/urls';
 
 /** Image sitemap: every content page with the images it shows. */
 export const GET: APIRoute = async () => {
@@ -14,7 +14,6 @@ export const GET: APIRoute = async () => {
 
   const urls: string[] = [];
   for (const entry of [...pages, ...posts, ...solutions]) {
-    if (isDuplicate(entry.data.path)) continue;
     const $ = cheerio.load(entry.data.main);
     const images = new Set<string>();
     $('img[src]').each((_, img) => {

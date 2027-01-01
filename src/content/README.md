@@ -128,8 +128,19 @@ The file goes in `public/images/`. Its dimensions, and the list of smaller copie
 ## Add a blog post
 
 1. Copy a file in `posts/` and rename it; the name becomes the address.
-2. Add a picture: see the top of `scripts/fetch-insight-photos.mjs`.
-3. Add an `<nw-post>` card at the top of `pages/blog.html` and `pages/category/nawora-answer-hub.html`.
+2. Fill in its settings: `title` (for search results), `heading`, `description`, `category` (one of the list in
+   [src/content.config.ts](../content.config.ts)), `excerpt`, `imageAlt`, `published`. Below them, write only the
+   article: the heading, byline, picture and structured data are added for you.
+3. Make its thumbnail. Add a brief called `post-<name>` to `scripts/images/prompts.json`, run
+   `generate.mjs` and `export.mjs`, add its headline to `thumbnails.mjs`, then run `npm run thumbs -- <name>`.
+
+The /blog/ page lists every post by itself, newest first, with search and topic filters.
+
+## Pictures
+
+The photographs are generated, not stock: `scripts/images/prompts.json` holds the brief for each one and
+the scripts beside it make them. They do not show Nawora's people or premises, so never write alt text or a
+caption that says they do.
 
 ## Preview
 

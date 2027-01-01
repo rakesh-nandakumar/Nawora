@@ -27,6 +27,8 @@ export interface Props {
   modified?: string;
   breadcrumbs?: Array<{ name: string; path: string }>;
   extraLd?: unknown[];
+  /** A 1200×630 picture to use in link previews instead of the generated card. */
+  image?: string;
   /** Extra <head> markup from a page, e.g. legacy styles. */
   head?: string;
 }
@@ -45,6 +47,7 @@ const {
   modified,
   breadcrumbs,
   extraLd,
+  image,
   head,
 } = Astro.props;
 ---
@@ -66,6 +69,7 @@ const {
 			modified={modified}
 			breadcrumbs={breadcrumbs}
 			extraLd={extraLd}
+			image={image}
 		/>
 		{head && <Fragment set:html={head} />}
 	</head>

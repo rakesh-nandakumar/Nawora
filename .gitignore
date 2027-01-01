@@ -31,3 +31,6 @@ scripts/hero-video/.build/
 
 # outreach plan and contacts: private, and this repository is public
 backlinks/
+
+# full-size generated pictures (scripts/images/generate.mjs)
+scripts/images/.masters/

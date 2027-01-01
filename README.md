@@ -263,7 +263,7 @@ Each page is one file in `src/content/`: `pages/about.html` is `/about/`. A few 
 
 - `scripts/seo-keywords.json` gives each main page one target keyword, with its average monthly Google searches in Sri Lanka (Google Ads data, December 2026). `npm run audit:seo` checks that the keyword is in the page's title, description, H1 and opening text, and also checks links, orphan pages, sitemaps, empty image files and structured data. Run it after `npm run build`.
 - FAQ structured data is read from the visible FAQ (`src/lib/faq.ts`), so edit only the visible text.
-- `/category/` repeats `/blog/`, so it is `noindex` and left out of the sitemap.
+- Old `/category/…` and `/blog/page/…` addresses redirect to `/blog/` (`vercel.json`).
 - When a file in `public/images/uploads/` is replaced under the same name, raise `VERSION` in `src/lib/images.ts`. For a logo, raise its `?v=` in `src/config/companies.ts`.
 
 To do once `nawora.lk` is connected in Vercel:

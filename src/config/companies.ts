@@ -139,12 +139,18 @@ const MEDIA_PATHS = [
   '/brand-development/',
   '/brand-refresh/',
   '/brand-strategy/',
+  // Blog posts on marketing subjects.
+  '/social-media-marketing-price-sri-lanka/',
+  '/ai-search-seo-sri-lanka/',
 ];
-const PRINTING_PATHS = ['/services/printing/', '/digital-offset-printing/', '/digital-printing/', '/wedding-invitation/', '/printing-services/'];
+const PRINTING_PATHS = [
+  '/services/printing/', '/digital-offset-printing/', '/digital-printing/', '/wedding-invitation/', '/printing-services/',
+  '/wedding-cards-price-wording-guide-sri-lanka/', // blog post
+];
 /** Pages about the whole business. A trailing * covers everything below that path. */
 const GROUP_PATHS = [
   '/', '/about/', '/contacts/', '/services/', '/industries/', '/company-profile/', '/press/', '/quality-policy/', '/404/',
-  '/privacy-policy/', '/terms/', '/cookie-policy/', '/careers/*', '/blog/*', '/category/*',
+  '/privacy-policy/', '/terms/', '/cookie-policy/', '/careers/*', '/blog/*',
 ];
 
 /** The company a page belongs to, or null for pages about the whole group. */

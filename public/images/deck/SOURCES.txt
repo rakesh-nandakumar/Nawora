@@ -1,23 +1,5 @@
-Photos used only by the /slide/ presentations. All are free stock photos from Pexels
-(Pexels License: free for commercial use, no attribution required).
+Pictures used only by the /slide/ presentations, including the smaller ones in sectors/.
 
-product-shoot     https://www.pexels.com/photo/17094508/
-podcast-camera    https://www.pexels.com/photo/6883807/
-ring-light        https://www.pexels.com/photo/7480538/
-gimbal            https://www.pexels.com/photo/39377143/
-creator           https://www.pexels.com/photo/8303436/
-dish-black-plate  https://www.pexels.com/photo/14702296/
-dish-fries        https://www.pexels.com/photo/1640772/
-dishes-table      https://www.pexels.com/photo/6605903/
-product-set       https://www.pexels.com/photo/40897051/
-
-sectors/ holds smaller copies of photos already on this site:
-retail-grocery          /images/insights/how-to-choose-a-pos-system-sri-lanka.webp
-manufacturing           /images/uploads/2026/10/lean-consultation-factory-floor.webp
-restaurants-cafes       /images/deck/dishes-table.webp
-distribution            /images/uploads/2026/10/erp-warehouse-stock-review.webp
-logistics-courier       /images/insights/courier-integration-ecommerce-sri-lanka.webp
-associations-clubs      /images/uploads/2026/10/membership-event-registration-desk.webp
-online-stores           /images/uploads/2026/10/online-store-order-packing.webp
-education-training      /images/uploads/2026/10/corporate-training-workshop.webp
-professional-services   /images/uploads/2026/10/client-project-planning-meeting.webp
+They are AI-generated scenes (Z-Image-Turbo), not photographs of Nawora's staff, premises or
+clients. The briefs and seeds are in scripts/images/prompts.json (deck-* entries and the SECTORS
+list in scripts/images/export.mjs, which writes these files).

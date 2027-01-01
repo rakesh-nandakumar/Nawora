@@ -841,30 +841,16 @@ main { overflow-x: clip; }
 }
 .nw-family__item:hover { transform: translateY(-5px); box-shadow: var(--nw-lift-hover); color: var(--nw-text); }
 .nw-family__item:focus-visible { outline: 2px solid var(--nw-red); outline-offset: 3px; }
-/* The screen peeks up from the bottom edge of a tinted panel. */
+/* The photograph fills the top of the card. */
 .nw-family__media {
 	position: relative;
 	display: block;
 	aspect-ratio: 16 / 9;
 	overflow: hidden;
-	padding: 22px 26px 0;
-	background: radial-gradient(120% 90% at 100% 0%, rgba(139, 13, 26, 0.10) 0%, rgba(139, 13, 26, 0) 55%), var(--nw-tinted);
+	background: var(--nw-tinted);
 }
-.nw-family__window {
-	display: block;
-	height: calc(100% + 24px);
-	overflow: hidden;
-	border: 1px solid var(--nw-rule-2);
-	border-radius: 12px 12px 0 0;
-	background: #fff;
-	box-shadow: 0 18px 36px -24px rgba(8, 8, 8, 0.45);
-	transform-origin: 50% 100%;
-	transition: transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.nw-family__window .nw-window__bar { height: 20px; padding: 0 10px; gap: 5px; }
-.nw-family__window .nw-window__bar i { width: 7px; height: 7px; }
-.nw-family__window img { display: block; width: 100%; height: auto; }
-.nw-family__item:hover .nw-family__window { transform: translateY(-6px); }
+.nw-family__media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.nw-family__item:hover .nw-family__media img { transform: scale(1.04); }
 .nw-family__body { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 22px 24px 24px; }
 .nw-family__tag { font-family: var(--nw-font-mono); font-size: var(--nw-eyebrow); letter-spacing: var(--nw-track-mono); text-transform: uppercase; color: var(--nw-red-deep); }
 .nw-family__name { font-size: 1.188rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.015em; }
@@ -873,8 +859,8 @@ main { overflow-x: clip; }
 .nw-family__more span { display: inline-block; color: var(--nw-red); transition: transform 220ms ease; }
 .nw-family__item:hover .nw-family__more span { transform: translateX(4px); }
 @media (prefers-reduced-motion: reduce) {
-	.nw-window--zoom, .nw-family__item, .nw-family__window, .nw-family__more span { transition: none; }
-	.nw-window--zoom:hover, .nw-family__item:hover, .nw-family__item:hover .nw-family__window, .nw-family__item:hover .nw-family__more span { transform: none; }
+	.nw-window--zoom, .nw-family__item, .nw-family__media img, .nw-family__more span { transition: none; }
+	.nw-window--zoom:hover, .nw-family__item:hover, .nw-family__item:hover .nw-family__media img, .nw-family__item:hover .nw-family__more span { transform: none; }
 }
 
 /* Utility strip on phones: design.css sets its links to inline-flex, which overrode the

@@ -270,22 +270,8 @@ export const BLOCKS: Record<string, (b: Block) => string> = {
 
 	/* ---------- blog cards ---------- */
 
-	'nw-posts': (b) =>
-		`<ul class="columns-3 nw-insights__grid wp-block-post-template is-layout-grid wp-container-core-post-template-is-layout-${b.attrs.layout ?? ''} wp-block-post-template-is-layout-grid">${b.inner}</ul>`,
-
-	'nw-post': (b) => {
-		const { href, title, alt, date } = b.attrs;
-		const slug = href.replace(/^\/|\/$/g, '');
-		const base = `/images/insights/${slug}`;
-		const first = b.index === 1; // the first card is the wide one, at the top of the page
-		const day = new Date(date).toLocaleDateString('en-US', { timeZone: 'Asia/Colombo', day: 'numeric', month: 'long', year: 'numeric' });
-		const picture = `<figure class="nw-insight__img wp-block-post-featured-image"><a href="${esc(href)}" target="_self"><img width="768" height="432" src="${base}-768.webp" class="attachment-medium_large size-medium_large wp-post-image" alt="${esc(alt)}" style="object-fit:cover;" decoding="async" ${first ? 'fetchpriority="high"' : 'loading="lazy"'} srcset="${base}-400.webp 400w, ${base}-768.webp 768w, ${base}.webp 1200w" sizes="(max-width: 900px) 100vw, ${first ? '640px' : '400px'}"></a></figure>`;
-		return `<li class="wp-block-post">${div(
-			'nw-card nw-insight',
-			`${picture}<div class="taxonomy-category nw-insight__cat wp-block-post-terms"><a href="/category/nawora-answer-hub/" rel="tag">Nawora Answer Hub</a></div><h2 class="nw-insight__title wp-block-post-title"><a href="${esc(href)}" target="_self">${esc(title)}</a></h2><div class="nw-card__body wp-block-post-excerpt"><p class="wp-block-post-excerpt__excerpt">${b.inner}</p></div><div class="nw-insight__date wp-block-post-date"><time datetime="${esc(date)}">${day}</time></div>`,
-			true
-		)}</li>`;
-	},
+	/** The article cards of /blog/, filled in from the posts (src/lib/posts.ts). */
+	'nw-post-list': () => '<div data-post-list></div>',
 
 	/* ---------- products, clients, home tiles ---------- */
 
@@ -299,7 +285,7 @@ export const BLOCKS: Record<string, (b: Block) => string> = {
 			sizes: 'auto, (min-width: 1100px) 340px, (min-width: 700px) 44vw, 88vw',
 			size: 'medium_large',
 		});
-		return `<li><a class="nw-family__item" href="${esc(a.href)}"><span class="nw-family__media" aria-hidden="true"><span class="nw-family__window"><span class="nw-window__bar"><i></i><i></i><i></i></span> ${picture}</span></span> <span class="nw-family__body"><span class="nw-family__tag">${esc(a.tag)}</span> <span class="nw-family__name">${esc(a.name)}</span> <span class="nw-family__summary">${b.inner}</span> <span class="nw-family__more">Explore <span aria-hidden="true">→</span></span></span></a></li>`;
+		return `<li><a class="nw-family__item" href="${esc(a.href)}"><span class="nw-family__media" aria-hidden="true">${picture}</span> <span class="nw-family__body"><span class="nw-family__tag">${esc(a.tag)}</span> <span class="nw-family__name">${esc(a.name)}</span> <span class="nw-family__summary">${b.inner}</span> <span class="nw-family__more">Explore <span aria-hidden="true">→</span></span></span></a></li>`;
 	},
 
 	'nw-client-site': (b) => {

@@ -27,7 +27,16 @@ export function readPage(source: string, file: string, prefix = '/') {
 	};
 }
 
-export function htmlPages({ base, prefix = '/' }: { base: string; prefix?: string }): Loader {
+export function htmlPages({
+	base,
+	prefix = '/',
+	transform,
+}: {
+	base: string;
+	prefix?: string;
+	/** Builds the rest of the page around what is in the file (used by blog posts). */
+	transform?: (data: ReturnType<typeof readPage>) => Record<string, unknown>;
+}): Loader {
 	return {
 		name: 'html-pages',
 		async load({ config, store, parseData, watcher, logger }: LoaderContext) {
@@ -37,7 +46,8 @@ export function htmlPages({ base, prefix = '/' }: { base: string; prefix?: strin
 			const add = async (file: string) => {
 				const id = idOf(file);
 				try {
-					const data = readPage(fs.readFileSync(file, 'utf8'), path.relative(dir, file), prefix);
+					const page = readPage(fs.readFileSync(file, 'utf8'), path.relative(dir, file), prefix);
+					const data = transform ? transform(page) : page;
 					store.set({ id, data: await parseData({ id, data, filePath: file }) });
 				} catch (error) {
 					throw new Error(`${path.join(base, `${id}.html`)}: ${(error as Error).message}`, { cause: error });

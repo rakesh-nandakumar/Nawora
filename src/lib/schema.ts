@@ -9,6 +9,8 @@ export type PageSchemaInput = {
   published?: string;
   modified?: string;
   breadcrumbs?: Array<{ name: string; path: string }>;
+  /** A picture of its own (blog thumbnails) in place of the generated share card. */
+  image?: string;
   /** Page-specific nodes kept from the original JSON-LD. */
   extra?: unknown[];
 };
@@ -110,9 +112,7 @@ function webPageType(path: string): string {
   if (path === '/about/') return 'AboutPage';
   if (path === '/contacts/') return 'ContactPage';
   if (
-    ['/blog/', '/services/', '/solutions/', '/industries/'].includes(path) ||
-    path.startsWith('/blog/page/') ||
-    path.startsWith('/category/')
+    ['/blog/', '/services/', '/solutions/', '/industries/'].includes(path)
   ) {
     return 'CollectionPage';
   }
@@ -136,7 +136,7 @@ function webPage(input: PageSchemaInput) {
       : {}),
     primaryImageOfPage: {
       '@type': 'ImageObject',
-      url: absolute(ogImage(input.path)),
+      url: absolute(input.image ?? ogImage(input.path)),
       width: 1200,
       height: 630,
     },

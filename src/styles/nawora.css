@@ -2,14 +2,20 @@
  * Nawora identity overrides.
  *
  * The ported theme CSS still carries the Ants logo widths (116px header,
- * 148px footer). The Nawora lockup is 5.415:1, so it is sized here instead:
- * 184×34 in the header and 238×44 in the footer. The header shrinks a little
- * on phones so the nav keeps its 1100px breakpoint behaviour.
+ * 148px footer). The Nawora lockup is 5.35:1, so it is sized here instead:
+ * 272×51 in the header, smaller on narrower screens so the nav still fits.
  */
 
 .nw-header__logo img {
-	width: 184px;
+	width: 272px;
 }
+/* The header runs to the edges of the window, not the 1280px page column, so the logo stands out. */
+.nw-header .nw-header__bar,
+.nw-header .nw-header__utility .nw-container {
+	max-width: none;
+	padding-inline: clamp(16px, 2vw, 36px);
+}
+.nw-header .nw-header__bar { min-height: 70px; }
 
 /* The footer uses the stacked lockup (419 × 299, 1.4:1): symbol above the name,
    at the approved identity colours (cream, bright red "new" dot). */
@@ -24,10 +30,14 @@
 	display: none;
 }
 
+@media (max-width: 1239px) {
+	.nw-header__logo img { width: 236px; }
+}
 @media (max-width: 500px) {
-	.nw-header__logo img {
-		width: 158px;
-	}
+	.nw-header__logo img { width: 216px; }
+}
+@media (max-width: 340px) {
+	.nw-header__logo img { width: 188px; }
 }
 
 /* The enquiry form reports success after /api/enquiry redirects back. */
@@ -193,6 +203,10 @@
 .nw-footco .nw-co__social a,
 .nw-footco .nw-co__off { width: 40px; height: 40px; border-color: rgba(255, 255, 255, 0.24); }
 .nw-footco .nw-co__soon { color: var(--nw-on-dark-soft); }
+/* `.nw-footer li a` in design.css makes every footer link an inline-flex box aligned left,
+   which pushed the icons to the edge of their rings. */
+.nw-footer .nw-footco .nw-co__social a { justify-content: center; padding: 0; }
+.nw-footer .nw-co__social svg { display: block; flex: none; }
 @media (min-width: 900px) {
 	.nw-footco { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; }
 	.nw-footer .nw-footco > li { padding: 26px 0 8px; }
@@ -390,3 +404,42 @@
 	.nw-nav__panel-title { padding: 10px 0 0 14px; color: var(--nw-rose); }
 }
 .nw-footer__legal span a { text-decoration: underline; text-underline-offset: 0.22em; }
+
+/* The article search and topic filters on /blog/. */
+.nw-blog-tools { display: grid; gap: 16px; margin-bottom: 28px; }
+.nw-blog-tools[hidden], .nw-blog-empty[hidden] { display: none; }
+.nw-blog-search { position: relative; width: 100%; max-width: 640px; }
+.nw-blog-search svg { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: var(--nw-red-deep); pointer-events: none; }
+.nw-blog-search input {
+	width: 100%;
+	min-height: 56px;
+	padding: 12px 20px 12px 52px;
+	border: 1px solid var(--nw-rule-2);
+	border-radius: 999px;
+	background: var(--nw-white);
+	box-shadow: var(--nw-lift);
+	font: inherit;
+	color: var(--nw-text);
+}
+.nw-blog-search input:focus-visible { outline: 2px solid var(--nw-red); outline-offset: 2px; }
+.nw-blog-topics { display: flex; flex-wrap: wrap; gap: 8px; }
+.nw-blog-topic {
+	min-height: 40px;
+	padding: 8px 16px;
+	border: 1px solid var(--nw-rule-2);
+	border-radius: 999px;
+	background: var(--nw-white);
+	font: inherit;
+	font-size: var(--nw-sm);
+	font-weight: 600;
+	color: var(--nw-text);
+	cursor: pointer;
+}
+.nw-blog-topic:hover { border-color: var(--nw-red); color: var(--nw-red-deep); }
+.nw-blog-topic[aria-pressed="true"] { border-color: var(--nw-red-deep); background: var(--nw-red-deep); color: #fff; }
+.nw-blog-count { margin: 0; font-size: var(--nw-sm); color: var(--nw-text-mute); }
+.nw-blog-count:empty { display: none; }
+.nw-blog-empty { padding: 32px 0; }
+.nw-blog-clear { padding: 0; border: 0; background: none; font: inherit; color: var(--nw-red-deep); text-decoration: underline; cursor: pointer; }
+/* the cards are flex items, which would otherwise override the hidden attribute */
+.nw-insights__grid > li[hidden] { display: none !important; }

@@ -17,6 +17,8 @@ export interface Props {
   modified?: string;
   breadcrumbs?: Array<{ name: string; path: string }>;
   extraLd?: unknown[];
+  /** A 1200×630 picture to use in link previews instead of the generated card. */
+  image?: string;
 }
 
 const {
@@ -31,12 +33,13 @@ const {
   modified,
   breadcrumbs = [],
   extraLd = [],
+  image,
 } = Astro.props;
 
 const fullTitle = brand(title, path);
 const desc = brand(description, path);
 const canonical = absolute(path);
-const og = absolute(ogImage(path));
+const og = absolute(image ?? ogImage(path));
 
 const graph = buildGraph({
   path,
@@ -46,6 +49,7 @@ const graph = buildGraph({
   modified,
   breadcrumbs,
   extra: extraLd,
+  image,
 });
 const jsonLd = JSON.stringify(brandDeep(graph, path)).replace(/</g, '\\u003c');
 ---

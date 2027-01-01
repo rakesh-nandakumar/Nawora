@@ -1,6 +1,6 @@
-Photos in the "One group. Three companies." section of the home page: 5:4 crops, 1120 and 640 wide.
+Pictures in the "One group. Three companies." section of the home page: 5:4, 1120 and 640 wide.
 
-innovations   /images/uploads/2026/10/cybersecurity-analyst-monitoring.webp
-media         /images/deck/product-shoot.webp   https://www.pexels.com/photo/17094508/
-              (the brand name on the softboxes is retouched out)
-printing      /images/uploads/2026/10/offset-printing-press-floor.webp
+They are AI-generated scenes (Z-Image-Turbo), not photographs of Nawora's staff or premises, and
+their alt text must never say they are. The brief and seed of each one are in
+scripts/images/prompts.json (company-innovations, company-media, company-printing);
+scripts/images/export.mjs writes these files.
