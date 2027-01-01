@@ -36,7 +36,7 @@ cd ../..
 ./make.sh          # everything; or ./make.sh sound, ./make.sh picture
 ```
 
-The film comes out at `.build/nawora-town.mp4`. The sound takes a minute or two. The picture takes
+The film comes out at `.build/nawora-town.mp4`. The sound takes a few minutes. The picture takes
 about 20 minutes on 4 cores (`PARTS=3` slices at once; use more on a bigger machine).
 
 ## Changing things
