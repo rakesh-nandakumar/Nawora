@@ -23,6 +23,14 @@ python3 score.py
 node render.mjs                   # --frames 8,20.5 draws stills at those seconds instead
 ```
 
+## English
+
+Set `REEL_LANG=en` on every step above. It reads `script.en.json` (voice `en-US-AndrewMultilingualNeural`),
+writes `timing.en.json`, and keeps its build files and `nawora-hris-reel-en.mp4` in `.build/en`.
+The picture is keyed to the Sinhala word order, so each English line that drives an animation carries
+`cues`: `{"Sinhala word index": English word index}`. Check them when you reword a line.
+`pron` has "Navora" because that is what makes this voice say the name right.
+
 ## The voice
 
 - `gen_vo.py` uses Microsoft's neural Sinhala voices (`si-LK-SameeraNeural`, or `si-LK-ThiliniNeural` with

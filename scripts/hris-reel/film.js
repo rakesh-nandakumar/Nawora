@@ -1,11 +1,14 @@
 // The Nawora HRIS reel. One field of dots (the dots of the Nawora mark) runs through the whole film and
 // takes each scene's shape; captions and interface panels sit over it. Everything is a pure function of
 // time: window.seek(t) draws the frame at t seconds, so render.mjs can draw frames in any order.
-const T = await (await fetch('timing.json')).json();
+const LANG = new URLSearchParams(location.search).get('lang') || '';
+const T = await (await fetch(LANG ? `timing.${LANG}.json` : 'timing.json')).json();
+document.documentElement.lang = LANG || 'si';
 const L = Object.fromEntries(T.lines.map((l) => [l.id, l]));
 const END = T.duration, W = 1080, H = 1920, CX = 540;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const w = (id, i) => L[id].words[i];                 // when word i of a line is said
+// when word i of a line is said; i counts the Sinhala words, and other languages map it to their own (cues)
+const w = (id, i) => L[id].words[L[id].cues?.[i] ?? i];
 const end = (id) => L[id].t + L[id].len;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const io = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2), out = (x) => 1 - (1 - x) ** 4;
@@ -29,13 +32,13 @@ const lock = (id, s, f) => `<div id="${id}" class="abs row" style="left:0;right:
 /* ---- captions: each word comes into focus as it is said --------------------------------------- */
 const caps = $('#caps');
 const GROUPS = [['a1', 'a2'], ['b1'], ['b2'], ['b3'], ['b4'], ['b5'], ['c1'], ['c2'], ['d1'], ['d2'], ['d3'], ['d4'], ['e1'], ['f1'], ['f2'], ['g1'], ['g2'], ['h1'], ['h2'], ['i1'], ['i2'], ['j1'], ['j2'], ['k1'], ['k2']];
-const MID = { b5: 1 }, SKIP = { c1: [2, 3] };
+const MID = { b5: 1 }, SKIP = { c1: L.c1.skip || [2, 3] };   // words the picture shows instead
 GROUPS.forEach((g, gi) => {
 	const el = document.createElement('div');
 	const n = g.reduce((a, id) => a + L[id].show.length, 0);
 	el.className = 'cap' + (MID[g[0]] ? ' mid' : '') + (n > 36 ? ' long' : '');
 	el.innerHTML = g.map((id) => L[id].show.split(' ').map((x, i) => ({ x, i })).filter(({ i }) => !SKIP[id]?.includes(i))
-		.map(({ x, i }) => `<span class="w${x[0] === '*' ? ' a' : ''}" data-t="${w(id, i)}">${x.replace(/\*/g, '')}</span>`).join(' ')).join('<br>');
+		.map(({ x, i }) => `<span class="w${x[0] === '*' ? ' a' : ''}" data-t="${L[id].words[i]}">${x.replace(/\*/g, '')}</span>`).join(' ')).join('<br>');
 	caps.append(el);
 	$$('.w', el).forEach((s) => tl.fromTo(s, { opacity: 0, y: 46, scale: 1.12, filter: 'blur(20px)' }, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: 0.42, ease: 'power3.out' }, Math.max(0, +s.dataset.t - 0.12)));
 	const last = g.at(-1), next = GROUPS[gi + 1]?.[0];
@@ -70,7 +73,7 @@ const cells = Array.from({ length: 35 }, (_, i) => `<div style="border:1px solid
 scene('chaos', `
 <div class="abs c3 it" id="x1" style="left:80px;top:570px;width:760px"><div class="win"><div class="bar" style="background:#17603a"><b style="margin:0">attendance_final_v7.xlsx</b></div><div style="display:grid;grid-template-columns:repeat(5,1fr)">${cells}</div></div></div>
 <div class="abs glass it" id="x2" style="left:330px;top:930px;width:660px;padding:34px"><div class="row" style="gap:18px;margin-bottom:22px"><div class="ic">${ic('chat')}</div><b style="font-size:34px">HR Group</b><span class="mute" style="margin-left:auto;font-size:26px">48 unread</span></div>
- ${['Sir, හෙට leave එකක් ඕන 🙏', 'මගේ leave එක approve ද?', 'Balance කීයද තියෙන්නෙ?'].map((x) => `<div class="msg" style="background:rgba(255,255,255,.1);border-radius:8px 24px 24px 24px;padding:18px 24px;font-size:31px;font-weight:550;margin-top:14px;width:fit-content">${x}</div>`).join('')}</div>
+ ${(LANG ? ['Sir, I need leave tomorrow 🙏', 'Is my leave approved?', 'How many days do I have left?'] : ['Sir, හෙට leave එකක් ඕන 🙏', 'මගේ leave එක approve ද?', 'Balance කීයද තියෙන්නෙ?']).map((x) => `<div class="msg" style="background:rgba(255,255,255,.1);border-radius:8px 24px 24px 24px;padding:18px 24px;font-size:31px;font-weight:550;margin-top:14px;width:fit-content">${x}</div>`).join('')}</div>
 <div class="abs it" id="x3" style="left:120px;top:1290px;width:520px;background:#F6E7A8;color:#2a2410;padding:40px;font-size:37px;line-height:1.55;box-shadow:0 40px 80px rgba(0,0,0,.6);font-weight:600"><b style="color:#B3121F">OT - December</b><br>Nimal &nbsp; 4½ h<br><s>Kasun 6 h</s> &nbsp;8 h ??<br>Dilani &nbsp; 3 h</div>
 <div class="abs big" id="q" style="right:120px;top:1270px;font-size:360px;color:var(--hot);text-shadow:0 0 80px rgba(255,60,45,.8)">?</div>`, S.chaos, end('b5') + 0.7, { outt: 0.12 });
 [['#x1', L.b1.t, -13, 17, -7], ['#x2', L.b2.t, 11, -16, 4], ['#x3', L.b3.t, -8, 14, -6]].forEach(([s, t, rx, ry, rz], i) => {

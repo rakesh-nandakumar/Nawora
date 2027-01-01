@@ -1,0 +1,281 @@
+{
+ "voice": "en-US-AndrewMultilingualNeural",
+ "rate": "+0%",
+ "pitch": "+0Hz",
+ "lively": 1,
+ "pron": {
+  "Nawora": "Navora",
+  "APIT": "A-P-I-T",
+  "II": "two",
+  "Nawora_dot_L_K": "Navora dot L K"
+ },
+ "lead": 0.5,
+ "tail": 3.4,
+ "lines": [
+  {
+   "id": "a1",
+   "scene": "hook",
+   "say": "When month end arrives,",
+   "show": "When *month* *end* arrives",
+   "pause": 0.17
+  },
+  {
+   "id": "a2",
+   "scene": "hook",
+   "say": "does your HR team stop sleeping?",
+   "show": "does your HR team stop *sleeping?*",
+   "pause": 0.61
+  },
+  {
+   "id": "b1",
+   "scene": "chaos",
+   "say": "Attendance is in Excel.",
+   "show": "Attendance is in *Excel*",
+   "pause": 0.27,
+   "rate": "+4%"
+  },
+  {
+   "id": "b2",
+   "scene": "chaos",
+   "say": "Leave requests are on WhatsApp.",
+   "show": "Leave requests are on *WhatsApp*",
+   "pause": 0.27,
+   "rate": "+4%"
+  },
+  {
+   "id": "b3",
+   "scene": "chaos",
+   "say": "Overtime is on a scrap of paper.",
+   "show": "Overtime is on a *scrap* *of* *paper*",
+   "pause": 0.51,
+   "rate": "+4%"
+  },
+  {
+   "id": "b4",
+   "scene": "chaos",
+   "say": "So how on earth do you run salaries?",
+   "show": "So how on earth do you run *salaries?*",
+   "pause": 0.71,
+   "cues": {
+    "3": 7
+   }
+  },
+  {
+   "id": "b5",
+   "scene": "chaos",
+   "say": "That headache ends now.",
+   "show": "That headache *ends* *now*",
+   "pause": 0.91,
+   "cues": {
+    "2": 2
+   },
+   "rate": "-6%"
+  },
+  {
+   "id": "c1",
+   "scene": "logo",
+   "say": "Meet Nawora HRIS.",
+   "show": "Meet Nawora HRIS",
+   "pause": 0.61,
+   "cues": {
+    "2": 1
+   },
+   "rate": "-6%",
+   "skip": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "c2",
+   "scene": "logo",
+   "say": "HR and payroll, together in one system.",
+   "show": "HR and payroll together in *one* *system*",
+   "pause": 0.76
+  },
+  {
+   "id": "d1",
+   "scene": "map",
+   "say": "Wherever in Sri Lanka your branches are,",
+   "show": "Wherever in *Sri* *Lanka* your branches are",
+   "pause": 0.25,
+   "cues": {
+    "1": 1,
+    "2": 2,
+    "4": 5
+   }
+  },
+  {
+   "id": "d2",
+   "scene": "finger",
+   "say": "the moment someone touches the fingerprint scanner,",
+   "show": "the moment someone touches the *fingerprint* scanner",
+   "pause": 0.17,
+   "cues": {
+    "4": 3
+   }
+  },
+  {
+   "id": "d3",
+   "scene": "finger",
+   "say": "their attendance is recorded, right then.",
+   "show": "their attendance is recorded *right* *then*",
+   "pause": 0.51,
+   "cues": {
+    "1": 3
+   }
+  },
+  {
+   "id": "d4",
+   "scene": "finger",
+   "say": "Face recognition and GPS location work too.",
+   "show": "*Face* *recognition* and *GPS* *location* work too",
+   "pause": 0.71,
+   "cues": {
+    "2": 3
+   }
+  },
+  {
+   "id": "e1",
+   "scene": "shift",
+   "say": "Shifts, late arrivals and overtime are calculated for you.",
+   "show": "Shifts, late arrivals and overtime are *calculated* *for* *you*",
+   "pause": 0.76,
+   "cues": {
+    "2": 4
+   }
+  },
+  {
+   "id": "f1",
+   "scene": "leave",
+   "say": "Leave is requested online.",
+   "show": "Leave is requested *online*",
+   "pause": 0.51
+  },
+  {
+   "id": "f2",
+   "scene": "leave",
+   "say": "When a manager approves, the leave balance and payroll update on their own.",
+   "show": "When a manager *approves* the leave balance and payroll update *on* *their* *own*",
+   "pause": 0.71,
+   "cues": {
+    "1": 3,
+    "3": 5,
+    "4": 6,
+    "6": 8
+   }
+  },
+  {
+   "id": "g1",
+   "scene": "pay",
+   "say": "Now just run the payroll.",
+   "show": "Now just run the *payroll*",
+   "pause": 0.51,
+   "cues": {
+    "3": 2
+   }
+  },
+  {
+   "id": "g2",
+   "scene": "pay",
+   "say": "Allowances, deductions, overtime, all worked out exactly.",
+   "show": "Allowances, deductions, overtime, all worked out *exactly*",
+   "pause": 0.76
+  },
+  {
+   "id": "h1",
+   "scene": "stat",
+   "say": "EPF, ETF and APIT are calculated automatically.",
+   "show": "EPF, ETF and APIT are calculated *automatically*",
+   "pause": 0.51,
+   "cues": {
+    "2": 3
+   }
+  },
+  {
+   "id": "h2",
+   "scene": "stat",
+   "say": "The C-Form, Form II and bank file come from the same data.",
+   "show": "The C-Form, Form II and bank file come from the *same* *data*",
+   "pause": 0.76,
+   "cues": {
+    "0": 1,
+    "1": 2,
+    "3": 5,
+    "5": 10
+   }
+  },
+  {
+   "id": "i1",
+   "scene": "self",
+   "say": "Your staff will love it too.",
+   "show": "Your staff will *love* it too",
+   "pause": 0.46
+  },
+  {
+   "id": "i2",
+   "scene": "self",
+   "say": "They can check their payslips and leave balance online, any time.",
+   "show": "They can check their *payslips* and *leave* *balance* online, any time",
+   "pause": 0.71,
+   "cues": {
+    "1": 4,
+    "3": 6,
+    "6": 8
+   }
+  },
+  {
+   "id": "j1",
+   "scene": "secure",
+   "say": "Salary data is seen only by the people you allow.",
+   "show": "Salary data is seen only by the people you *allow*",
+   "pause": 0.51,
+   "cues": {
+    "4": 7,
+    "7": 9
+   }
+  },
+  {
+   "id": "j2",
+   "scene": "secure",
+   "say": "And every change is recorded.",
+   "show": "And every change is *recorded*",
+   "pause": 0.81
+  },
+  {
+   "id": "k1",
+   "scene": "cta",
+   "say": "So, why keep fighting with Excel?",
+   "show": "So why keep fighting with *Excel?*",
+   "pause": 0.61,
+   "cues": {
+    "4": 5
+   }
+  },
+  {
+   "id": "k2",
+   "scene": "cta",
+   "say": "Book your free demo today.",
+   "show": "Book your *free* *demo* today",
+   "pause": 0.56,
+   "cues": {
+    "5": 4
+   }
+  },
+  {
+   "id": "k3",
+   "scene": "cta",
+   "say": "Visit Nawora_dot_L_K.",
+   "show": "Visit nawora.lk",
+   "pause": 0.61,
+   "rate": "-6%"
+  },
+  {
+   "id": "k4",
+   "scene": "cta",
+   "say": "Nawora HRIS.",
+   "show": "Nawora HRIS",
+   "pause": 0
+  }
+ ]
+}

@@ -2,8 +2,9 @@
 # <id>.json ({len, words:[start,...]}) as gen_vo.py makes it; or just <id>.wav, a recorded line, whose words are
 # spread over its length (delete the .json when you put a recording in place); with neither, it estimates.
 import json, os
-here = os.path.dirname(os.path.abspath(__file__)); vo = os.path.join(here, '.build', 'vo')
-spec = json.load(open(os.path.join(here, 'script.json')))
+here = os.path.dirname(os.path.abspath(__file__)); LANG = os.environ.get('REEL_LANG', ''); dot = f'.{LANG}' if LANG else ''
+vo = os.path.join(here, '.build', LANG, 'vo')
+spec = json.load(open(os.path.join(here, f'script{dot}.json')))
 t, lines = spec['lead'], []
 for ln in spec['lines']:
     toks = ln['say'].split(); f = os.path.join(vo, ln['id'] + '.json')
@@ -20,5 +21,5 @@ for ln in spec['lines']:
     lines.append({**ln, 't': round(t, 3), 'len': round(n, 3), 'words': [round(t + x, 3) for x in words]})
     t += n + ln['pause']
 film = {'duration': round(t + spec['tail'], 2), 'lines': lines}
-json.dump(film, open(os.path.join(here, 'timing.json'), 'w'), ensure_ascii=False, indent=1)
+json.dump(film, open(os.path.join(here, f'timing{dot}.json'), 'w'), ensure_ascii=False, indent=1)
 print('film', film['duration'], 's'); 

@@ -5,8 +5,9 @@
 # (install azure-cognitiveservices-speech); otherwise from the free service behind Edge's Read Aloud (edge-tts).
 import asyncio, io, json, os, subprocess, sys
 import numpy as np, soundfile as sf
-here = os.path.dirname(os.path.abspath(__file__)); OUT = os.environ.get('VO_OUT') or os.path.join(here, '.build', 'vo'); os.makedirs(OUT, exist_ok=True)
-spec = json.load(open(os.path.join(here, 'script.json'))); VOICE = os.environ.get('VOICE', spec.get('voice', 'si-LK-SameeraNeural')); SR = 48000
+here = os.path.dirname(os.path.abspath(__file__)); LANG = os.environ.get('REEL_LANG', '')          # '' is Sinhala, 'en' English
+OUT = os.environ.get('VO_OUT') or os.path.join(here, '.build', LANG, 'vo'); os.makedirs(OUT, exist_ok=True)
+spec = json.load(open(os.path.join(here, f'script.{LANG}.json' if LANG else 'script.json'))); VOICE = os.environ.get('VOICE', spec.get('voice', 'si-LK-SameeraNeural')); SR = 48000
 KEY, REGION = os.environ.get('AZURE_SPEECH_KEY'), os.environ.get('AZURE_SPEECH_REGION')
 spoken = lambda l: ' '.join(spec.get('pron', {}).get(w.strip(',.?'), w.strip(',.?')) + w[len(w.rstrip(',.?')):] for w in l['say'].split())
 async def edge(text, rate, pitch):
@@ -22,7 +23,7 @@ def azure(text, rate, pitch):
     import azure.cognitiveservices.speech as A
     c = A.SpeechConfig(subscription=KEY, region=REGION); c.set_speech_synthesis_output_format(A.SpeechSynthesisOutputFormat.Riff48Khz16BitMonoPcm)
     s = A.SpeechSynthesizer(c, None); wb = []; s.synthesis_word_boundary.connect(lambda e: wb.append((e.audio_offset / 1e7, e.text)) if e.boundary_type == A.SpeechSynthesisBoundaryType.Word else None)
-    r = s.speak_ssml_async(f'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="si-LK"><voice name="{VOICE}"><prosody rate="{rate}" pitch="{pitch}">{text}</prosody></voice></speak>').get()
+    r = s.speak_ssml_async(f'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="{VOICE[:5]}"><voice name="{VOICE}"><prosody rate="{rate}" pitch="{pitch}">{text}</prosody></voice></speak>').get()
     assert r.reason == A.ResultReason.SynthesizingAudioCompleted, r.cancellation_details; return r.audio_data, wb
 def words(line, text, wb, total):
     """The start of each word of the line, from the voice's own word marks (a word can come back in pieces)."""
@@ -46,10 +47,10 @@ def lively(x, k):
     call([t, m], 'Replace pitch tier'); return call(m, 'Get resynthesis (overlap-add)').values[0].astype(np.float32)
 async def one(l):
     text = spoken(l); rate, pitch = l.get('rate', spec.get('rate', '+0%')), l.get('pitch', spec.get('pitch', '+0Hz'))
-    for a in range(4):
+    for a in range(7):
         try: au, wb = azure(text, rate, pitch) if KEY else await edge(text, rate, pitch); break
         except Exception as e:
-            if a == 3: raise
+            if a == 6: raise
             await asyncio.sleep(2 * (a + 1))
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', '-', '-ar', str(SR), '-ac', '1', '-f', 'f32le', '-'], input=au, capture_output=True, check=True).stdout
     x = np.frombuffer(raw, np.float32); nz = np.where(np.abs(x) > .006)[0]; a, b = max(0, nz[0] - int(.03 * SR)), min(len(x), nz[-1] + int(.09 * SR)); x = x[a:b].copy()
@@ -58,7 +59,7 @@ async def one(l):
     w = [max(0, round(t - a / SR, 3)) for t in words(l, text, wb, len(x) / SR)]
     sf.write(os.path.join(OUT, l['id'] + '.wav'), x, SR); json.dump(dict(len=round(len(x) / SR, 3), words=w), open(os.path.join(OUT, l['id'] + '.json'), 'w')); return len(x) / SR
 async def main():
-    ls = [l for l in spec['lines'] if len(sys.argv) < 2 or l['id'] in sys.argv[1:]]; sem = asyncio.Semaphore(6)
+    ls = [l for l in spec['lines'] if len(sys.argv) < 2 or l['id'] in sys.argv[1:]]; sem = asyncio.Semaphore(3)
     async def go(l):
         async with sem: return await one(l)
     print(VOICE, round(sum(await asyncio.gather(*map(go, ls))), 1), 's of speech in', len(ls), 'lines')

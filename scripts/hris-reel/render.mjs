@@ -10,7 +10,7 @@ import { resolve, extname, sep } from 'node:path';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const HERE = import.meta.dirname, ROOT = resolve(HERE, '../..'), BUILD = resolve(HERE, '.build');
+const HERE = import.meta.dirname, ROOT = resolve(HERE, '../..'), LANG = process.env.REEL_LANG || '', BUILD = resolve(HERE, '.build', LANG);          // '' is Sinhala, 'en' English
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const FPS = +arg('--fps', 60), WORKERS = +arg('--workers', 4), FFMPEG = process.env.FFMPEG || 'ffmpeg';
 mkdirSync(resolve(BUILD, 'stills'), { recursive: true });
@@ -21,7 +21,7 @@ const srv = createServer((q, r) => {
 	r.writeHead(200, { 'content-type': TYPES[extname(f)] ?? 'application/octet-stream' }).end(readFileSync(f));
 }).listen(0, '127.0.0.1');
 await once(srv, 'listening');
-const url = `http://127.0.0.1:${srv.address().port}/scripts/hris-reel/film.html`;
+const url = `http://127.0.0.1:${srv.address().port}/scripts/hris-reel/film.html?lang=${LANG}`;
 async function open() {
 	const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
 	p.on('pageerror', (e) => console.error('[page]', e.message)); p.on('console', (m) => m.type() === 'error' && console.error('[page]', m.text()));
@@ -47,7 +47,7 @@ if (stills) {
 	}));
 	writeFileSync(resolve(BUILD, 'parts.txt'), Array.from({ length: WORKERS }, (_, k) => `file part${k}.mp4`).join('\n'));
 	const mix = resolve(BUILD, 'mix.wav'), au = existsSync(mix);
-	await run(['-f', 'concat', '-i', resolve(BUILD, 'parts.txt'), ...(au ? ['-i', mix, '-c:a', 'aac', '-b:a', '256k'] : []), '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-t', `${film.duration}`, resolve(BUILD, 'nawora-hris-reel.mp4')]);
+	await run(['-f', 'concat', '-i', resolve(BUILD, 'parts.txt'), ...(au ? ['-i', mix, '-c:a', 'aac', '-b:a', '256k'] : []), '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-t', `${film.duration}`, resolve(BUILD, `nawora-hris-reel${LANG && '-' + LANG}.mp4`)]);
 	console.log('done in', ((Date.now() - t0) / 60000).toFixed(1), 'min');
 }
 srv.close();

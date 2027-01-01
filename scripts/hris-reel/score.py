@@ -5,9 +5,9 @@ import json, os, subprocess, tempfile
 import numpy as np, soundfile as sf, mido, pyloudnorm
 from scipy import signal
 from pedalboard import Pedalboard, Reverb, Compressor, HighpassFilter, PeakFilter, Limiter, Chorus, Delay
-here = os.path.dirname(os.path.abspath(__file__)); B = os.path.join(here, '.build')
+here = os.path.dirname(os.path.abspath(__file__)); LANG = os.environ.get('REEL_LANG', ''); B = os.path.join(here, '.build', LANG)
 SF2 = os.environ.get('SF2', '/usr/share/sounds/sf2/FluidR3_GM.sf2')
-film = json.load(open(os.path.join(B, 'film.json'))); lines = json.load(open(os.path.join(here, 'timing.json')))['lines']
+film = json.load(open(os.path.join(B, 'film.json'))); lines = json.load(open(os.path.join(here, f'timing.{LANG}.json' if LANG else 'timing.json')))['lines']
 SR = 48000; END = film['duration']; N = int(END * SR); M = film['marks']; BOOM = film['boom']; FIN = film['fin']; C = film['cues']
 BEAT = 60 / 112; BAR = 4 * BEAT; T0 = BOOM - int(BOOM / BAR + 1) * BAR          # a bar line falls exactly on the drop
 rng = np.random.default_rng(11); tt = lambda n: np.arange(n) / SR; hz = lambda m: 440 * 2 ** ((m - 69) / 12)

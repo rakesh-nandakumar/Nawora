@@ -1,0 +1,561 @@
+{
+ "duration": 88.41,
+ "lines": [
+  {
+   "id": "a1",
+   "scene": "hook",
+   "say": "When month end arrives,",
+   "show": "When *month* *end* arrives",
+   "pause": 0.17,
+   "t": 0.5,
+   "len": 1.584,
+   "words": [
+    0.5,
+    0.594,
+    1.107,
+    1.219
+   ]
+  },
+  {
+   "id": "a2",
+   "scene": "hook",
+   "say": "does your HR team stop sleeping?",
+   "show": "does your HR team stop *sleeping?*",
+   "pause": 0.61,
+   "t": 2.254,
+   "len": 1.811,
+   "words": [
+    2.254,
+    2.33,
+    2.443,
+    2.83,
+    3.143,
+    3.443
+   ]
+  },
+  {
+   "id": "b1",
+   "scene": "chaos",
+   "say": "Attendance is in Excel.",
+   "show": "Attendance is in *Excel*",
+   "pause": 0.27,
+   "rate": "+4%",
+   "t": 4.675,
+   "len": 1.493,
+   "words": [
+    4.675,
+    5.368,
+    5.464,
+    5.537
+   ]
+  },
+  {
+   "id": "b2",
+   "scene": "chaos",
+   "say": "Leave requests are on WhatsApp.",
+   "show": "Leave requests are on *WhatsApp*",
+   "pause": 0.27,
+   "rate": "+4%",
+   "t": 6.438,
+   "len": 1.397,
+   "words": [
+    6.438,
+    6.589,
+    6.973,
+    7.07,
+    7.214
+   ]
+  },
+  {
+   "id": "b3",
+   "scene": "chaos",
+   "say": "Overtime is on a scrap of paper.",
+   "show": "Overtime is on a *scrap* *of* *paper*",
+   "pause": 0.51,
+   "rate": "+4%",
+   "t": 8.105,
+   "len": 2.046,
+   "words": [
+    8.105,
+    8.886,
+    8.994,
+    9.066,
+    9.102,
+    9.511,
+    9.595
+   ]
+  },
+  {
+   "id": "b4",
+   "scene": "chaos",
+   "say": "So how on earth do you run salaries?",
+   "show": "So how on earth do you run *salaries?*",
+   "pause": 0.71,
+   "cues": {
+    "3": 7
+   },
+   "t": 10.661,
+   "len": 1.953,
+   "words": [
+    10.661,
+    10.819,
+    11.031,
+    11.169,
+    11.419,
+    11.494,
+    11.631,
+    11.806
+   ]
+  },
+  {
+   "id": "b5",
+   "scene": "chaos",
+   "say": "That headache ends now.",
+   "show": "That headache *ends* *now*",
+   "pause": 0.91,
+   "cues": {
+    "2": 2
+   },
+   "rate": "-6%",
+   "t": 13.324,
+   "len": 1.302,
+   "words": [
+    13.324,
+    13.388,
+    13.934,
+    14.133
+   ]
+  },
+  {
+   "id": "c1",
+   "scene": "logo",
+   "say": "Meet Nawora HRIS.",
+   "show": "Meet Nawora HRIS",
+   "pause": 0.61,
+   "cues": {
+    "2": 1
+   },
+   "rate": "-6%",
+   "skip": [
+    1,
+    2
+   ],
+   "t": 15.536,
+   "len": 2.076,
+   "words": [
+    15.536,
+    15.743,
+    16.488
+   ]
+  },
+  {
+   "id": "c2",
+   "scene": "logo",
+   "say": "HR and payroll, together in one system.",
+   "show": "HR and payroll together in *one* *system*",
+   "pause": 0.76,
+   "t": 18.222,
+   "len": 2.752,
+   "words": [
+    18.222,
+    18.658,
+    18.77,
+    19.645,
+    20.07,
+    20.17,
+    20.358
+   ]
+  },
+  {
+   "id": "d1",
+   "scene": "map",
+   "say": "Wherever in Sri Lanka your branches are,",
+   "show": "Wherever in *Sri* *Lanka* your branches are",
+   "pause": 0.25,
+   "cues": {
+    "1": 1,
+    "2": 2,
+    "4": 5
+   },
+   "t": 21.734,
+   "len": 2.078,
+   "words": [
+    21.734,
+    22.078,
+    22.191,
+    22.478,
+    22.791,
+    22.903,
+    23.353
+   ]
+  },
+  {
+   "id": "d2",
+   "scene": "finger",
+   "say": "the moment someone touches the fingerprint scanner,",
+   "show": "the moment someone touches the *fingerprint* scanner",
+   "pause": 0.17,
+   "cues": {
+    "4": 3
+   },
+   "t": 24.062,
+   "len": 2.681,
+   "words": [
+    24.062,
+    24.106,
+    24.456,
+    24.968,
+    25.481,
+    25.581,
+    26.081
+   ]
+  },
+  {
+   "id": "d3",
+   "scene": "finger",
+   "say": "their attendance is recorded, right then.",
+   "show": "their attendance is recorded *right* *then*",
+   "pause": 0.51,
+   "cues": {
+    "1": 3
+   },
+   "t": 26.913,
+   "len": 2.559,
+   "words": [
+    26.913,
+    27.024,
+    27.649,
+    27.824,
+    28.849,
+    29.049
+   ]
+  },
+  {
+   "id": "d4",
+   "scene": "finger",
+   "say": "Face recognition and GPS location work too.",
+   "show": "*Face* *recognition* and *GPS* *location* work too",
+   "pause": 0.71,
+   "cues": {
+    "2": 3
+   },
+   "t": 29.982,
+   "len": 3.014,
+   "words": [
+    29.994,
+    30.219,
+    30.932,
+    31.082,
+    31.757,
+    32.294,
+    32.507
+   ]
+  },
+  {
+   "id": "e1",
+   "scene": "shift",
+   "say": "Shifts, late arrivals and overtime are calculated for you.",
+   "show": "Shifts, late arrivals and overtime are *calculated* *for* *you*",
+   "pause": 0.76,
+   "cues": {
+    "2": 4
+   },
+   "t": 33.706,
+   "len": 4.307,
+   "words": [
+    33.706,
+    34.549,
+    34.774,
+    35.699,
+    35.974,
+    36.786,
+    36.911,
+    37.511,
+    37.686
+   ]
+  },
+  {
+   "id": "f1",
+   "scene": "leave",
+   "say": "Leave is requested online.",
+   "show": "Leave is requested *online*",
+   "pause": 0.51,
+   "t": 38.773,
+   "len": 1.439,
+   "words": [
+    38.773,
+    38.983,
+    39.096,
+    39.583
+   ]
+  },
+  {
+   "id": "f2",
+   "scene": "leave",
+   "say": "When a manager approves, the leave balance and payroll update on their own.",
+   "show": "When a manager *approves* the leave balance and payroll update *on* *their* *own*",
+   "pause": 0.71,
+   "cues": {
+    "1": 3,
+    "3": 5,
+    "4": 6,
+    "6": 8
+   },
+   "t": 40.722,
+   "len": 4.374,
+   "words": [
+    40.722,
+    40.793,
+    40.83,
+    41.293,
+    42.23,
+    42.355,
+    42.618,
+    43.318,
+    43.493,
+    44.105,
+    44.493,
+    44.605,
+    44.755
+   ]
+  },
+  {
+   "id": "g1",
+   "scene": "pay",
+   "say": "Now just run the payroll.",
+   "show": "Now just run the *payroll*",
+   "pause": 0.51,
+   "cues": {
+    "3": 2
+   },
+   "t": 45.806,
+   "len": 1.332,
+   "words": [
+    45.806,
+    46.143,
+    46.343,
+    46.468,
+    46.53
+   ]
+  },
+  {
+   "id": "g2",
+   "scene": "pay",
+   "say": "Allowances, deductions, overtime, all worked out exactly.",
+   "show": "Allowances, deductions, overtime, all worked out *exactly*",
+   "pause": 0.76,
+   "t": 47.648,
+   "len": 4.219,
+   "words": [
+    47.648,
+    48.306,
+    49.281,
+    50.381,
+    50.656,
+    50.906,
+    51.044
+   ]
+  },
+  {
+   "id": "h1",
+   "scene": "stat",
+   "say": "EPF, ETF and APIT are calculated automatically.",
+   "show": "EPF, ETF and APIT are calculated *automatically*",
+   "pause": 0.51,
+   "cues": {
+    "2": 3
+   },
+   "t": 52.627,
+   "len": 5.168,
+   "words": [
+    52.627,
+    53.609,
+    54.496,
+    54.909,
+    56.096,
+    56.234,
+    56.896
+   ]
+  },
+  {
+   "id": "h2",
+   "scene": "stat",
+   "say": "The C-Form, Form II and bank file come from the same data.",
+   "show": "The C-Form, Form II and bank file come from the *same* *data*",
+   "pause": 0.76,
+   "cues": {
+    "0": 1,
+    "1": 2,
+    "3": 5,
+    "5": 10
+   },
+   "t": 58.305,
+   "len": 3.896,
+   "words": [
+    58.305,
+    58.373,
+    59.386,
+    59.661,
+    60.173,
+    60.348,
+    60.711,
+    61.049,
+    61.223,
+    61.336,
+    61.411,
+    61.699
+   ]
+  },
+  {
+   "id": "i1",
+   "scene": "self",
+   "say": "Your staff will love it too.",
+   "show": "Your staff will *love* it too",
+   "pause": 0.46,
+   "t": 62.961,
+   "len": 1.356,
+   "words": [
+    62.961,
+    63.043,
+    63.481,
+    63.606,
+    63.781,
+    63.868
+   ]
+  },
+  {
+   "id": "i2",
+   "scene": "self",
+   "say": "They can check their payslips and leave balance online, any time.",
+   "show": "They can check their *payslips* and *leave* *balance* online, any time",
+   "pause": 0.71,
+   "cues": {
+    "1": 4,
+    "3": 6,
+    "6": 8
+   },
+   "t": 64.777,
+   "len": 3.723,
+   "words": [
+    64.777,
+    64.824,
+    64.924,
+    65.136,
+    65.249,
+    65.999,
+    66.211,
+    66.461,
+    66.824,
+    67.786,
+    67.961
+   ]
+  },
+  {
+   "id": "j1",
+   "scene": "secure",
+   "say": "Salary data is seen only by the people you allow.",
+   "show": "Salary data is seen only by the people you *allow*",
+   "pause": 0.51,
+   "cues": {
+    "4": 7,
+    "7": 9
+   },
+   "t": 69.21,
+   "len": 3.231,
+   "words": [
+    69.21,
+    69.618,
+    70.268,
+    70.405,
+    70.893,
+    71.193,
+    71.33,
+    71.418,
+    71.73,
+    71.868
+   ]
+  },
+  {
+   "id": "j2",
+   "scene": "secure",
+   "say": "And every change is recorded.",
+   "show": "And every change is *recorded*",
+   "pause": 0.81,
+   "t": 72.951,
+   "len": 2.032,
+   "words": [
+    72.951,
+    73.099,
+    73.374,
+    74.186,
+    74.299
+   ]
+  },
+  {
+   "id": "k1",
+   "scene": "cta",
+   "say": "So, why keep fighting with Excel?",
+   "show": "So why keep fighting with *Excel?*",
+   "pause": 0.61,
+   "cues": {
+    "4": 5
+   },
+   "t": 75.793,
+   "len": 2.082,
+   "words": [
+    75.793,
+    76.519,
+    76.682,
+    76.857,
+    77.169,
+    77.294
+   ]
+  },
+  {
+   "id": "k2",
+   "scene": "cta",
+   "say": "Book your free demo today.",
+   "show": "Book your *free* *demo* today",
+   "pause": 0.56,
+   "cues": {
+    "5": 4
+   },
+   "t": 78.485,
+   "len": 1.395,
+   "words": [
+    78.485,
+    78.628,
+    78.715,
+    79.028,
+    79.328
+   ]
+  },
+  {
+   "id": "k3",
+   "scene": "cta",
+   "say": "Visit Nawora_dot_L_K.",
+   "show": "Visit nawora.lk",
+   "pause": 0.61,
+   "rate": "-6%",
+   "t": 80.44,
+   "len": 2.361,
+   "words": [
+    80.44,
+    80.748
+   ]
+  },
+  {
+   "id": "k4",
+   "scene": "cta",
+   "say": "Nawora HRIS.",
+   "show": "Nawora HRIS",
+   "pause": 0,
+   "t": 83.411,
+   "len": 1.603,
+   "words": [
+    83.411,
+    84.011
+   ]
+  }
+ ]
+}
