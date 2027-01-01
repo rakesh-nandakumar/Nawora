@@ -46,5 +46,6 @@ about 20 minutes on 4 cores (`PARTS=3` slices at once; use more on a bigger mach
 - **The pauses and chants**: `SEQ` in `timeline.py`.
 - **Another voice** (for example ElevenLabs "Adam"): save each line as `.build/vo/<id>.wav`, 24 kHz mono,
   then run the steps from `align.py` on.
+- **The cover**: `node cover.mjs cover.png`, after the film is built. `AT` and `TITLE` at the top choose the frame and the words.
 - **Checking a change**: `node stills.mjs out.jpg .33 shots:0-12` makes a contact sheet of the first twelve
   shots; `python3 hear.py` writes down what a listener hears in the finished mix.
