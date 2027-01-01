@@ -2,6 +2,7 @@
 #   score.py music | sfx | mix
 import json,os,sys,subprocess,numpy as np,soundfile as sf
 from scipy.signal import butter,sosfilt,fftconvolve,resample_poly
+from scipy.ndimage import maximum_filter1d
 here=os.path.dirname(os.path.abspath(__file__));TL=json.load(open(here+'/.build/tl.json'));SR=44100
 B=TL['beat'];E=B/2;BAR=4*B;L=TL['L'];M=TL['M'];H=TL['H'];D=TL['dur'];N=int((D+.5)*SR);R=np.random.default_rng(3);V=here+'/.build/vo/'
 T=lambda d:np.arange(int(d*SR))/SR
@@ -34,58 +35,60 @@ def hat(d=.05):t=T(d+.05);return hp(R.standard_normal(len(t)),7500)*np.exp(-t/d*
 def b808(n,d,g=1):t=T(d);f=440*2**((n-69)/12);return np.tanh(np.sin(2*np.pi*(f*t+f*.9*(1-np.exp(-t*40))/40))*2.1)*np.exp(-t*1.6)*np.minimum(1,(d-t)*40)*.5*g
 def cow(n,d=.16):t=T(d);f=440*2**((n-69)/12);return lp(bp(np.sign(np.sin(2*np.pi*f*t))+np.sign(np.sin(2*np.pi*f*1.504*t)),500,6500),5200)*np.exp(-t*15)*.2
 CH=[[57,60,64],[53,57,60],[50,53,57],[52,56,59]]  # Am F Dm E : uneasy, unresolved
-MJ=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]]  # Am F C G  : the town wakes up
+MJ=[[48,52,55],[55,59,62],[57,60,64],[53,57,60]]  # C G Am F  : everybody can see everybody
 def music():
-    st=np.zeros((N,2));sil=M['silence'];day=M['ding'];rev=M['h_studio'];mon=M['h_montage'];hit=M['hit'];bars=int(D/BAR)+1
-    box=[];pad=[];pz=[];bs=[];cel=[];strn=[];br=[]
-    pat=[0,2,1,2,0,2,1,3]
-    drums=np.zeros((N,2));arp=np.zeros((N,2))
-    nb=int(D/B)
+    dk=M['dark'];sil=M['silence'];hit=M['hit'];mon=M['h_montage'];day=M['day'];card=M['card'];bar=lambda t:int(round(t/B))//4
+    box=[];pad=[];pz=[];bs=[];cel=[];strn=[];br=[];trem=[];pat=[0,2,1,2,0,2,1,3];drums=np.zeros((N,2));arp=np.zeros((N,2));cut=L['d3']['s']-.1
     def chord(t):
-        k=int(t/BAR);return (MJ if t>=day-.1 and t<L['h1']['s']-.2 else CH)[k%4]
+        k=int((t+.01)/BAR)
+        return CH[k%4] if t<hit-.01 else [MJ[3],MJ[2],MJ[1]][k-bar(hit)] if t<day-.01 else MJ[(k-bar(day))%4]
+    hole=lambda t:L['b5']['s']-.25<=t<L['b6']['e']+.1 or L['c3']['s']-.3<=t<M['h_near']     # the loop drops out and leaves you alone with it
     for e in range(int(D/E)):
-        t=e*E;c=chord(t);k=pat[e%8];n=(c+[c[0]+12])[k]+12
-        if t>=sil-.02 and t<day:continue
-        if t<rev-.9 or (L['h1']['s']-.3<=t<hit-.4):   # music box and plucked strings: the quiet loop
+        t=e*E;c=chord(t);q=e%8;n=(c+[c[0]+12])[pat[q]]+12
+        if t<cut and not hole(t):                         # the quiet loop: music box and plucked strings
             box.append((t,.6,n+12,50+14*(e%4==0)-6*(e%2)))
-            if e%4==0:pz.append((t,.3,c[0]-12,58))
-            if e%8==6:pz.append((t,.3,c[2]-12,44))
-        elif rev-.05<=t<M['silence']-3.7:               # inside: the beat
-            q=e%8;add(drums,hat(),t,.55 if q%2 else .8,.25)
-            if q in(0,3,6):add(drums,kick(),t)
+            if q%4==0:pz.append((t,.3,c[0]-12,58))
+            if q==6:pz.append((t,.3,c[2]-12,44))
+        if L['c4']['s']<=t<cut and q%2==0:pz.append((t,.2,c[0]-12,50+q*3))                  # his turn: a pulse underneath
+        if hit-.01<=t<day-.01:                            # the lights are on: the beat
+            add(drums,hat(),t,.55 if q%2 else .8,.25)
+            if q in(0,3,6):add(drums,kick(),t);add(drums,b808(c[0]-24,E*(3 if q<6 else 2)),t,.85)
             if q in(2,6):add(drums,clap(),t,.9)
             if q in(3,7):add(drums,hat(.03),t+E/2,.5,-.3)
-            if q in(0,3,6):add(drums,b808(c[0]-24,E*(3 if q<6 else 2)),t,.85)
-            if t>=mon-.05 or q in(0,2,3,5,6):add(arp,cow([c[0]+12,c[2]+12,c[1]+24,c[0]+24,c[2]+12,c[1]+24,c[0]+24,c[1]+12][q]),t,.8 if t>=mon else .5,.2*(-1)**e)
-        elif day+.3<=t<L['h1']['s']-.3:                 # day seven: light and bouncy
-            q=e%8
-            if t>=L['g2']['s']-.05 and not(L['g8']['s']-.1<=t<L['g8']['e']):
+            if t>=mon-.01:add(arp,cow([c[0]+12,c[2]+12,c[1]+24,c[0]+24,c[2]+12,c[1]+24,c[0]+24,c[1]+12][q]),t,.7,.2*(-1)**e)
+            cel.append((t,.4,n+12,60))
+        elif day-.01<=t<card-.01:                         # light and bouncy, all the way home
+            if not L['g4']['s']-.1<=t<L['g5']['e']:
                 add(drums,hat(),t,.35,.25)
                 if q in(0,4):add(drums,kick(.75),t,.8)
-                if q in(2,6):add(drums,clap(),t,.55)
-            cel.append((t,.4,n+12,62 if e%2==0 else 50));
-            if q in(0,3,4,7):pz.append((t,.25,c[0]-12 if q in(0,4) else c[1],70))
+                if q in(2,6):add(drums,clap(),t,.5)
+            cel.append((t,.4,n+12,62 if q%2==0 else 50))
+            if q in(0,3,4,7):pz.append((t,.25,c[0]-12+(12 if c[0]<50 else 0) if q in(0,4) else c[1],70))
             if q%2:pz.append((t,.2,c[1]+12,48));pz.append((t,.2,c[2]+12,48))
-    for b in range(bars):
-        t=b*BAR;c=chord(t+.01)
-        if t<rev-BAR or L['h1']['s']-1<=t<hit-.3:
-            d=min(BAR*1.02,(rev-.7-t) if t<rev else hit-.35-t)
+    for b in range(int(D/BAR)+1):
+        t=b*BAR;c=chord(t)
+        if t<cut:
+            d=min(BAR*1.02,cut-t)
             for n in(c[0]-12,c[2]-12,c[1]):pad.append((t,d,n,50))
             bs.append((t,d,c[0]-24,58))
-        elif day<=t<L['h1']['s']-.5:
-            for n in c:strn.append((t,min(BAR,L['h1']['s']-.3-t),n+12,46))
-    f=L['f1']['s']-.3
-    for n in(45,52,57,60,64):strn.append((f,sil-f-.02,n+12,52))         # sunrise swell, cut dead at the silence
-    for i,n in enumerate((57,64,69,72,76)):cel.append((f+i*E,1.2,n+12,58))
-    for n in(41,48,53,57,60,65,69):br.append((hit,1.9,n,92));strn.append((hit,2.1,n+12,84))  # the sign lights: F, then home to A major
-    h2=hit+2.25
-    for n in(45,52,57,61,64,69,73):br.append((h2,2.6,n,84));strn.append((h2,D-h2-.3,n+12,80))
-    for i,n in enumerate((69,73,76,81,85,88)):cel.append((h2+i*E/2,1.6,n+12,80))
+            if t>=L['b7']['s']-BAR:                       # tremolo strings creep in and climb
+                u=(t-L['b7']['s'])/(cut-L['b7']['s']);trem.append((t,d,c[0]+12,int(26+30*max(0,u))));trem.append((t,d,c[1]+12+(12 if u>.55 else 0),int(22+30*max(0,u))))
+        elif hit-.01<=t<card-.01:
+            for n in c:strn.append((t,min(BAR,card-t),n+12,62 if t<day-.01 else 46))
+    for n in(64,65,71):trem.append((L['d1']['s'],cut-L['d1']['s'],n,40))
+    for n in(76,77):trem.append((dk+.6,sil-dk-.6,n,30))                     # inside: two notes that do not belong together
+    for n in(41,48,53,57,60,65,69):br.append((hit,2.0,n,96));strn.append((hit,2.2,n+12,88))   # "we can see you" ... and the lights come on
+    lit=L['h2']['s']+.6
+    for n in(55,59,62,67):br.append((lit,card-lit,n,66))
+    for n in(36,48,55,60,64,67,72):br.append((card,2.6,n,84));strn.append((card,D-card-.3,n+12,80))
+    for i,n in enumerate((72,76,79,84,88,91)):cel.append((card+i*E/2,1.6,n,80));cel.append((hit+i*E/2,1.2,n-7,76))
     x=verb(fl(box,10,'box'),2.6,.5)*.95+verb(fl(pz,45,'pz'),1.4,.25)*.9+verb(fl(pad,91,'pad'),3,.5)*.34+fl(bs,43,'bs')*.5+verb(fl(cel,8,'cel'),1.8,.35)*.75+verb(fl(strn,48,'str'),2.4,.4)*.6+verb(fl(br,61,'br'),2.2,.35)*.55
-    t=np.arange(N)/SR;dr=(np.sin(2*np.pi*55*t)+.5*np.sin(2*np.pi*82.5*t+np.sin(2*np.pi*.11*t)*2))*(.55+.45*np.sin(2*np.pi*.17*t))*.05;dg=np.interp(t,[0,.6,rev-1.2,rev-.9,L['h1']['s']-.6,L['h1']['s'],hit-.5,hit-.3],[.4,1,1.5,0,0,1,1.3,0]);x+=(dr*dg)[:,None]
+    x+=verb(fl(trem,44,'trem'),2.8,.5)*.5
+    t=np.arange(N)/SR;dr=(np.sin(2*np.pi*55*t)+.5*np.sin(2*np.pi*82.5*t+np.sin(2*np.pi*.11*t)*2)+.25*np.sin(2*np.pi*110*t))*(.55+.45*np.sin(2*np.pi*.17*t))*.05
+    dg=np.interp(t,[0,.6,L['b5']['s']-.4,L['b5']['s'],L['b6']['e'],L['d1']['s'],cut,cut+.5,dk,sil-.02,sil],[.4,1,1,1.6,1.2,1.4,1.8,1.3,1.3,1.8,0]);x+=(dr*dg)[:,None]
     x+=drums*.62+verb(arp,1.2,.25)*.8
-    add(x,kick(1.2),hit,1.1);add(x,b808(29,1.9,1.1),hit,.9);add(x,b808(33,2.2),h2,.8)
-    r=int(.012*SR);i,j=int(sil*SR),int(day*SR);x[i:j]*=0;x[i-r:i]*=np.linspace(1,0,r)[:,None]
+    add(x,kick(1.2),hit,1.1);add(x,b808(29,1.9,1.1),hit,.9);add(x,b808(36,2.2),card,.8)
+    r=int(.012*SR);i,j=int(sil*SR),int((hit-.004)*SR);x[i:j]=0;x[i-r:i]*=np.linspace(1,0,r)[:,None]      # dead silence, until they answer
     x[int((D-.9)*SR):]*=np.linspace(1,0,N-int((D-.9)*SR))[:,None]**1.5
     sf.write(V+'_music.wav',x,SR,subtype='FLOAT');print('music peak %.2f'%abs(x).max())
 def bell(f=196,d=4.5,g=1):
@@ -99,91 +102,103 @@ def sweep(d,f0,f1,g=1):
     for i in range(0,n-h*2,h):
         f=f0*(f1/f0)**(i/n);o[i:i+h*2]+=bp(x[i:i+h*2],f*.7,min(f*1.5,20000))*w
     return o*np.sin(np.pi*np.clip(t/d,0,1))**.8*g
-def dissolve(d=1.0):
-    o=np.zeros(int((d+.6)*SR));
-    for i in range(46):
-        a=R.random()**.8*d;f=R.choice([1760,2093,2349,2637,3136,3520,4186])*(1+a*.25);t=T(.12);s=np.sin(2*np.pi*f*t)*np.exp(-t*38)*.1;k=int(a*SR);o[k:k+len(s)]+=s
-    w=sweep(d+.3,500,6500,.35);o[:len(w)]+=w;return o
+def dissolve(d=1.0):   # somebody turning into dots: breath and a few far bells, soft enough to sit behind a voice
+    o=np.zeros(int((d+1)*SR))
+    for i in range(14):
+        a=(i/14)**.8*d;f=R.choice([880,1047,1319,1568,1760,2093]);t=T(.6);s=np.sin(2*np.pi*f*t)*np.exp(-t*9)*np.minimum(1,t*120)*.035;k=int(a*SR);o[k:k+len(s)]+=s
+    w=sweep(d+.4,400,2600,.22);o[:len(w)]+=w;return o
 def ding(f=1568):t=T(1.1);return sum(a*np.sin(2*np.pi*f*r*t)*np.exp(-t*k) for r,a,k in((1,.6,4),(2.76,.25,8),(5.4,.1,16)))*.32
 def pop(f=900):t=T(.09);return np.sin(2*np.pi*(f*t+f*1.1*t*t*6))*np.exp(-t*38)*.3
 def snap():t=T(.09);return hp(R.standard_normal(len(t)),2500)*(np.exp(-t*130)+.5*np.exp(-np.maximum(0,t-.035)*150)*(t>.035))*.4
-def creak(d=1.0):
-    t=T(d);f=70+55*np.sin(t*3.1)+30*t/d;ph=np.cumsum(f)/SR;x=(ph%1<.07).astype(float)-.07;y=bp(x,380,900)*1.4+bp(x,1100,2100)*.9;return y*np.sin(np.pi*t/d)**.6*.9
+def crowd(d,at=0):   # crowd.py, heard across a street
+    a,f=sf.read(V+'crowd.wav');a=np.roll(a,-int(at*f),0)[:int(d*f)+1];a=np.stack([bp(resample_poly(a[:,c],147,80),220,2600) for c in(0,1)],1);r=int(min(.5,d/3)*SR);a[:r]*=np.linspace(0,1,r)[:,None]**2;a[-r:]*=np.linspace(1,0,r)[:,None]**2;return a
+def thud(f=55,g=1):t=T(.7);return(np.sin(2*np.pi*(f*t+f*.5*(1-np.exp(-t*25))/25))*np.exp(-t*7)+lp(R.standard_normal(len(t)),300)*np.exp(-t*16)*1.2)*.6*g
+def heart(x,t,g=1):
+    for d,a in((0,1),(.2,.7)):s=T(.2);add(x,np.sin(2*np.pi*(46*s+8*(1-np.exp(-s*30))/30*4))*np.exp(-s*16)*np.minimum(1,s*300)*.75,t+d,g*a)
 def sfx():
-    x=np.zeros((N,2));far=np.zeros((N,2));wt=lambda i,n:L[i]['w'][n][1]
-    t=np.arange(N)/SR;day=M['ding'];wind=bp(R.standard_normal(N),180,620)*(.5+.3*np.sin(t*.8)+.2*np.sin(t*1.9+1))
-    nt=np.interp(t,[0,.5,M['h_studio']-.6,M['h_studio'],L['h1']['s']-.3,L['h1']['s'],M['hit'],M['hit']+.5],[1,1,1,0,0,1,1,0]);x+=(wind*nt*.05)[:,None]
-    cr=np.zeros(N)
-    for k in np.arange(0,D,.62):
-        for j in range(4):
-            s=T(.03);i=int((k+j*.045)*SR);y=np.sin(2*np.pi*4300*s)*np.sin(np.pi*s/.03)*.02
+    x=np.zeros((N,2));far=np.zeros((N,2));wt=lambda i,n:L[i]['w'][n][1];we=lambda i,n:L[i]['w'][n][2];dk=M['dark'];sil=M['silence'];hit=M['hit'];mon=M['h_montage'];day=M['day'];card=M['card']
+    t=np.arange(N)/SR;wind=bp(R.standard_normal(N),180,620)*(.5+.3*np.sin(t*.8)+.2*np.sin(t*1.9+1));out=[0,dk-.9,dk-.3,L['h1']['s']-.3,L['h1']['s'],card-.3,card]
+    x+=(wind*np.interp(t,out,[1,1,0,0,.6,.6,0])*.05)[:,None]
+    cr=np.zeros(N)                                        # crickets, never quite regular
+    for k in np.cumsum(R.uniform(.5,1.1,140)):
+        f=R.uniform(3900,4400)
+        for j in range(R.integers(2,5)):
+            s=T(.03);i=int((k+j*.045)*SR);y=np.sin(2*np.pi*f*s)*np.sin(np.pi*s/.03)*R.uniform(.004,.011)
             if i+len(y)<N:cr[i:i+len(y)]+=y
-    cr*=np.interp(t,[0,M['h_studio']-.6,M['h_studio']-.5,L['h1']['s']-.2,L['h1']['s'],M['hit']-.2,M['hit']],[1,1,0,0,1,1,0]);cr+=cr*((t>L['c2']['s'])&(t<L['c3']['s']))*2.2;x+=np.stack([cr*.5,cr],1)
-    add(far,bell(),0,.34);add(far,bell(),wt('a3',3)+.1,.5)
+    cr*=np.interp(t,out,[1,1,0,0,.7,.7,0]);x+=np.stack([cr*.5,cr],1)
+    add(far,bell(),0,.34);add(far,bell(),we('a3',4)+.02,.27)
     def walk(a,b,g=.55):
         k=int(np.ceil(a/B));
         while k*B<b:add(x,step(),k*B,g*(1 if k%2 else .85),.12*(-1)**k);k+=1
-    walk(L['a3']['s']-.1,wt('a3',3)-.1);walk(L['d1']['s']-.1,L['d2']['s']-.1,.75);walk(L['h1']['s']-.1,L['h2']['s']-.1,.7);walk(L['c4']['s'],L['c4']['e']+.3,.3);walk(0.,wt('a1',7),.22)
-    add(x,dissolve(1.2),L['a2']['s']+.2,1);add(x,dissolve(.7),L['b3']['s']-.05,1);add(x,dissolve(.7),L['b5']['s']-.03,1)
-    for k in range(5):add(x,snap(),L['b4']['s']+.12+k*.15,.35,-.3)
-    for n in(2,3,5):
-        c=wt('b7',n);add(x,snap(),c,1.1);add(x,ding(2093),c+.06,.22);add(x,pop(700+n*90),c+.12,.5,.3)
-    a=wt('c1',1);k=int(np.ceil(a/E))
-    while k*E<L['c1']['e']+.15:add(x,clank([1,1.12][k%2]),k*E,.5,.2*(-1)**k);k+=1
-    add(x,pop(300),L['c3']['s'],.7);add(x,pop(330),L['c4']['s'],.7);add(x,pop(390),L['f1']['s'],.6)
-    add(x,dissolve(1.3),L['c5']['s']+.35,.45)
+    walk(0.,wt('a1',5),.2);walk(L['a3']['s']-.1,wt('a3',3),.5);walk(L['c1']['s'],L['c2']['e'],.28);walk(L['d2']['s']-.1,L['d3']['s']-.1,.7);walk(L['h1']['s']-.1,L['h2']['s']-.1,.6)
+    # people vanish AFTER the word that says so, never on top of it
+    for a,d in((we('a4',6),.9),(we('b3',4)-.05,.8),(we('b4',4)-.05,.8)):add(far,dissolve(d),a,.9)
+    add(far,dissolve(.9),we('c3',6)-.1,.8);add(x,sweep(.8,250,1400,.5),we('c2',3)-.1,.5)
+    add(x,crowd(L['b6']['e']-L['b6']['s']+.9),L['b6']['s']-.35,.5)
+    for a in np.arange(L['c3']['s']-.2,M['h_near']-.3,B*2):heart(x,a,.5)
+    for a in np.arange(np.ceil(L['c4']['s']/(2*B))*2*B,L['d3']['s'],2*B):heart(x,a,.45)
+    k=int(np.ceil(L['d1']['s']/E))
+    while k*E<L['d2']['s']:y=T(.05);add(x,bp(R.standard_normal(len(y)),1500 if k%2 else 1100,3600)*np.exp(-y*120)*.5,k*E,.35);k+=1     # the clock
     for q in H:
-        if q['g'] in('near','far'):
-            s=T(.5);add(far,np.sin(2*np.pi*(50*s+12*(1-np.exp(-s*20))/20*6))*np.exp(-s*8)*.6,q['t'],.8 if q['g']=='near' else .5)   # the door breathes
-    add(x,creak(1.05),L['d3']['s']+.35,.9,.1);add(x,sweep(1.5,200,7000,.9),M['h_studio']-1.45,.7);add(x,kick(),M['h_studio'],.6)
-    for k in range(16):add(x,clank([1,1.19,1.06,1.33][k%4],1),M['h_montage']+k*E,.62 if k<2 or k>13 else .34,.25*(-1)**k)
-    for k in range(1,9):add(x,pop(620+k*70),M['h_montage']+3*B+k*.065,.45,.3*(-1)**k)
-    for k in range(7):add(x,ding([1568,1760,2093][k%3]),M['h_montage']+4*B+k*.08,.16,.5*(-1)**k)
-    add(x,sweep(B,300,5000,.7),M['h_montage']+15*E,.45)
-    i=T(M['ding']-M['silence']);add(x,bp(R.standard_normal(len(i)),200,500)*.006,M['silence'])   # the silence: almost nothing
-    for k in range(2):s=T(.16);add(x,np.sin(2*np.pi*52*s)*np.exp(-s*20)*.7,M['silence']+.38+k*.19,.55)   # one heartbeat
-    add(x,ding(1318),day,1.1);add(x,ding(1661),day+.13,.9);add(x,pop(500),day+.18,.5)
-    def murmur(a,b,g):
-        n=int((b-a)*SR);y=np.zeros(n)
-        for v in range(14):
-            f=R.uniform(110,240);s=np.arange(n)/SR;car=np.sign(np.sin(2*np.pi*f*s+np.sin(s*R.uniform(2,6))*1.5));am=np.clip(np.sin(s*R.uniform(8,16)+R.random()*6)+np.sin(s*R.uniform(3,7)),0,2);y+=bp(car*am,300+80*v,900+150*v)*.05
-        y*=np.minimum(1,np.minimum(np.arange(n),n-np.arange(n))/(.25*SR));add(x,y,a,g)
-    murmur(L['g2']['s'],L['g5']['s'],.55);murmur(L['g3']['s']-.1,L['g5']['s'],.6);murmur(L['g5']['s'],L['g7']['s'],.22)
-    k=int(np.ceil(L['g2']['s']/E))
-    while k*E<L['g4']['s']:add(x,clank([1,1.12][k%2]),k*E,.22,.3);k+=1
-    for n in(1,3,4):add(x,dissolve(.35)[::-1],wt('g5',n)-.35,.6);add(x,pop(560+n*60),wt('g5',n)+.3,.9)
-    for k in range(3):s=T(.05);add(x,hp(np.sign(np.sin(2*np.pi*100*s))*R.standard_normal(len(s)),1500)*.12,M['hit']-.33+k*.1,.8)
-    for k in range(9):add(x,pop(700+k*80),M['hit']+k*.047,.4)
-    add(x,ding(1318),M['hit']+.43,.5);murmur(M['hit']+.4,L['h4']['s']-.2,.5)
-    c=L['h4']['s']-.28;add(x,sweep(.6,700,6000,.9),c-.1,.5)
-    for k in range(12):add(x,pop(900+k*60),c+.12+k*.025,.16,.4*(-1)**k)
-    add(x,pop(420),c+.5,1);add(x,pop(620),M['h_end'],.5)
+        if q['g'] in('near','far','dark'):s=T(.5);add(far,np.sin(2*np.pi*(50*s+12*(1-np.exp(-s*20))/20*6))*np.exp(-s*8)*.6,q['t'],{'near':.7,'far':.45,'dark':.9}[q['g']])   # the door breathes
+    d=we('d3',4);add(x,snap(),d+.02,.5);add(far,thud(70),d+.06,.6);add(x,sweep(dk-d-.1,120,900,.9),d+.1,.55);add(far,thud(48),dk+.02,1.1)     # latch, the dark breathing out, the door shutting behind him
+    for k in(1,2,3):add(far,step(),dk+.02+k*B,.5)
+    i=T(hit-sil);add(x,bp(R.standard_normal(len(i)),90,260)*.010*np.interp(i,[0,.3,4,len(i)/SR],[.4,.6,1.6,1.6]),sil)   # the silence: a room, and his heart getting quicker
+    for a in(sil+.12,we('e3',4)+.05,we('e4',6)-.02):heart(x,a,.75)
+    add(x,thud(60),hit,.8);add(x,sweep(.5,900,6000,.5),hit,.35)
+    for k in range(6):add(x,pop(560+k*80),hit+.25+k*.06,.28,.3*(-1)**k)
+    for k in range(16):add(x,clank([1,1.19,1.06,1.33][k%4],1),mon+k*E,.3 if k<2 or k>13 else .16,.25*(-1)**k)
+    for k in range(1,9):add(x,pop(620+k*70),mon+3*B+k*.065,.35,.3*(-1)**k)
+    for k in range(7):add(x,ding([1568,1760,2093][k%3]),mon+4*B+k*.08,.12,.5*(-1)**k)
+    add(x,sweep(B,300,5000,.7),mon+15*E,.35)
+    a=we('g1',1)+.05;add(x,ding(1318),a,.55);add(x,ding(1661),a+.13,.45)
+    add(x,crowd(L['g4']['s']-L['g2']['s']+.3,3),L['g2']['s']-.1,.5)
+    for n in(1,3,4):add(x,pop(560+n*60),wt('g3',n)+.28,.35)
+    add(x,sweep(.7,300,2400,.4),we('g5',4)+.02,.3)
+    lit=L['h2']['s']
+    for k in range(9):add(x,pop(700+k*80),lit+.18+k*.047,.2)
+    add(x,ding(1318),lit+.6,.3);add(x,crowd(card-lit-.3,7),lit+.5,.45)
+    add(x,sweep(.6,700,6000,.9),card-.15,.3)
+    add(x,pop(420),card+.72,.7);add(x,pop(620),card+1,.7);add(x,pop(820),card+1.45,.5)
     x+=verb(far,4.2,.75,120,3500);sf.write(V+'_sfx.wav',x,SR,subtype='FLOAT');print('sfx peak %.2f'%abs(x).max())
 HP={int(a):b for a,b in json.load(open(f"{V}huss.json")).items()}
-def huss(h,r=1.0):   # the chant (film/husses.py); HP = seconds before its vowel, so the vowel lands on the beat; r = pitch of a second worker
+def huss(h,r=1.0):   # the chant (husses.py); HP = seconds before its vowel, so the vowel lands on the beat; r = pitch of a second worker
     a,_=sf.read(f"{V}huss{h['s']}.wav");n=int(len(a)*147/80/r);y=hp(np.interp(np.linspace(0,len(a)-1,n),np.arange(len(a)),a),110);o=HP[h['s']]/r
-    y=(y+hp(y,3800)*.8)*np.interp(np.arange(n)/SR,[0,o-.012,o+.012],[1.7,1.7,1]);return np.tanh(y*1.3)*.75,o   # lift breath and hiss
+    return (y+hp(y,3800)*.35)*np.interp(np.arange(n)/SR,[0,o-.012,o+.012],[1.35,1.35,1]),o   # lift the breath and the hiss a little
+def limit(x,db,look=.005,rel=.12):   # turns the peaks down before they arrive. (Pedalboard's Limiter chops them flat, which is heard as crackle on loud words.)
+    top=10**(db/20);n=int(look*SR);g=np.minimum(1,top/np.maximum(maximum_filter1d(np.abs(x).max(1),2*n+1),1e-9));k=np.exp(-1/(rel*SR));o=g.tolist();y=1.
+    for i,q in enumerate(o):y=q if q<y else q+(y-q)*k;o[i]=y
+    w=np.hanning(2*n+1);return x*np.minimum(1,np.convolve(np.pad(np.array(o),n,'edge'),w/w.sum(),'valid'))[:,None]
 def mix(stems=False):
-    import pyloudnorm as pyl;from pedalboard import Pedalboard,Compressor,HighpassFilter,PeakFilter,HighShelfFilter,Limiter
+    import pyloudnorm as pyl;from pedalboard import Pedalboard,Compressor,HighpassFilter,PeakFilter,HighShelfFilter
     v,_=sf.read(V+'_voice.wav',dtype='float32');v=resample_poly(v,147,80).astype(np.float32);v=np.pad(v,(0,max(0,N-len(v))))[:N]
-    v=Pedalboard([HighpassFilter(95),PeakFilter(260,-2.0,.9),PeakFilter(3200,3.0,.8),HighShelfFilter(8500,2.0),Compressor(-22,3.2,3,90)])(v,SR)
-    meter=pyl.Meter(SR);v=v*10**((-15.5-meter.integrated_loudness(v))/20);voc=np.stack([v,v],1).astype(float);sp=np.zeros((N,2));sp[:,0]=sp[:,1]=v;voc=verb(voc,1.1,.05)
-    hs=np.zeros((N,2));hf=np.zeros((N,2));G={'far':1.25,'near':1.7,'studio':2.3,'montage':2.3,'end':2.1}
+    v=Pedalboard([HighpassFilter(85),PeakFilter(260,-1.5,.9),PeakFilter(3200,1.5,.8),HighShelfFilter(8500,1.0),Compressor(-20,2.2,8,140)])(v,SR)
+    meter=pyl.Meter(SR);v=v*10**((-15.5-meter.integrated_loudness(v))/20);voc=verb(np.stack([v,v],1).astype(float),1.1,.05)
+    room=np.stack([v,v],1)*((np.arange(N)/SR>M['silence'])&(np.arange(N)/SR<M['hit']-.02))[:,None];voc+=(verb(room,1.6,.16,250,5000)-room)*(np.arange(N)/SR<M['hit']-.02)[:,None]     # the dark room answers back
+    hs=np.zeros((N,2));hf=np.zeros((N,2));G={'far':1.25,'near':1.7,'dark':2.1,'montage':2.3,'end':2.1}
     for h in H:
         y,o=huss(h);add(hf if h['g'] in('far','near') else hs,y,h['t']-o,G[h['g']],.0)
-        if h['g'] in('studio','montage'):
-            for r,pan in((1.07,.6),(.94,-.6)):y,o=huss(h,r);add(hs,y,h['t']-o+.004,G[h['g']]*.38,pan)   # three workers, consonants together
-    far=np.stack([lp(hf[:,c],3400) for c in(0,1)],1);hf=verb(far*.95,2.6,.38,250,3600);hs=verb(hs,.8,.07)
-    m,_=sf.read(V+'_music.wav');s,_=sf.read(V+'_sfx.wav');m=m/np.sqrt((m[int(38*SR):int(50*SR)]**2).mean())*.11
-    e=np.abs(v);k=int(.16*SR);e=np.sqrt(fftconvolve(e**2,np.ones(k)/k,'same').clip(0));duck=1-.55*np.clip(e/.09,0,1);duck=lp(duck,6)
+        if h['g'] in('dark','montage'):
+            for r,pan in((1.05,.6),(.95,-.6)):y,o=huss(h,r);add(hs,y,h['t']-o+.004,G[h['g']]*.3,pan)   # three workers, consonants together
+    far=np.stack([lp(hf[:,c],3400) for c in(0,1)],1);hf=verb(far*.95,2.6,.38,250,3600);hs=verb(hs,.9,.1)
+    m,_=sf.read(V+'_music.wav');s,_=sf.read(V+'_sfx.wav');rms=lambda a,b:np.sqrt((m[int(a*SR):int(b*SR)]**2).mean());night=np.arange(N)/SR<M['hit']-.004
+    gn,gr,gd=.050/rms(0,L['d3']['s']),.105/rms(M['hit'],M['day']),.066/rms(M['day'],M['card']-.1);t=np.arange(N)/SR
+    print('music: night x%.2f reveal x%.2f day x%.2f'%(gn,gr,gd));m*=np.where(night,gn,np.interp(t,[M['day']-.1,M['day'],M['card']-.05,M['card']],[gr,gd,gd,gr*.9]))[:,None]
+    e=np.abs(v);k=int(.25*SR);e=np.sqrt(fftconvolve(e**2,np.ones(k)/k,'same').clip(0));e=np.clip(e/.07,0,1);e=lp(np.pad(e,(0,0)),2.5).clip(0,1);duck=1-.5*e;ds=1-.55*e    # slow enough that the bed never pumps
     c=np.zeros(N)
     for h in H:i=int((h['t']-.07)*SR);c[i:i+int(.27*SR)]=1
-    c=np.clip(fftconvolve(c,np.hanning(int(.05*SR))/np.hanning(int(.05*SR)).sum(),'same'),0,1)[:,None];m=m*(1-.62*c);s=s*(1-.68*c)   # the bed steps back for every huss
-    if stems:return dict(hf=hf,hs=hs,m=m*1.35,s=s*.8)
-    out=voc+hf*1.0+hs*.95+m*duck[:,None]*1.35+s*.8*(1-.3*np.clip(e/.09,0,1))[:,None]
-    out=out*10**((-14.5-meter.integrated_loudness(out))/20);out=Pedalboard([Compressor(-12,2,8,140),Limiter(-1.6,90)])(out.astype(np.float32).T,SR).T
-    g=-14-meter.integrated_loudness(out);out=out*10**(min(g,0)/20);print('LUFS %.1f peak %.2f dBFS'%(meter.integrated_loudness(out),20*np.log10(abs(out).max())))
-    q=lambda a,b,x:20*np.log10(np.sqrt((x[int(a*SR):int(b*SR)]**2).mean())+1e-9)
-    for n in('a1','c1','d1','e1','g3','h3'):print(n,'voice %.1f  bed %.1f dB'%(q(L[n]['s'],L[n]['e'],voc),q(L[n]['s'],L[n]['e'],out*0+m*duck[:,None]+s*.8)))
+    w=np.hanning(int(.12*SR));c=np.clip(fftconvolve(c,w/w.sum(),'same'),0,1)[:,None];m=m*(1-.45*c);s=s*(1-.45*c)   # the bed steps back for every huss
+    bed=m*duck[:,None]*1.35;fx=s*.8*ds[:,None]
+    if stems:return dict(voc=voc,hf=hf,hs=hs*.95,m=bed,s=fx)
+    out=voc+hf+hs*.95+bed+fx
+    out=out*10**((-14.5-meter.integrated_loudness(out))/20);dry=Pedalboard([Compressor(-10,1.6,15,180)])(out.astype(np.float32).T,SR).T;g=0
+    for _ in range(4):out=limit(dry*10**(g/20),-1.6);l=meter.integrated_loudness(out);g+=-14-l
+    print('LUFS %.1f peak %.2f dBFS, limiter at most %.1f dB'%(l,20*np.log10(abs(out).max()),20*np.log10((np.abs(dry).max(1)*10**((g+14+l)/20)+1e-9).max())+1.6))
+    q=lambda a,b,x:20*np.log10(np.sqrt((x[int(a*SR):int(b*SR)]**2).mean())+1e-9);worst=[]
+    for i,n in L.items():
+        vo,mu,ef=(q(n['s'],n['e'],z) for z in(voc,bed,fx));print(f'{i} voice {vo:.1f} music {mu-vo:+.1f} effects {ef-vo:+.1f}',end=' | ')
+        for w,a,b in n['w']:
+            if b-a>.08:worst.append((q(a,b,fx)-q(a,b,voc),i,w))
+    print('\nloudest effect under any word:',[(round(a,1),i,w) for a,i,w in sorted(worst)[::-1][:6]])
     sf.write(V+'_mix.wav',out[:int(D*SR)],SR,subtype='PCM_24')
-{'music':music,'sfx':sfx,'mix':mix}[sys.argv[1]]()
+if __name__=='__main__':{'music':music,'sfx':sfx,'mix':mix}[sys.argv[1]]()
