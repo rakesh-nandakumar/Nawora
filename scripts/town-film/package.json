@@ -1,0 +1,12 @@
+{
+  "name": "town-film",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fontsource/montserrat": "^6.0.2",
+    "@fontsource/noto-sans-sinhala": "^6.0.1",
+    "@fontsource/noto-sans-tamil": "^6.0.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  }
+}

@@ -1,0 +1,5 @@
+// contact sheets: node stills.mjs <out.jpg> <scale> <t,t,t…|shots:a-b[:frac]>
+import {open} from './page.mjs';import fs from 'fs';
+const [,,o,sc,spec]=process.argv;const {b,p}=await open(+sc);let ts;if(spec.startsWith('shots')){const[,r,f]=spec.split(':'),[a,z]=r.split('-').map(Number);ts=await p.evaluate(([a,z,f])=>{const s=[...window.shotTimes,window.N/30];return s.slice(a,z).map((t,i)=>t+(s[a+i+1]-t)*f)},[a,z,+(f||.6)])}else ts=spec.split(',').map(Number);
+const url=await p.evaluate(ts=>{const n=ts.length,c=Math.min(n,6),R=Math.ceil(n/c),a=window.draw(0),W=Math.min(a.width,2000/c),H=W*16/9,k=document.createElement('canvas');k.width=W*c;k.height=H*R;const x=k.getContext('2d');ts.forEach((t,i)=>{const d=window.draw(Math.round(t*30));x.drawImage(d,i%c*W,Math.floor(i/c)*H,W,H);x.font='700 20px sans-serif';x.fillStyle='#0f0';x.fillText(t.toFixed(2),i%c*W+8,Math.floor(i/c)*H+24)});return k.toDataURL('image/jpeg',.9)},ts);
+fs.writeFileSync(o,Buffer.from(url.split(',')[1],'base64'));await b.close();

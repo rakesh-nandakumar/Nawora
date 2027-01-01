@@ -34,3 +34,6 @@ backlinks/
 
 # full-size generated pictures (scripts/images/generate.mjs)
 scripts/images/.masters/
+
+# town film build: models, sound, rendered video (scripts/town-film)
+scripts/town-film/.build/
