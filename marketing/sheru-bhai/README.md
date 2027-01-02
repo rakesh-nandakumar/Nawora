@@ -5,7 +5,7 @@ A 67-second vertical reel (1080×1920, 24 fps) that retells the "Sheru Bhai" auc
 | File | Use it for |
 | --- | --- |
 | `nawora-sheru-bhai.mp4` | Posting as it is. Has our own version of the chant. |
-| `nawora-sheru-bhai-add-original-sound.mp4` | Adding the trend's original sound in Instagram or TikTok. Our chant is left out; everything else is the same. |
+| `nawora-sheru-bhai-add-original-sound.mp4` | Adding the trend's original sound in Instagram or TikTok. Our chant and its beat are left out, so 0:35.5 to 0:43.8 is silent. |
 
 The pictures, voices and music were all made for this reel. Nothing was copied from the original "Sheru Bhai" videos.
 
@@ -13,7 +13,7 @@ The pictures, voices and music were all made for this reel. Nothing was copied f
 
 1. Upload `nawora-sheru-bhai-add-original-sound.mp4` to Instagram or TikTok.
 2. Open a reel that uses the original "Tadban Tadban" sound, choose **Use this audio**, and add it to this video.
-3. Line the chant up with **0:35.4**. Our gap ends at 0:44.0, when the host shouts "Sold!".
+3. Line the chant up with **0:35.5**. The silent gap ends at 0:43.8, just before the host shouts "Sold!".
 4. Trim the added sound to that gap so it doesn't cover the other lines.
 
 A business account may not be offered every sound. If it isn't there, post the other file.
